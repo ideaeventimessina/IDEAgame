@@ -20,6 +20,14 @@ export type Contatto = { visto: string; capacita: string[]; versione: string | n
 const SPENTO_DOPO_MS = 90_000;
 let pronto: Promise<void> | null = null;
 
+/* Esportata e chiamata ALL'AVVIO del server (index.ts), non solo al primo uso di ideax:
+   altrimenti nel database di sviluppo le tabelle non esistono finché nessuno usa ideax,
+   e a ogni pubblicazione Replit (che confronta DB di sviluppo e DB di produzione) propone
+   di CANCELLARE ideax_lavori e ideax_contatto in produzione. Così esistono sempre in tutti e due. */
+export function assicuraTabelleIdeax(): Promise<void> {
+  return tabelle();
+}
+
 function tabelle(): Promise<void> {
   pronto ??= pool.query(`
     create table if not exists ideax_lavori (

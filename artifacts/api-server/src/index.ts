@@ -6,6 +6,7 @@ import { initSocket, initHomeSocketHandlers } from "./socket";
 import { logger } from "./lib/logger";
 import { db, pool, playersTable, tenantsTable, usersTable, eventsTable } from "@workspace/db";
 import { ensureAuthTables } from "./lib/auth-tables";
+import { assicuraTabelleIdeax } from "./lib/ideax";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
@@ -166,6 +167,10 @@ server.on("request", (req, res) => {
 // parte lo stesso (le tabelle probabilmente esistono già).
 ensureAuthTables(pool)
   .catch((err) => logger.error({ err }, "startup: ensureAuthTables failed (non-fatal)"))
+  // Le tabelle di ideax esistono sempre, anche se ideax non è mai stato usato: senza,
+  // la pubblicazione su Replit propone di cancellarle in produzione (vedi lib/ideax.ts).
+  .then(() => assicuraTabelleIdeax())
+  .catch((err) => logger.error({ err }, "startup: tabelle ideax non create (non-fatal)"))
   .then(() => ensureUsers())
   .then(() => resetStaleConnections())
   .finally(() => {
