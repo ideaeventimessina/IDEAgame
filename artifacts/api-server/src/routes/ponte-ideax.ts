@@ -12,6 +12,15 @@ import { chiaveIdeax, segnaContatto, prendiLavori, consegna, statoIdeax } from "
  * I risultati possono essere immagini in base64: il body di questa rotta accetta fino a 60 MB (vedi app.ts).
  */
 
+/* INTERRUTTORE DEL PONTE.
+   Il ponte è ATTIVO solo con IDEAX_ABILITATO=1 (lo stesso flag che accende ideax per
+   le immagini di Percorso). Spento (default), il ponte NON tiene più la richiesta aperta
+   25s: risponde subito con { pausa:true, ritenta_fra_s } e il client di casa deve dormire
+   a lungo prima di ri-chiamare. Senza connessioni tenute aperte, l'Autoscale di Replit
+   riesce a scalare a zero quando non gioca nessuno (prima restava sveglio 24/7). */
+const PONTE_ATTIVO = () => process.env.IDEAX_ABILITATO === "1";
+const PAUSA_RITENTA_S = 300; // il client di casa dorme 5 min quando il ponte è in pausa
+
 const router: IRouter = Router();
 
 router.use("/ponte/ideax", (req, res, next) => {
@@ -21,11 +30,16 @@ router.use("/ponte/ideax", (req, res, next) => {
 });
 
 router.get("/ponte/ideax/stato", async (_req, res) => {
+  if (!PONTE_ATTIVO()) return res.json({ acceso: false, pausa: true, ritenta_fra_s: PAUSA_RITENTA_S, capacita: [], versione: null, visto: null });
   const s = await statoIdeax();
   return res.json({ acceso: s.acceso, capacita: s.contatto?.capacita ?? [], versione: s.contatto?.versione ?? null, visto: s.contatto?.visto ?? null });
 });
 
 router.get("/ponte/ideax/lavori", async (req, res) => {
+  // Ponte in pausa (IDEAX_ABILITATO≠1): rispondi SUBITO, niente long-poll, e di' al
+  // client di casa di dormire a lungo → l'Autoscale può scendere a zero. Non segno
+  // nemmeno il contatto (nessuna scrittura DB): da spento il ponte è davvero inerte.
+  if (!PONTE_ATTIVO()) return res.json({ lavori: [], pausa: true, ritenta_fra_s: PAUSA_RITENTA_S });
   const capacita = String(req.query.capacita ?? "").split(",").map((s) => s.trim()).filter(Boolean);
   const versione = req.header("x-ideax-versione") ?? null;
   const attendi = Math.min(25, Math.max(0, Number(req.query.attendi) || 0)) * 1000;
