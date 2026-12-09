@@ -9,6 +9,7 @@
  */
 
 import { ricordaPlayerHome, gettonePlayerHome } from '@/lib/gettoni';
+import LockdownMasterConsole from '@/components/LockdownMasterConsole';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { SensorBridge } from '../lib/SensorBridge';
 import { useLocation } from 'wouter';
@@ -3492,9 +3493,20 @@ function LockdownController({ payload, player, session }: {
   const subjective = room.subjective;
   const roomId = ls.currentRoomId;
   const myBalance = me?.lockEuro ?? 0;
-  const others = ls.players.filter(p => p.id !== player.id);
+  // Il Master (conduttore) non è un bersaglio: niente voti/accuse/poteri verso di lui.
+  const others = ls.players.filter(p => p.id !== player.id && p.characterId !== 'master');
   const typeLabel = roomId ? (LOCK_TYPE_LABEL[roomId] ?? 'SFIDA') : 'SFIDA';
   const bg = sceneUrl(roomId, 'scene-accesso.jpg');
+
+  // ── REGÌA: il Master comanda TUTTO dal telefono; la TV è solo display. ──
+  if (me?.characterId === 'master') {
+    return renderShell(bg, (
+      <>
+        {brand}
+        <LockdownMasterConsole ls={ls} busy={busy} subjective={subjective} post={post} />
+      </>
+    ));
+  }
 
   // ── Flag di gioco (INVARIATI rispetto all'originale) ───────────────────────────
   const hasChallenge = !!ch && (ls.phase === 'challenge' || ls.phase === 'result');

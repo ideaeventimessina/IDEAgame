@@ -34,6 +34,7 @@ import {
 import { GameFlowEngine } from '@/components/GameFlowEngine';
 import { AudioManager } from '@/audio/AudioManager';
 import { JonnyVoice } from '@/audio/JonnyVoice';
+import LockdownBriefing from '@/components/LockdownBriefing';
 import { jonnySpeak } from '@/hooks/useJonnyVoice';
 import { playCue } from '@/jonny/orchestrator';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
@@ -1477,8 +1478,11 @@ export default function HomeGame() {
   useEffect(() => {
     if (!lockdownRoom || isMuted) return;
     const inGame = session?.gameSlug === 'lockdown' && phase === 'playing';
+    // In gioco la musica è PER STANZA e la pilota LockdownBoard (conosce la stanza
+    // corrente); qui gestiamo solo l'attesa/lobby.
+    if (inGame) return;
     AudioManager.stopLoop(true);
-    void AudioManager.playLoop('lockdown', inGame ? 'round_loop' : 'lobby_loop');
+    void AudioManager.playLoop('lockdown', 'lobby_loop');
   }, [lockdownRoom, phase, session?.gameSlug, isMuted]);
 
   const nextRound = async () => {
@@ -4246,12 +4250,8 @@ function LockdownBoard({ session, players }: { session: HomeSession; players: Ho
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
-  // Batch resolve: vincitori selezionati per la sfida corrente
-  const [winnerSel, setWinnerSel] = useState<Record<string, boolean>>({});
-  // Pannello accusa spia
-  const [accuseOpen, setAccuseOpen] = useState(false);
-  const [accuserId, setAccuserId] = useState<string>('');
-  const [suspectId, setSuspectId] = useState<string>('');
+  // Briefing stanza: mostra la spiegazione all'ingresso, finché il Master non preme VIA.
+  const [briefedRoom, setBriefedRoom] = useState<string | null>(null);
 
   useEffect(() => {
     fetch(`${BASE}api/home/sessions/${session.id}/lockdown/state`, { credentials: 'include' })
@@ -4266,6 +4266,17 @@ function LockdownBoard({ session, players }: { session: HomeSession; players: Ho
   useEffect(() => {
     return on<{ state: LockdownState }>('home:lockdown_update', ({ state }) => setLs(state));
   }, [on]);
+
+  // Musica d'ATMOSFERA per stanza: ogni stanza la sua traccia (round_loop_<id>).
+  // Durante il briefing (room_intro, prima del VIA) tace: il video-spiegazione ha
+  // già voce + musica sue. Dopo il VIA parte la traccia della stanza. Senza stanza
+  // corrente resta il loop generico. AudioManager rispetta da sé il mute.
+  useEffect(() => {
+    const rid = ls?.currentRoomId;
+    if (!rid) { void AudioManager.playLoop('lockdown', 'round_loop'); return; }
+    if (ls?.phase === 'room_intro' && briefedRoom !== rid) { AudioManager.stopLoop(true); return; }
+    void AudioManager.playLoop('lockdown', `round_loop_${rid}`);
+  }, [ls?.currentRoomId, ls?.phase, briefedRoom]);
 
   const apiPost = async (path: string, body?: Record<string, unknown>) => {
     setBusy(true); setMsg('');
@@ -4300,13 +4311,14 @@ function LockdownBoard({ session, players }: { session: HomeSession; players: Ho
         <div className="text-8xl">🔒</div>
         <div className="text-display text-7xl font-black text-white"
           style={{ textShadow: `0 0 34px ${LOCK_GOLD}55` }}>LOCKDOWN</div>
-        <div className="text-2xl text-white/60">Il Master sulla TV • i giocatori sul telefono • economia in Lock-Euro</div>
+        <div className="text-2xl text-white/60">Il primo telefono entrato è il Master • gli altri giocano • economia in Lock-Euro</div>
         {msg && <div className="text-lg text-red-400">{msg}</div>}
         <motion.button whileTap={{ scale: 0.94 }} onClick={() => void apiPost('init')} disabled={busy}
           className="rounded-2xl px-14 py-6 text-4xl font-black text-black"
           style={{ background: `linear-gradient(135deg,${LOCK_GOLD},#d98f1f)`, boxShadow: `0 0 46px ${LOCK_GOLD}66` }}>
           {busy ? '⏳ Avvio…' : '🔒 AVVIA LOCKDOWN'}
         </motion.button>
+        <div className="text-base text-white/40">…poi la regìa passa al telefono del Master</div>
       </motion.div>
     );
   }
@@ -4341,18 +4353,18 @@ function LockdownBoard({ session, players }: { session: HomeSession; players: Ho
           <div className="text-lg text-amber-300">In attesa che i giocatori entrino col QR…</div>
         )}
         {msg && <div className="text-lg text-red-400">{msg}</div>}
-        <motion.button whileTap={{ scale: 0.94 }} onClick={() => void apiPost('next-room')} disabled={busy || ls.players.length === 0}
-          className="rounded-2xl px-14 py-6 text-3xl font-black text-black disabled:opacity-40"
-          style={{ background: `linear-gradient(135deg,${LOCK_GOLD},#d98f1f)`, boxShadow: `0 0 46px ${LOCK_GOLD}66` }}>
-          {busy ? '⏳…' : '➡️ VAI ALLA PRIMA STANZA'}
-        </motion.button>
+        <div className="rounded-2xl px-10 py-5 text-2xl font-black text-white/80"
+          style={{ background: `${LOCK_GOLD}18`, border: `1px solid ${LOCK_GOLD}55` }}>
+          🎩 Il Master apre la prima stanza dal telefono
+        </div>
       </motion.div>
     );
   }
 
   const room = lockdownRoom(ls.currentRoomId);
   const ch = ls.currentChallenge;
-  const activePlayers = ls.players;
+  // Concorrenti = tutti tranne il Master (il conduttore non è in classifica; la sua Cassa è a parte).
+  const activePlayers = ls.players.filter(p => p.characterId !== 'master');
 
   // ── Ended: winner + spy reveal ────────────────────────────────────────────────
   if (ls.status === 'ended' || ls.phase === 'ended') {
@@ -4382,8 +4394,18 @@ function LockdownBoard({ session, players }: { session: HomeSession; players: Ho
     );
   }
 
-  const PRIZE = 50, PENALTY = 100, STEP = 25;
-  const btn = 'rounded-lg px-2.5 py-1 text-sm font-black transition-colors disabled:opacity-40';
+  // ── Briefing all'ingresso stanza: spiegazione velocissima + 🔂 Riascolta + VIA ──
+  // Presentazionale: VIA chiude lato client e rivela la console del Master (nessuna
+  // azione server, così non si scavalca l'attesa dell'ingrediente del Cuoco ecc.).
+  if (ls.phase === 'room_intro' && ls.currentRoomId && briefedRoom !== ls.currentRoomId) {
+    return (
+      <LockdownBriefing
+        roomId={ls.currentRoomId}
+        busy={busy}
+        onStart={() => setBriefedRoom(ls.currentRoomId)}
+      />
+    );
+  }
 
   // Sfida a GIUDIZIO (voto pubblico) vs OGGETTIVA (auto-risolta dall'app).
   const subjective = room.subjective;
@@ -4397,7 +4419,6 @@ function LockdownBoard({ session, players }: { session: HomeSession; players: Ho
   for (const votedId of Object.values(ls.votes ?? {})) {
     if (votedId) voteCounts[votedId] = (voteCounts[votedId] ?? 0) + 1;
   }
-  const totalVotes = Object.values(ls.votes ?? {}).filter(Boolean).length;
 
   return (
     <div className="flex w-full max-w-4xl flex-col items-center gap-4">
@@ -4488,7 +4509,7 @@ function LockdownBoard({ session, players }: { session: HomeSession; players: Ho
           const sub = Array.isArray(subsRaw)
             ? subsRaw.find(s => s.playerId === pl.id)
             : subsRaw?.[pl.id];
-          const isWinner = !!winnerSel[pl.id];
+          const isWinner = ls.winnerId === pl.id;
           const broke = pl.isBroke ?? pl.lockEuro <= 0;
           const votes = voteCounts[pl.id] ?? 0;
           const sedated = sedatedId === pl.id;
@@ -4532,85 +4553,20 @@ function LockdownBoard({ session, players }: { session: HomeSession; players: Ho
                   🗳️ {votes} {votes === 1 ? 'voto' : 'voti'}
                 </div>
               )}
-              <div className="flex flex-wrap items-center gap-1">
-                <button className={btn} disabled={busy} onClick={() => void apiPost('award', { playerId: pl.id, amount: PRIZE })}
-                  style={{ background: `${LOCK_GOLD}22`, color: LOCK_GOLD }}>+{PRIZE}</button>
-                <button className={btn} disabled={busy} onClick={() => void apiPost('award', { playerId: pl.id, amount: -PENALTY })}
-                  style={{ background: 'rgba(248,113,113,0.18)', color: '#f87171' }}>−{PENALTY}</button>
-                <button className={btn} disabled={busy} onClick={() => void apiPost('award', { playerId: pl.id, amount: STEP })}
-                  style={{ background: 'rgba(255,255,255,0.08)', color: '#fff' }}>+{STEP}</button>
-                <button className={btn} disabled={busy} onClick={() => void apiPost('award', { playerId: pl.id, amount: -STEP })}
-                  style={{ background: 'rgba(255,255,255,0.08)', color: '#fff' }}>−{STEP}</button>
-                <button className={btn} title="Penalità" disabled={busy} onClick={() => void apiPost('multa', { playerId: pl.id })}
-                  style={{ background: 'rgba(248,113,113,0.12)', color: '#f87171' }}>🚨</button>
-                <button className={btn} title="Vincitore sfida" onClick={() => setWinnerSel(s => ({ ...s, [pl.id]: !s[pl.id] }))}
-                  style={{ background: isWinner ? LOCK_GOLD : 'rgba(255,255,255,0.08)', color: isWinner ? '#000' : '#fff' }}>🏆</button>
-              </div>
+              {isWinner && (
+                <div className="rounded-md px-2 py-1 text-[11px] font-black text-left"
+                  style={{ background: `${LOCK_GOLD}22`, color: LOCK_GOLD }}>🏆 vincitore</div>
+              )}
             </div>
           );
         })}
       </div>
 
-      {/* Master controls */}
-      <div className="flex w-full flex-wrap items-center justify-center gap-2">
-        <button disabled={busy} onClick={() => void apiPost('next-room')}
-          className="rounded-xl px-4 py-2.5 text-base font-black text-white"
-          style={{ background: `linear-gradient(135deg,${LOCK_PURPLE},#7C3AED)` }}>▶︎ Prossima stanza</button>
-        <button disabled={busy} onClick={() => void apiPost('start-challenge')}
-          className="rounded-xl px-4 py-2.5 text-base font-black text-black"
-          style={{ background: `linear-gradient(135deg,${LOCK_GOLD},#d98f1f)` }}>⚡ Via alla sfida</button>
-        {/* PRIMARIO per tipo di stanza: giudizio → assegna dai voti; oggettiva → auto-risolvi */}
-        {subjective ? (
-          <button disabled={busy || totalVotes === 0} onClick={() => void apiPost('resolve-votes')}
-            className="rounded-xl px-4 py-2.5 text-base font-black text-black disabled:opacity-40"
-            style={{ background: 'rgba(52,211,153,0.95)' }}>✅ Assegna dai voti{totalVotes > 0 ? ` (${totalVotes})` : ''}</button>
-        ) : (
-          <button disabled={busy} onClick={() => void apiPost('resolve-objective')}
-            className="rounded-xl px-4 py-2.5 text-base font-black text-black"
-            style={{ background: 'rgba(52,211,153,0.95)' }}>✅ Risolvi (automatico)</button>
-        )}
-        {/* Override manuale: assegna il premio ai 🏆 selezionati a mano */}
-        <button disabled={busy} onClick={() => {
-            const awards = Object.keys(winnerSel).filter(id => winnerSel[id]).map(id => ({ playerId: id, amount: PRIZE }));
-            void apiPost('resolve-challenge', { awards }).then(() => setWinnerSel({}));
-          }}
-          className="rounded-xl px-4 py-2.5 text-base font-black text-white"
-          style={{ background: 'rgba(52,211,153,0.28)', border: '1px solid rgba(52,211,153,0.6)' }}>🏆 Assegna a mano</button>
-        <button disabled={busy} onClick={() => void apiPost('dpcm')}
-          className="rounded-xl px-4 py-2.5 text-base font-black text-white"
-          style={{ background: `${LOCK_PURPLE}30`, border: `1px solid ${LOCK_PURPLE}` }}>📜 Colpo di scena</button>
-        <button disabled={busy} onClick={() => setAccuseOpen(o => !o)}
-          className="rounded-xl px-4 py-2.5 text-base font-black text-white"
-          style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.2)' }}>🕵️ Accusa spia</button>
-        <button disabled={busy} onClick={() => void apiPost('end')}
-          className="rounded-xl px-4 py-2.5 text-base font-black text-white"
-          style={{ background: 'rgba(248,113,113,0.2)', border: '1px solid rgba(248,113,113,0.5)' }}>🏁 Fine</button>
+      {/* La regìa è sul telefono del Master — la TV è solo display */}
+      <div className="flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3"
+        style={{ background: `${LOCK_GOLD}12`, border: `1px solid ${LOCK_GOLD}44` }}>
+        <span className="text-base font-black" style={{ color: LOCK_GOLD }}>🎩 Il Master comanda dal telefono</span>
       </div>
-
-      {/* Accuse panel */}
-      {accuseOpen && (
-        <div className="flex w-full flex-col gap-2 rounded-2xl px-4 py-3"
-          style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.14)' }}>
-          <div className="text-xs uppercase tracking-widest text-white/45">Accusatore (chiunque)</div>
-          <div className="flex flex-wrap gap-1.5">
-            {activePlayers.map(p => (
-              <button key={p.id} onClick={() => setAccuserId(p.id)} className="rounded-lg px-3 py-1 text-sm font-bold"
-                style={accuserId === p.id ? { background: LOCK_PURPLE, color: '#000' } : { background: 'rgba(255,255,255,0.08)', color: '#fff' }}>{p.nickname}</button>
-            ))}
-          </div>
-          <div className="text-xs uppercase tracking-widest text-white/45">Sospetto</div>
-          <div className="flex flex-wrap gap-1.5">
-            {activePlayers.filter(p => p.id !== accuserId).map(p => (
-              <button key={p.id} onClick={() => setSuspectId(p.id)} className="rounded-lg px-3 py-1 text-sm font-bold"
-                style={suspectId === p.id ? { background: '#f87171', color: '#000' } : { background: 'rgba(255,255,255,0.08)', color: '#fff' }}>{p.nickname}</button>
-            ))}
-          </div>
-          <button disabled={busy || !accuserId || !suspectId}
-            onClick={() => { void apiPost('accuse', { accuserId, suspectId }).then(() => { setAccuseOpen(false); setAccuserId(''); setSuspectId(''); }); }}
-            className="rounded-xl px-4 py-2 text-base font-black text-white disabled:opacity-40"
-            style={{ background: `linear-gradient(135deg,${LOCK_PURPLE},#7C3AED)` }}>🕵️ Conferma accusa</button>
-        </div>
-      )}
 
       {msg && <div className="text-xs text-red-400">{msg}</div>}
       {players.length === 0 && <div className="text-xs text-white/30">Nessun giocatore collegato</div>}

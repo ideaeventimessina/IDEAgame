@@ -1,0 +1,330 @@
+[
+  {
+    "path": "07-tv/01-lobby.html",
+    "id": "01-lobby",
+    "kind": "tv",
+    "title": "Lobby / ingresso",
+    "width": 1920,
+    "height": 1080
+  },
+  {
+    "path": "07-tv/02-ruoli.html",
+    "id": "02-ruoli",
+    "kind": "tv",
+    "title": "Assegnazione dei ruoli",
+    "width": 1920,
+    "height": 1080
+  },
+  {
+    "path": "07-tv/03-mappa.html",
+    "id": "03-mappa",
+    "kind": "tv",
+    "title": "Mappa della casa",
+    "width": 1920,
+    "height": 1080
+  },
+  {
+    "path": "07-tv/04-room-intro.html",
+    "id": "04-room-intro",
+    "kind": "tv",
+    "title": "Cucina / introduzione",
+    "width": 1920,
+    "height": 1080
+  },
+  {
+    "path": "07-tv/05-challenge.html",
+    "id": "05-challenge",
+    "kind": "tv",
+    "title": "Cucina / prova in corso",
+    "width": 1920,
+    "height": 1080
+  },
+  {
+    "path": "07-tv/06-result.html",
+    "id": "06-result",
+    "kind": "tv",
+    "title": "Risultato / incasso",
+    "width": 1920,
+    "height": 1080
+  },
+  {
+    "path": "07-tv/07-dpcm.html",
+    "id": "07-dpcm",
+    "kind": "tv",
+    "title": "DPCM / colpo di scena",
+    "width": 1920,
+    "height": 1080
+  },
+  {
+    "path": "07-tv/08-accuse.html",
+    "id": "08-accuse",
+    "kind": "tv",
+    "title": "Accusa / reveal della spia",
+    "width": 1920,
+    "height": 1080
+  },
+  {
+    "path": "07-tv/09-classifica.html",
+    "id": "09-classifica",
+    "kind": "tv",
+    "title": "Classifica / wall",
+    "width": 1920,
+    "height": 1080
+  },
+  {
+    "path": "07-tv/10-vittoria.html",
+    "id": "10-vittoria",
+    "kind": "tv",
+    "title": "Vittoria / giocatori",
+    "width": 1920,
+    "height": 1080
+  },
+  {
+    "path": "07-tv/11-vittoria-master.html",
+    "id": "11-vittoria-master",
+    "kind": "tv",
+    "title": "Vittoria / Master e spia",
+    "width": 1920,
+    "height": 1080
+  },
+  {
+    "path": "08-telefono/01-join.html",
+    "id": "01-join",
+    "kind": "phone",
+    "title": "Entra in casa",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/02-personaggio.html",
+    "id": "02-personaggio",
+    "kind": "phone",
+    "title": "Il mio personaggio",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/03-spia.html",
+    "id": "03-spia",
+    "kind": "phone",
+    "title": "Schermata privata della spia",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/04-attesa.html",
+    "id": "04-attesa",
+    "kind": "phone",
+    "title": "Attesa / guarda la TV",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/05-quiz.html",
+    "id": "05-quiz",
+    "kind": "phone",
+    "title": "La risposta<br>è tua.",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/06-cucina.html",
+    "id": "06-cucina",
+    "kind": "phone",
+    "title": "Cosa metti<br>in tavola?",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/07-salone-mimo.html",
+    "id": "07-salone-mimo",
+    "kind": "phone",
+    "title": "Il palco<br>è tuo.",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/08-salone-indovina.html",
+    "id": "08-salone-indovina",
+    "kind": "phone",
+    "title": "Che film<br>sta mimando?",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/09-balcone.html",
+    "id": "09-balcone",
+    "kind": "phone",
+    "title": "La parola<br>diventa musica.",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/10-cinema.html",
+    "id": "10-cinema",
+    "kind": "phone",
+    "title": "Ciak.<br>La tua storia.",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/11-gabinetto.html",
+    "id": "11-gabinetto",
+    "kind": "phone",
+    "title": "La verità?<br>Mai.",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/12-studio.html",
+    "id": "12-studio",
+    "kind": "phone",
+    "title": "Cos’è<br>quell’oggetto?",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/13-palestra.html",
+    "id": "13-palestra",
+    "kind": "phone",
+    "title": "Pari o<br>dispari?",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/14-quiz-18.html",
+    "id": "14-quiz-18",
+    "kind": "phone",
+    "title": "Quanto<br>vi conoscete?",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/15-ufficio.html",
+    "id": "15-ufficio",
+    "kind": "phone",
+    "title": "Passa<br>la risposta.",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/16-voto.html",
+    "id": "16-voto",
+    "kind": "phone",
+    "title": "Voto del pubblico",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/17-accusa.html",
+    "id": "17-accusa",
+    "kind": "phone",
+    "title": "Accusa la spia",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/18-potere-01.html",
+    "id": "18-potere-01",
+    "kind": "phone",
+    "title": "Potere / CUOCO",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/18-potere-02.html",
+    "id": "18-potere-02",
+    "kind": "phone",
+    "title": "Potere / PROSTITUTA",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/18-potere-03.html",
+    "id": "18-potere-03",
+    "kind": "phone",
+    "title": "Potere / MAESTRA",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/18-potere-04.html",
+    "id": "18-potere-04",
+    "kind": "phone",
+    "title": "Potere / POLITICO",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/18-potere-05.html",
+    "id": "18-potere-05",
+    "kind": "phone",
+    "title": "Potere / INFLUENCER",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/18-potere-06.html",
+    "id": "18-potere-06",
+    "kind": "phone",
+    "title": "Potere / ATTORE",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/18-potere-07.html",
+    "id": "18-potere-07",
+    "kind": "phone",
+    "title": "Potere / CANTANTE",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/18-potere-08.html",
+    "id": "18-potere-08",
+    "kind": "phone",
+    "title": "Potere / FIGLIO DI PAPÀ",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/18-potere-09.html",
+    "id": "18-potere-09",
+    "kind": "phone",
+    "title": "Potere / DOTTORE",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/18-potere-10.html",
+    "id": "18-potere-10",
+    "kind": "phone",
+    "title": "Potere / CINEFILO",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/18-potere-11.html",
+    "id": "18-potere-11",
+    "kind": "phone",
+    "title": "Potere / MASTER",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/19-wallet.html",
+    "id": "19-wallet",
+    "kind": "phone",
+    "title": "Wallet / Lock-Euro",
+    "width": 1080,
+    "height": 2340
+  },
+  {
+    "path": "08-telefono/20-risultato.html",
+    "id": "20-risultato",
+    "kind": "phone",
+    "title": "Risultato personale",
+    "width": 1080,
+    "height": 2340
+  }
+]

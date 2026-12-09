@@ -1,0 +1,219 @@
+<!-- Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M -->
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Biliardo — banco prova fisica/effetto</title>
+<style>
+  :root{--bg:#07251a;--pan:#0c1a13;--gold:#e9c766;--ink:#eafff2}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse 150% 90% at 50% 0%,#0f3a26,#07251a 60%,#041a12);color:var(--ink);font:14px/1.4 system-ui,Segoe UI,Arial;overflow:hidden;height:100vh;display:flex}
+  #stage{flex:1;display:grid;place-items:center;min-width:0}
+  canvas#felt{background:#0b2a1b;border-radius:14px;border:2px solid #caa84f55;max-width:100%;max-height:92vh;touch-action:none}
+  aside{width:300px;flex:none;padding:14px;background:#0009;border-left:1px solid #ffffff14;display:flex;flex-direction:column;gap:12px;overflow:auto}
+  h1{font-size:15px;margin:0 0 4px;color:var(--gold);letter-spacing:.08em}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  button{flex:1;min-width:84px;padding:10px;border-radius:10px;border:1px solid #caa84f66;background:#ffffff0c;color:var(--ink);font-weight:700;cursor:pointer}
+  button.go{background:linear-gradient(180deg,#ffe694,#d59a34);color:#231503;border:none}
+  label{font-size:12px;color:#bfe6cf;display:flex;justify-content:space-between}
+  input[type=range]{width:100%}
+  /* picker effetto */
+  .pick{width:120px;height:120px;border-radius:50%;margin:4px auto;position:relative;
+        background:radial-gradient(circle at 38% 32%,#fff,#f3ecd6 60%,#d8ceb0);border:2px solid #caa84f88;touch-action:none;cursor:pointer}
+  .pick .dot{position:absolute;width:22px;height:22px;border-radius:50%;background:#c0392b;border:2px solid #fff;transform:translate(-50%,-50%);box-shadow:0 1px 3px #0008;pointer-events:none}
+  .pick .cross{position:absolute;inset:0;pointer-events:none}
+  small{color:#9fb8a9}
+  .stat{font:12px/1.5 ui-monospace,Menlo,monospace;color:#bfe6cf;white-space:pre}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="felt"></canvas></div>
+<aside>
+  <h1>EFFETTO (punto d'impatto)</h1>
+  <div class="pick" id="pick"><div class="cross"></div><div class="dot" id="dot"></div></div>
+  <small id="spinlab">centro · stun</small>
+  <label>Potenza <span id="powv">70%</span></label>
+  <input id="pow" type="range" min="5" max="100" value="70"/>
+  <label>Angolo <span id="angv">0°</span></label>
+  <input id="ang" type="range" min="-180" max="180" value="0"/>
+  <h1>TIRI FIRMA</h1>
+  <div class="row">
+    <button data-shot="stun">Stun</button>
+    <button data-shot="follow">Follow</button>
+    <button data-shot="draw">Draw</button>
+  </div>
+  <div class="row">
+    <button data-shot="englR">Effetto DX</button>
+    <button data-shot="englL">Effetto SX</button>
+    <button data-shot="curve">Curva</button>
+  </div>
+  <div class="row"><button class="go" id="fire">TIRA ▶</button><button id="reset">Racchetta ↻</button></div>
+  <div class="stat" id="stat"></div>
+  <small>Il modello qui è identico a quello che va in GestioneBiliardo.tsx. Taro le costanti e poi lo porto nel file.</small>
+</aside>
+<script>
+/* ===== geometria identica al gioco ===== */
+const CW=1536, CH=1024, BR=23, BX0=132, BX1=1404, BY0=200, BY1=784, CAP=42;
+const POCKETS=[[164,103],[770,116],[1372,85],[177,926],[768,937],[1363,930]];
+const DT=1/240, DECEL=900, E_CUSH=0.75, E_BALL=0.94, MAXV=2400, STOPV=8;
+/* ===== costanti EFFETTO (da tarare) ===== */
+let FOLLOW=0.62;   // guadagno follow/draw al contatto (frazione di velocità d'impatto)
+let SIDE=0.40;     // effetto laterale che modifica l'angolo di sponda
+let CURVE=0.9;     // curva (swerve) durante lo scivolamento
+let SLIDE=0.85;    // secondi di "scivolamento" in cui l'effetto è vivo
+let THROW=0.06;    // throw: deviazione della bilia colpita per effetto laterale
+
+const COLORS={0:'#f3ecd6',1:'#f2c21b',2:'#1f4ea8',3:'#cf2a1c',4:'#5c2d86',5:'#e07a1e',6:'#157a3e',7:'#7c2420',8:'#121416',9:'#f2c21b',10:'#1f4ea8',11:'#cf2a1c',12:'#5c2d86',13:'#e07a1e',14:'#157a3e',15:'#7c2420'};
+
+/* ===== stato bilie ===== */
+let balls=[];
+function rack(){
+  balls=[];
+  for(let n=0;n<=15;n++) balls.push({id:n,x:0,y:0,vx:0,vy:0,in:false,spinF:0,spinS:0,slide:0,hx:1,hy:0});
+  const cue=balls[0]; cue.in=true; cue.x=BX0+260; cue.y=(BY0+BY1)/2;
+  // triangolo
+  const ax=BX1-360, ay=(BY0+BY1)/2, g=BR*2+0.5; const order=[1,9,2,10,8,3,11,4,12,5,13,6,14,7,15];
+  let k=0; for(let col=0;col<5;col++){ for(let r=0;r<=col;r++){ const b=balls[order[k++]]; b.in=true; b.x=ax+col*g*0.87; b.y=ay+(r-col/2)*g; } }
+}
+rack();
+
+/* ===== IL MODELLO (porto questo identico nel .tsx) ===== */
+const cueBall=()=>balls[0];
+const moving=()=>balls.some(b=>b.in&&(b.vx*b.vx+b.vy*b.vy)>STOPV*STOPV);
+
+function startShot(angle,power,spinX,spinY){
+  const cb=cueBall(); if(!cb.in){cb.in=true;cb.x=BX0+150;cb.y=(BY0+BY1)/2;}
+  cb.vx=Math.cos(angle)*MAXV*power; cb.vy=Math.sin(angle)*MAXV*power;
+  cb.spinF=spinY; cb.spinS=spinX; cb.slide=SLIDE; cb.hx=Math.cos(angle); cb.hy=Math.sin(angle);
+}
+
+function physStep(dt){
+  for(const b of balls){ if(!b.in) continue;
+    const sp=Math.hypot(b.vx,b.vy);
+    // effetto vivo solo sulla battente e solo durante lo scivolamento
+    if(b.id===0 && b.slide>0 && sp>1){
+      b.slide=Math.max(0,b.slide-dt);
+      const hx=b.vx/sp, hy=b.vy/sp;           // heading corrente (per follow al contatto)
+      b.hx=hx; b.hy=hy;
+      const px=-hy, py=hx;                      // perpendicolare sinistra
+      const c=b.spinS*CURVE*dt;                 // swerve laterale (curva)
+      b.vx+=px*c*sp; b.vy+=py*c*sp;
+    }
+    if(sp>0){ const ns=Math.max(0,sp-DECEL*dt), k=ns/sp; b.vx*=k; b.vy*=k; }
+    b.x+=b.vx*dt; b.y+=b.vy*dt;
+    for(const [px,py] of POCKETS) if(Math.hypot(b.x-px,b.y-py)<CAP){ b.in=false; break; }
+    if(!b.in) continue;
+    // sponde + effetto laterale sull'angolo
+    if(b.x<BX0){ b.x=BX0; b.vx=Math.abs(b.vx)*E_CUSH; if(b.id===0){ b.vy+=b.spinS*SIDE*Math.abs(b.vx); b.spinS*=0.5; } }
+    else if(b.x>BX1){ b.x=BX1; b.vx=-Math.abs(b.vx)*E_CUSH; if(b.id===0){ b.vy-=b.spinS*SIDE*Math.abs(b.vx); b.spinS*=0.5; } }
+    if(b.y<BY0){ b.y=BY0; b.vy=Math.abs(b.vy)*E_CUSH; if(b.id===0){ b.vx-=b.spinS*SIDE*Math.abs(b.vy); b.spinS*=0.5; } }
+    else if(b.y>BY1){ b.y=BY1; b.vy=-Math.abs(b.vy)*E_CUSH; if(b.id===0){ b.vx+=b.spinS*SIDE*Math.abs(b.vy); b.spinS*=0.5; } }
+  }
+  // collisioni palla-palla
+  for(let i=0;i<balls.length;i++){ const a=balls[i]; if(!a.in) continue;
+    for(let j=i+1;j<balls.length;j++){ const b=balls[j]; if(!b.in) continue;
+      const dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy), mn=2*BR;
+      if(d>0 && d<mn){ const nx=dx/d, ny=dy/d, ov=(mn-d)/2;
+        a.x-=nx*ov; a.y-=ny*ov; b.x+=nx*ov; b.y+=ny*ov;
+        const av=a.vx*nx+a.vy*ny, bv=b.vx*nx+b.vy*ny;
+        if(bv-av<0){ const im=(av-bv)*E_BALL; a.vx-=im*nx; a.vy-=im*ny; b.vx+=im*nx; b.vy+=im*ny;
+          const closing=Math.abs(av-bv);
+          // follow/draw: la battente continua (o arretra) lungo il suo heading pre-urto
+          const cue = a.id===0?a : b.id===0?b : null;
+          const obj = a.id===0?b : b.id===0?a : null;
+          if(cue && (cue.spinF!==0 || cue.spinS!==0)){
+            cue.vx += cue.hx*cue.spinF*FOLLOW*closing;
+            cue.vy += cue.hy*cue.spinF*FOLLOW*closing;
+            // throw: l'effetto laterale devia leggermente la bilia colpita
+            if(obj){ const t=cue.spinS*THROW; const ox=obj.vx, oy=obj.vy;
+              obj.vx = ox*Math.cos(t)-oy*Math.sin(t); obj.vy = ox*Math.sin(t)+oy*Math.cos(t); }
+            cue.spinF=0; cue.spinS*=0.3; cue.slide=0;
+          }
+        }
+      }
+    } }
+}
+
+/* ===== render top-down ===== */
+const felt=document.getElementById('felt'); felt.width=CW; felt.height=CH;
+const ctx=felt.getContext('2d');
+let trail=[];
+function draw(){
+  ctx.clearRect(0,0,CW,CH);
+  ctx.fillStyle='#0b2a1b'; ctx.fillRect(0,0,CW,CH);
+  ctx.strokeStyle='#caa84f55'; ctx.lineWidth=6; ctx.strokeRect(BX0,BY0,BX1-BX0,BY1-BY0);
+  for(const [px,py] of POCKETS){ ctx.beginPath(); ctx.arc(px,py,CAP*0.8,0,7); ctx.fillStyle='#02110a'; ctx.fill(); }
+  // scia battente
+  ctx.strokeStyle='#ffd86655'; ctx.lineWidth=3; ctx.beginPath();
+  trail.forEach((p,i)=> i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.stroke();
+  for(const b of balls){ if(!b.in) continue;
+    ctx.beginPath(); ctx.arc(b.x,b.y,BR,0,7); ctx.fillStyle=COLORS[b.id]||'#ccc'; ctx.fill();
+    ctx.lineWidth=2; ctx.strokeStyle='#00000055'; ctx.stroke();
+    if(b.id!==0){ ctx.beginPath(); ctx.arc(b.x,b.y,BR*0.5,0,7); ctx.fillStyle='#fbf7ea'; ctx.fill();
+      ctx.fillStyle='#14110c'; ctx.font=`bold ${BR}px Arial`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(String(b.id),b.x,b.y+1); }
+  }
+  // linea di mira
+  const cb=cueBall(); if(cb.in && !moving()){ const a=curAngle();
+    ctx.strokeStyle='#eef3e0'; ctx.setLineDash([14,10]); ctx.lineWidth=4; ctx.beginPath();
+    ctx.moveTo(cb.x,cb.y); ctx.lineTo(cb.x+Math.cos(a)*420,cb.y+Math.sin(a)*420); ctx.stroke(); ctx.setLineDash([]); }
+}
+
+let acc=0,last=performance.now(),sim=false,was=false;
+function loop(now){ requestAnimationFrame(loop);
+  const dt=Math.min(0.05,(now-last)/1000); last=now; acc+=dt;
+  while(acc>=DT){ if(sim&&moving()) physStep(DT); acc-=DT; }
+  if(sim&&moving()){ const cb=cueBall(); if(cb.in){ trail.push({x:cb.x,y:cb.y}); if(trail.length>400) trail.shift(); } }
+  const mv=moving(); if(was&&!mv&&sim){ sim=false; stat(); } was=mv;
+  draw();
+}
+requestAnimationFrame(loop);
+
+/* ===== controlli ===== */
+let spinX=0, spinY=0;
+const pick=document.getElementById('pick'), dot=document.getElementById('dot'), spinlab=document.getElementById('spinlab');
+function setDot(){ const R=60; dot.style.left=(60+spinX*R*0.8)+'px'; dot.style.top=(60-spinY*R*0.8)+'px';
+  const names=[]; if(spinY>0.2)names.push('follow'); if(spinY<-0.2)names.push('draw'); if(spinX>0.2)names.push('eff.DX'); if(spinX<-0.2)names.push('eff.SX');
+  spinlab.textContent=(names.join(' + ')||'centro · stun')+`  (x${spinX.toFixed(2)} y${spinY.toFixed(2)})`; }
+setDot();
+function pickAt(e){ const r=pick.getBoundingClientRect(); let dx=(e.clientX-r.left-60)/60, dy=(e.clientY-r.top-60)/60;
+  const m=Math.hypot(dx,dy); if(m>1){dx/=m;dy/=m;} spinX=dx; spinY=-dy; setDot(); }
+pick.addEventListener('pointerdown',e=>{pick.setPointerCapture(e.pointerId);pickAt(e);});
+pick.addEventListener('pointermove',e=>{if(e.buttons)pickAt(e);});
+
+const powEl=document.getElementById('pow'), angEl=document.getElementById('ang');
+const powv=document.getElementById('powv'), angv=document.getElementById('angv');
+powEl.oninput=()=>powv.textContent=powEl.value+'%';
+angEl.oninput=()=>angv.textContent=angEl.value+'°';
+const curAngle=()=>(+angEl.value)*Math.PI/180;
+
+function stat(){ const cb=cueBall();
+  document.getElementById('stat').textContent=
+   `battente: ${cb.in?`x${cb.x|0} y${cb.y|0}`:'IN BUCA'}\n`+
+   `bilie in gioco: ${balls.filter(b=>b.in&&b.id).length}/15\n`+
+   `FOLLOW ${FOLLOW} SIDE ${SIDE}\nCURVE ${CURVE} SLIDE ${SLIDE} THROW ${THROW}`; }
+stat();
+
+document.getElementById('fire').onclick=()=>{ if(moving())return; trail=[]; startShot(curAngle(),(+powEl.value)/100,spinX,spinY); sim=true; };
+document.getElementById('reset').onclick=()=>{ rack(); trail=[]; sim=false; stat(); };
+
+/* tiri firma: posiziono battente e bersaglio per isolare ogni effetto */
+function soloShot(opts){ rack(); balls.forEach((b,i)=>{ if(i) b.in=false; }); // solo battente + 1 bersaglio
+  const cb=cueBall(); cb.x=BX0+300; cb.y=(BY0+BY1)/2;
+  const tgt=balls[8]; tgt.in=true; tgt.x=cb.x+500; tgt.y=cb.y;         // bersaglio dritto davanti
+  angEl.value=0; angv.textContent='0°'; powEl.value=opts.pow??70; powv.textContent=(opts.pow??70)+'%';
+  spinX=opts.sx??0; spinY=opts.sy??0; setDot(); trail=[];
+  startShot(0,(opts.pow??70)/100,spinX,spinY); sim=true;
+}
+document.querySelectorAll('[data-shot]').forEach(btn=>btn.onclick=()=>{ if(moving())return;
+  const s=btn.dataset.shot;
+  if(s==='stun') soloShot({sy:0,sx:0,pow:70});
+  if(s==='follow') soloShot({sy:1,sx:0,pow:70});
+  if(s==='draw') soloShot({sy:-1,sx:0,pow:80});
+  if(s==='englR'){ rack(); balls.forEach((b,i)=>{if(i)b.in=false;}); const cb=cueBall(); cb.x=(BX0+BX1)/2; cb.y=BY0+120; angEl.value=90;angv.textContent='90°';powEl.value=85;powv.textContent='85%'; spinX=1;spinY=0;setDot();trail=[]; startShot(Math.PI/2,0.85,1,0); sim=true; }
+  if(s==='englL'){ rack(); balls.forEach((b,i)=>{if(i)b.in=false;}); const cb=cueBall(); cb.x=(BX0+BX1)/2; cb.y=BY0+120; angEl.value=90;angv.textContent='90°';powEl.value=85;powv.textContent='85%'; spinX=-1;spinY=0;setDot();trail=[]; startShot(Math.PI/2,0.85,-1,0); sim=true; }
+  if(s==='curve'){ rack(); balls.forEach((b,i)=>{if(i)b.in=false;}); const cb=cueBall(); cb.x=BX0+200; cb.y=(BY0+BY1)/2; angEl.value=0;angv.textContent='0°';powEl.value=90;powv.textContent='90%'; spinX=1;spinY=0;setDot();trail=[]; startShot(0,0.9,1,0); sim=true; }
+});
+</script>
+</body>
+</html>

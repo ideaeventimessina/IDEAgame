@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<!-- Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notte veneziana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,400;1,500&family=Figtree:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --nero:oklch(0.11 0.012 20);
+  --f1:oklch(0.155 0.016 22);
+  --f2:oklch(0.21 0.02 25);
+  --avorio:oklch(0.95 0.018 85);
+  --avorio-2:oklch(0.72 0.025 75);
+  --bordo:oklch(0.34 0.035 50);
+  --oro:oklch(0.72 0.06 80);
+  --oro-scuro:oklch(0.48 0.05 70);
+  --lacca:oklch(0.56 0.19 27);
+  --lacca-fondo:oklch(0.56 0.19 27 / .14);
+  --ombra:0 2px 4px oklch(0.05 0.02 25 / .6), 0 40px 80px -20px oklch(0.06 0.04 25 / .75);
+  --display:"Cormorant Garamond", Georgia, serif;
+  --testo:"Figtree", system-ui, sans-serif;
+  --curva:cubic-bezier(0.16,1,0.3,1);
+  --r-chip:4px; --r-carta:14px; --r-tel:44px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--nero)}
+body{
+  background:
+    radial-gradient(60% 50% at 30% 0%, oklch(0.2 0.05 22 / .55), transparent 70%),
+    radial-gradient(50% 40% at 80% 70%, oklch(0.17 0.04 20 / .5), transparent 70%),
+    var(--nero);
+  color:var(--avorio); font:400 16px/1.55 var(--testo);
+  min-height:100vh; overflow-x:hidden;
+}
+body::after{ /* grana */
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:.035; z-index:50;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.micro{font:500 11px/1.3 var(--testo); letter-spacing:.18em; text-transform:uppercase; color:var(--avorio-2)}
+
+/* ---------- testata ---------- */
+header{max-width:1240px; margin:0 auto; padding:88px 32px 40px; display:grid; grid-template-columns:1.3fr 1fr; gap:48px; align-items:end}
+h1{font:300 88px/.92 var(--display); letter-spacing:-.025em}
+h1 em{font-style:italic; font-weight:400; color:var(--oro)}
+.intro p{color:var(--avorio-2); max-width:42ch; margin-top:16px}
+.intro .micro{color:var(--oro)}
+.filetto{height:1px; background:linear-gradient(90deg, transparent, var(--oro-scuro), transparent); max-width:1240px; margin:0 auto}
+
+/* ---------- palco con i tre telefoni ---------- */
+.palco{max-width:1240px; margin:0 auto; padding:72px 32px 120px; display:grid; grid-template-columns:repeat(3,1fr); gap:40px}
+.scena{position:relative}
+.scena:nth-child(2){margin-top:96px} /* rottura: il centrale scende */
+.numero{position:absolute; top:-64px; left:-8px; font:300 150px/1 var(--display); color:oklch(0.95 0.018 85 / .05); pointer-events:none; font-style:italic}
+.didascalia{margin-top:28px; max-width:34ch}
+.didascalia h2{font:500 26px/1.1 var(--display); font-style:italic; margin:8px 0}
+.didascalia p{color:var(--avorio-2); font-size:15px}
+
+.tel{
+  position:relative; aspect-ratio:9/19; border-radius:var(--r-tel); padding:10px;
+  background:linear-gradient(160deg, oklch(0.3 0.02 40), oklch(0.14 0.01 20) 40%);
+  box-shadow:var(--ombra);
+}
+.schermo{position:relative; height:100%; border-radius:34px; background:var(--f1); overflow:hidden; display:flex; flex-direction:column; padding:44px 22px 24px}
+.schermo::before{content:""; position:absolute; top:12px; left:50%; translate:-50% 0; width:84px; height:22px; border-radius:20px; background:var(--nero)}
+.barra{display:flex; justify-content:space-between; align-items:center; margin-bottom:22px}
+.barra .micro{font-size:10px}
+.titolo{font:500 34px/1 var(--display); font-style:italic; letter-spacing:-.01em}
+.sotto{color:var(--avorio-2); font-size:14px; margin-top:8px}
+
+/* maschere */
+.maschera{display:block}
+.corpo{fill:currentColor}
+.orn{fill:none; stroke:var(--oro); stroke-width:1.4; opacity:.9}
+
+/* ---------- I · doppio sì ---------- */
+.passi{display:flex; gap:6px; margin:18px 0 20px}
+.passi i{flex:1; height:2px; background:var(--bordo); border-radius:2px}
+.passi i.on{background:var(--avorio)}
+.domanda{font:400 21px/1.25 var(--display); font-style:italic; margin-bottom:14px}
+.opz{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.opz button{all:unset; cursor:pointer; padding:12px; border:1px solid var(--bordo); border-radius:var(--r-chip); font-size:13px; color:var(--avorio-2); transition:all .16s var(--curva)}
+.opz button[aria-pressed=true]{border-color:var(--avorio); color:var(--avorio); background:var(--f2)}
+.affinita{margin-top:auto; padding:18px; border-radius:var(--r-carta); background:var(--f2); border:1px solid var(--bordo); position:relative}
+.affinita .cifra{font:300 64px/.9 var(--display)}
+.affinita .cifra small{font-size:28px}
+.coppia{display:flex; align-items:center; gap:10px; margin:14px 0}
+.coppia .av{width:46px; height:46px; border-radius:50%; display:grid; place-items:center; border:1px solid var(--bordo); background:var(--f1)}
+.coppia .av.io{color:var(--avorio)} .coppia .av.lei{color:var(--nero); background:var(--avorio-2)}
+.coppia .filo{flex:1; height:1px; background:var(--bordo); position:relative}
+.coppia .filo::after{content:""; position:absolute; inset:0; background:var(--lacca); transform-origin:left; transform:scaleX(var(--p,0)); transition:transform .9s var(--curva)}
+.stato{font-size:12px; color:var(--avorio-2); display:flex; justify-content:space-between}
+.stato b{font-weight:500; color:var(--avorio)}
+.azioni{display:grid; grid-template-columns:1fr 1.4fr; gap:8px; margin-top:14px}
+.btn{all:unset; cursor:pointer; text-align:center; padding:13px 10px; border-radius:var(--r-chip); font:500 13px var(--testo); letter-spacing:.04em; transition:all .16s var(--curva)}
+.btn.no{border:1px solid var(--bordo); color:var(--avorio-2)}
+.btn.si{background:var(--lacca); color:var(--avorio)}
+.btn.si:active{transform:scale(.97)}
+.btn:focus-visible{outline:1px solid var(--avorio); outline-offset:3px}
+.rivela{position:absolute; inset:0; border-radius:var(--r-carta); background:var(--f2); display:grid; place-content:center; text-align:center; gap:6px; opacity:0; pointer-events:none; transition:opacity .38s var(--curva)}
+.rivela.on{opacity:1; pointer-events:auto}
+.rivela .titolo{font-size:30px}
+.rivela .titolo em{color:var(--lacca); font-style:italic}
+.simula[hidden]{display:none}
+.simula{all:unset; cursor:pointer; font-size:11px; color:var(--avorio-2); text-decoration:underline; text-underline-offset:3px; margin-top:10px; text-align:center}
+
+/* ---------- II · teaser ---------- */
+.teaser{position:relative; flex:1; margin:8px -22px 0; overflow:hidden}
+.teaser svg.palcoscenico{position:absolute; inset:0; width:100%; height:100%}
+.m-sx,.m-dx{animation:avvicina 6s var(--curva) infinite alternate}
+.m-dx{animation-name:avvicina-dx}
+@keyframes avvicina{from{transform:translate(-26px,8px) rotate(-6deg)} to{transform:translate(4px,0) rotate(3deg)}}
+@keyframes avvicina-dx{from{transform:translate(26px,-8px) rotate(6deg)} to{transform:translate(-4px,0) rotate(-3deg)}}
+.filo-rosso{stroke:var(--lacca); stroke-width:1.4; fill:none; stroke-dasharray:240; animation:filo 6s var(--curva) infinite alternate}
+@keyframes filo{from{stroke-dashoffset:240} to{stroke-dashoffset:0}}
+.carte{display:flex; gap:6px; flex-wrap:wrap; margin:14px 0 10px}
+.carte span{padding:6px 10px; border:1px solid var(--bordo); border-radius:var(--r-chip); font-size:12px; color:var(--avorio)}
+.sussurro{font:400 19px/1.3 var(--display); font-style:italic; color:var(--avorio)}
+.scade{display:flex; align-items:center; gap:8px; margin-top:14px; font-size:11px; color:var(--avorio-2)}
+.scade::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--lacca)}
+
+/* ---------- III · specchio ---------- */
+.cornice{position:relative; flex:1; margin-top:4px; border-radius:120px 120px 10px 10px; padding:9px;
+  background:linear-gradient(170deg, var(--oro), var(--oro-scuro) 45%, var(--oro) 70%, var(--oro-scuro));
+  box-shadow:inset 0 0 0 1px oklch(0.85 0.06 85 / .5), var(--ombra)}
+.vetro{position:relative; height:100%; border-radius:112px 112px 4px 4px; overflow:hidden;
+  background:radial-gradient(80% 60% at 40% 35%, oklch(0.27 0.02 40), oklch(0.12 0.012 20) 75%);
+  box-shadow:inset 0 0 0 1px oklch(0.2 0.03 40), inset 0 0 40px oklch(0.05 0.02 25 / .8)}
+.vetro::after{content:""; position:absolute; inset:-40%; background:linear-gradient(115deg, transparent 42%, oklch(0.98 0.02 85 / .10) 48%, oklch(0.98 0.02 85 / .03) 52%, transparent 58%); animation:riflesso 7s ease-in-out infinite}
+@keyframes riflesso{0%,15%{transform:translateX(-40%)} 60%,100%{transform:translateX(40%)}}
+.figura{position:absolute; left:50%; bottom:0; translate:-50% 0; width:104%; color:oklch(0.08 0.01 20)}
+#volto{color:var(--avorio); transform-box:fill-box; transform-origin:center; transition:transform .38s var(--curva); filter:drop-shadow(0 4px 6px oklch(0.05 0.02 25 / .8))}
+.scegli{display:flex; gap:6px; margin-top:14px}
+.scegli button{all:unset; cursor:pointer; flex:1; text-align:center; padding:10px 4px; border:1px solid var(--bordo); border-radius:var(--r-chip); font-size:12px; color:var(--avorio-2); transition:all .16s var(--curva)}
+.scegli button[aria-pressed=true]{border-color:var(--oro); color:var(--avorio)}
+
+footer{max-width:1240px; margin:0 auto; padding:0 32px 88px; display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap}
+footer p{color:var(--avorio-2); font-size:13px; max-width:62ch}
+
+@media (max-width:1080px){
+  header{grid-template-columns:1fr}
+  h1{font-size:64px}
+  .palco{grid-template-columns:1fr 1fr}
+  .scena:nth-child(2){margin-top:0}
+  .scena:nth-child(3){grid-column:1/-1; max-width:420px; justify-self:center; width:100%}
+}
+@media (max-width:640px){
+  header{padding:56px 16px 24px}
+  h1{font-size:52px}
+  .palco{grid-template-columns:1fr; padding:48px 16px 72px; gap:88px}
+  .scena{max-width:360px; justify-self:center; width:100%}
+  footer{padding:0 16px 56px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Colombina: mezza maschera con fori occhi -->
+    <mask id="occhi">
+      <rect width="200" height="100" fill="#fff"/>
+      <ellipse cx="62" cy="44" rx="21" ry="10" transform="rotate(-9 62 44)" fill="#000"/>
+      <ellipse cx="138" cy="44" rx="21" ry="10" transform="rotate(9 138 44)" fill="#000"/>
+    </mask>
+    <symbol id="colombina" viewBox="0 0 200 100">
+      <path class="corpo" mask="url(#occhi)" d="M100 26C80 12 40 8 14 22 5 27 3 40 11 52c12 20 40 32 68 24 10-3 16-10 21-14 5 4 11 11 21 14 28 8 56-4 68-24 8-12 6-25-3-30C160 8 120 12 100 26Z"/>
+      <path class="orn" d="M100 34c-6-6-14-9-22-8M100 34c6-6 14-9 22-8M30 30c10-8 26-10 38-6M170 30c-10-8-26-10-38-6M100 58v8"/>
+    </symbol>
+    <mask id="occhi2">
+      <rect width="200" height="140" fill="#fff"/>
+      <ellipse cx="72" cy="58" rx="15" ry="8" fill="#000"/>
+      <ellipse cx="128" cy="58" rx="15" ry="8" fill="#000"/>
+    </mask>
+    <!-- Moretta: ovale -->
+    <symbol id="moretta" viewBox="0 0 200 140">
+      <path class="corpo" mask="url(#occhi2)" d="M100 6C58 6 40 40 40 70s22 64 60 64 60-34 60-64S142 6 100 6Z"/>
+      <path class="orn" d="M60 40c20-14 60-14 80 0M100 82v14"/>
+    </symbol>
+    <mask id="occhi3">
+      <rect width="200" height="160" fill="#fff"/>
+      <path d="M58 52c8-8 22-8 30 0-8 6-22 6-30 0ZM112 52c8-8 22-8 30 0-8 6-22 6-30 0Z" fill="#000"/>
+    </mask>
+    <!-- Bauta: maschera intera con mento sporgente -->
+    <symbol id="bauta" viewBox="0 0 200 160">
+      <path class="corpo" mask="url(#occhi3)" d="M100 4C60 4 38 26 38 58c0 22 8 40 16 54 10 18 24 40 46 44 22-4 36-26 46-44 8-14 16-32 16-54C162 26 140 4 100 4Z"/>
+      <path class="orn" d="M48 34c28-20 76-20 104 0M100 70v30M78 120c14 8 30 8 44 0"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <div>
+    <p class="micro" style="color:var(--oro)">IDEAgame · Edizione adulti · proposta per il cliente</p>
+    <h1 style="margin-top:20px">Stanotte<br>si gioca <em>a viso coperto</em></h1>
+  </div>
+  <div class="intro">
+    <p class="micro">Tre momenti della serata</p>
+    <p>L'ospite entra, sceglie le sue carte, scopre chi le ha scelte uguali, solo se vogliono entrambi. Nessuna foto viene trasformata, niente esce dal locale.</p>
+  </div>
+</header>
+<div class="filetto"></div>
+
+<main class="palco">
+
+  <!-- I · Il doppio sì -->
+  <section class="scena">
+    <span class="numero">I</span>
+    <div class="tel"><div class="schermo">
+      <div class="barra"><span class="micro">Ingresso</span><span class="micro">23:41</span></div>
+      <div class="titolo">Le tue carte</div>
+      <div class="passi"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+      <p class="domanda">Cosa ti accende di più, stanotte?</p>
+      <div class="opz" id="opz">
+        <button aria-pressed="true">Lo sguardo</button>
+        <button aria-pressed="false">Le parole</button>
+        <button aria-pressed="true">Il mistero</button>
+        <button aria-pressed="false">La danza</button>
+      </div>
+
+      <div class="affinita" id="aff">
+        <p class="micro">Qualcuno nella sala</p>
+        <div class="cifra">87<small>%</small></div>
+        <div class="coppia" id="coppia">
+          <span class="av io"><svg class="maschera" width="30" height="15"><use href="#colombina"/></svg></span>
+          <span class="filo"></span>
+          <span class="av lei"><svg class="maschera" width="30" height="15"><use href="#colombina"/></svg></span>
+        </div>
+        <div class="stato"><span>Tu: <b id="io">da decidere</b></span><span>L'altra persona: <b id="altro">non lo sai</b></span></div>
+        <div class="azioni">
+          <button class="btn no">Non stasera</button>
+          <button class="btn si" id="si">Voglio scoprirlo</button>
+        </div>
+        <div class="rivela" id="rivela">
+          <p class="micro">Doppio sì</p>
+          <p class="titolo">Vi aspetta<br>il <em>Bacaro</em></p>
+          <p class="sotto">Bancone sinistro, tra dieci minuti.<br>Riconoscerai la maschera avorio.</p>
+        </div>
+      </div>
+      <button class="simula" id="simula" hidden>(demo) simula il sì dell'altra persona</button>
+    </div></div>
+    <div class="didascalia">
+      <p class="micro">Matching</p>
+      <h2>Il doppio sì</h2>
+      <p>Foto profilo e questionario all'ingresso. Il match esiste solo quando entrambi dicono sì: chi rifiuta non lo saprà mai nessuno.</p>
+    </div>
+  </section>
+
+  <!-- II · Il teaser -->
+  <section class="scena">
+    <span class="numero">II</span>
+    <div class="tel"><div class="schermo">
+      <div class="barra"><span class="micro">Per te</span><span class="micro">00:12</span></div>
+      <div class="titolo">Qualcuno ti somiglia</div>
+      <p class="sotto">Ha scelto le tue stesse tre carte.</p>
+      <div class="teaser">
+        <svg class="palcoscenico" viewBox="0 70 300 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <radialGradient id="candela" cx="45%" cy="48%" r="30%">
+              <stop offset="0" stop-color="oklch(0.32 0.06 30)"/>
+              <stop offset="1" stop-color="oklch(0.155 0.016 22)" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect x="-150" y="-150" width="600" height="600" fill="url(#candela)"/>
+          <path class="filo-rosso" d="M60 182C110 236 190 120 240 172"/>
+          <g class="m-sx" style="transform-origin:90px 150px; color:var(--avorio)"><svg x="22" y="112" width="130" height="66" class="maschera"><use href="#colombina"/></svg></g>
+          <g class="m-dx" style="transform-origin:210px 150px; color:oklch(0.08 0.01 20)"><svg x="148" y="122" width="130" height="66" class="maschera" style="filter:drop-shadow(0 0 1px oklch(0.72 0.06 80))"><use href="#colombina"/></svg></g>
+        </svg>
+      </div>
+      <div class="carte"><span>Il mistero</span><span>Lo sguardo</span><span>Il lento</span></div>
+      <p class="sussurro">Avete dieci minuti per decidere se toglierle.</p>
+      <p class="scade">Si cancella da solo quando lasci il locale</p>
+    </div></div>
+    <div class="didascalia">
+      <p class="micro">Teaser</p>
+      <h2>Due maschere, un filo rosso</h2>
+      <p>Il video che arriva a entrambi è un'animazione di maschere costruita sulle carte che avete in comune. Allude, non mostra: il resto lo fa la fantasia.</p>
+    </div>
+  </section>
+
+  <!-- III · Lo specchio -->
+  <section class="scena">
+    <span class="numero">III</span>
+    <div class="tel"><div class="schermo">
+      <div class="barra"><span class="micro">Lo specchio</span><span class="micro">Foyer</span></div>
+      <div class="titolo">Chi sarai stanotte?</div>
+      <div class="cornice"><div class="vetro" id="vetro">
+        <svg class="figura" viewBox="0 0 200 220" aria-hidden="true"><path fill="currentColor" d="M100 20c-26 0-40 20-40 46 0 20 9 36 20 44-30 8-62 28-70 70-2 12-2 26 0 40h180c2-14 2-28 0-40-8-42-40-62-70-70 11-8 20-24 20-44 0-26-14-46-40-46Z"/>
+          <g id="volto"><svg id="suvolto" x="52" y="36" width="96" height="48" viewBox="0 0 200 100"><use href="#colombina"/></svg></g></svg>
+      </div></div>
+      <div class="scegli" id="scegli">
+        <button aria-pressed="true" data-m="colombina" data-v="0 0 200 100" data-g="52 36 96 48">Colombina</button>
+        <button aria-pressed="false" data-m="moretta" data-v="0 0 200 140" data-g="66 22 68 48">Moretta</button>
+        <button aria-pressed="false" data-m="bauta" data-v="0 0 200 160" data-g="60 18 80 64">Bauta</button>
+      </div>
+    </div></div>
+    <div class="didascalia">
+      <p class="micro">Foyer</p>
+      <h2>Lo specchio delle maschere</h2>
+      <p>Ti specchi e la maschera ti si posa sul viso in tempo reale. Lo scatto diventa la tua foto profilo della serata: il volto resta coperto.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Privacy: nessun download, nessuna condivisione, tutto cancellato alla chiusura o quando l'ospite si allontana. Volti e risposte non escono dal server del locale.</p>
+  <p class="micro">Mockup · non funzionale</p>
+</footer>
+
+<script>
+// I · opzioni del questionario
+document.querySelectorAll('#opz button').forEach(b=>b.addEventListener('click',()=>b.setAttribute('aria-pressed', b.getAttribute('aria-pressed')!=='true')));
+
+// I · doppio sì
+const coppia=document.getElementById('coppia'), io=document.getElementById('io'), altro=document.getElementById('altro'), simula=document.getElementById('simula');
+document.getElementById('si').addEventListener('click',()=>{
+  io.textContent='sì'; altro.textContent='in attesa…';
+  coppia.style.setProperty('--p','.5'); simula.hidden=false;
+});
+simula.addEventListener('click',()=>{
+  altro.textContent='sì'; coppia.style.setProperty('--p','1');
+  setTimeout(()=>document.getElementById('rivela').classList.add('on'),700);
+  simula.hidden=true;
+});
+
+// III · specchio: cambio maschera e leggera prospettiva col mouse
+const su=document.getElementById('suvolto'), volto=document.getElementById('volto'), vetro=document.getElementById('vetro');
+document.querySelectorAll('#scegli button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#scegli button').forEach(x=>x.setAttribute('aria-pressed','false'));
+  b.setAttribute('aria-pressed','true');
+  su.setAttribute('viewBox', b.dataset.v);
+  su.querySelector('use').setAttribute('href','#'+b.dataset.m);
+  const [x,y,w,h]=b.dataset.g.split(' ');
+  su.setAttribute('x',x); su.setAttribute('y',y); su.setAttribute('width',w); su.setAttribute('height',h);
+}));
+vetro.addEventListener('pointermove',e=>{
+  const r=vetro.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+  volto.style.transform=`perspective(400px) rotateY(${x*18}deg) rotateX(${-y*12}deg)`;
+});
+vetro.addEventListener('pointerleave',()=>volto.style.transform='');
+</script>
+</body>
+</html>

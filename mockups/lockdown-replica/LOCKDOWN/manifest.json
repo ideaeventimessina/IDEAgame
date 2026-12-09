@@ -1,0 +1,205 @@
+{
+  "rooms": [
+    [
+      "CUCINA",
+      "Rame, crema, petrolio",
+      "Ricette con un ingrediente",
+      "40 / ricetta",
+      "Pentola / piastrella ottagonale",
+      "28,22,18",
+      "2700 K; cappa come practical",
+      "Isola, pentole, erbe, forno"
+    ],
+    [
+      "10 SFUMATURE DI LOCK",
+      "Bordeaux, rosa cipria",
+      "Quiz a coppie · 18+",
+      "200",
+      "Ventaglio / losanga",
+      "20,20,16",
+      "3200 K; applique rosse",
+      "Velluto, paravento, lampadario"
+    ],
+    [
+      "BIBLIOTECA",
+      "Verde bosco, avorio",
+      "Quiz letterario a coppie",
+      "200",
+      "Libro / arco",
+      "24,22,20",
+      "3000 K; lampade lettura",
+      "Scaffali, scala, tavolo"
+    ],
+    [
+      "PALESTRA",
+      "Indaco, lime",
+      "Pari o dispari · puntata",
+      "Da definire",
+      "Dado / esagono",
+      "26,20,18",
+      "4000 K; barre emissive",
+      "Dadi giganti, panche, pesi"
+    ],
+    [
+      "STUDIO",
+      "Carta blu, acciaio",
+      "Indovina l’oggetto",
+      "300",
+      "Lente / quadrato",
+      "20,18,18",
+      "4000 K; lightbox",
+      "Vetrina, lightbox, lente"
+    ],
+    [
+      "CINEMA",
+      "Blu notte, ambra",
+      "Inventa una storia",
+      "300",
+      "Pellicola / rettangolo",
+      "28,22,20",
+      "2400 K; proiettore",
+      "Poltrone, schermo, proiettore"
+    ],
+    [
+      "BALCONE",
+      "Oltremare, oro",
+      "Canta una canzone",
+      "200",
+      "Microfono / stella",
+      "26,14,14",
+      "3000 K; luna blu",
+      "Ringhiera, piante, skyline"
+    ],
+    [
+      "SALONE",
+      "Prugna, champagne",
+      "Mima il film",
+      "200 / 400 Attore",
+      "Maschera / ovale",
+      "30,24,22",
+      "3000 K; spot teatrale",
+      "Palco, sipario, divani"
+    ],
+    [
+      "GABINETTO",
+      "Ottanio, porcellana",
+      "Rispondi solo con bugie",
+      "200",
+      "Rubinetto / cerchio",
+      "18,16,18",
+      "3500 K; specchio",
+      "WC, specchio, lavabo dorato"
+    ],
+    [
+      "UFFICIO",
+      "Tabacco, verde salvia",
+      "Quiz in catena a squadre",
+      "300",
+      "Telefono / trapezio",
+      "26,22,20",
+      "3200 K; lampada tavolo",
+      "Scrivania, telefono, faldoni"
+    ]
+  ],
+  "characters": [
+    [
+      "CUOCO",
+      "#E7A761",
+      "Pentola",
+      "ottagono",
+      "In CUCINA scegli l’ingrediente principale.",
+      "Grembiule petrolio, giacca crema; baffi, mani grandi.",
+      "Scegli ingrediente"
+    ],
+    [
+      "PROSTITUTA",
+      "#D9839C",
+      "Enciclopedia",
+      "losanga",
+      "Puoi consultare Wikipedia per 30 secondi, fino a 2 volte.",
+      "Abito bordeaux sartoriale, stola; adulta, ironica e autorevole.",
+      "Apri consultazione · 30 s"
+    ],
+    [
+      "MAESTRA",
+      "#92C6B3",
+      "Libro",
+      "arco",
+      "Una risposta gratis. La seconda costa 100 Lock-Euro.",
+      "Caschetto argento, occhiali geometrici, giacca salvia.",
+      "Richiedi risposta"
+    ],
+    [
+      "POLITICO",
+      "#D5B96B",
+      "Penna",
+      "scudo",
+      "Modifica a tuo favore una regola scritta. La seconda modifica costa 1000.",
+      "Cilindro, abito blu, silhouette tonda e penna smisurata.",
+      "Proponi modifica"
+    ],
+    [
+      "INFLUENCER",
+      "#B99BDE",
+      "Telefono",
+      "triangolo",
+      "Nella prova UFFICIO sei l’unica a poter usare il cellulare.",
+      "Completo lilla, trecce, telefono con tracolla.",
+      "Mostra autorizzazione"
+    ],
+    [
+      "ATTORE",
+      "#E7886D",
+      "Maschera",
+      "ovale",
+      "In SALONE puoi fare versi e raddoppi il premio.",
+      "Abito corallo, sciarpa, posa teatrale slanciata.",
+      "Attiva versi"
+    ],
+    [
+      "CANTANTE",
+      "#77BDDA",
+      "Microfono",
+      "stella",
+      "In BALCONE scegli 2 delle 5 parole del mazzo musicale.",
+      "Giacca azzurra glitter satinato e pompadour.",
+      "Scegli 2 parole"
+    ],
+    [
+      "FIGLIO DI PAPÀ",
+      "#F0CE70",
+      "Banconota",
+      "corona",
+      "Parti con 1000. Ottieni +500 postando un selfie col personaggio.",
+      "Adulto giovane, mocassini, blazer panna, capelli scolpiti.",
+      "Presenta selfie · +500"
+    ],
+    [
+      "DOTTORE",
+      "#A0CDC6",
+      "Stetoscopio",
+      "croce",
+      "Puoi sedare un giocatore per un’intera prova.",
+      "Camice verde menta, capelli ricci, borsa medica.",
+      "Scegli chi sedare"
+    ],
+    [
+      "CINEFILO",
+      "#A4AEE1",
+      "Pellicola",
+      "quadrato",
+      "Fai zapping spostando gli avversari al tavolo.",
+      "Cardigan indaco, occhiali tondi, popcorn.",
+      "Fai zapping"
+    ],
+    [
+      "MASTER",
+      "#E2BD77",
+      "Carte",
+      "rombo doppio",
+      "Conduci, gestisci la cassa e le regole; giudichi CINEMA.",
+      "Smoking petrolio, rever ottone, sorriso da presentatore.",
+      "Apri regia"
+    ]
+  ]
+}

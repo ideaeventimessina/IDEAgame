@@ -1,0 +1,166 @@
+[
+  {
+    "screen": "07-tv/01-lobby.html",
+    "outside": []
+  },
+  {
+    "screen": "07-tv/02-ruoli.html",
+    "outside": []
+  },
+  {
+    "screen": "07-tv/03-mappa.html",
+    "outside": []
+  },
+  {
+    "screen": "07-tv/04-room-intro.html",
+    "outside": []
+  },
+  {
+    "screen": "07-tv/05-challenge.html",
+    "outside": []
+  },
+  {
+    "screen": "07-tv/06-result.html",
+    "outside": []
+  },
+  {
+    "screen": "07-tv/07-dpcm.html",
+    "outside": []
+  },
+  {
+    "screen": "07-tv/08-accuse.html",
+    "outside": []
+  },
+  {
+    "screen": "07-tv/09-classifica.html",
+    "outside": []
+  },
+  {
+    "screen": "07-tv/10-vittoria.html",
+    "outside": []
+  },
+  {
+    "screen": "07-tv/11-vittoria-master.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/01-join.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/02-personaggio.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/03-spia.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/04-attesa.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/05-quiz.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/06-cucina.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/07-salone-mimo.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/08-salone-indovina.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/09-balcone.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/10-cinema.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/11-gabinetto.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/12-studio.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/13-palestra.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/14-quiz-18.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/15-ufficio.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/16-voto.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/17-accusa.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/18-potere-01.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/18-potere-02.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/18-potere-03.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/18-potere-04.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/18-potere-05.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/18-potere-06.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/18-potere-07.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/18-potere-08.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/18-potere-09.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/18-potere-10.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/18-potere-11.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/19-wallet.html",
+    "outside": []
+  },
+  {
+    "screen": "08-telefono/20-risultato.html",
+    "outside": []
+  }
+]

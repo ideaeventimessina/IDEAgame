@@ -1,0 +1,3932 @@
+[
+  {
+    "path": "07-tv/01-lobby.html",
+    "id": "01-lobby",
+    "kind": "tv",
+    "title": "Lobby / ingresso",
+    "width": 1920,
+    "height": 1080,
+    "elements": [
+      {
+        "text": "IDEAEVENTI PRESENTA",
+        "x": 72,
+        "y": 238,
+        "width": 1080,
+        "height": 34,
+        "font": "Arial, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Questa sera\nnessuno esce.",
+        "x": 72,
+        "y": 296,
+        "width": 1080,
+        "height": 216.3125,
+        "font": "Georgia",
+        "fontSize": "104px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Entra in casa. Scegli da che parte stare.",
+        "x": 72,
+        "y": 544.3125,
+        "width": 1080,
+        "height": 52,
+        "font": "Arial, sans-serif",
+        "fontSize": "40px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "IL TUO POSTO È QUI",
+        "x": 1418,
+        "y": 240,
+        "width": 390,
+        "height": 34,
+        "font": "Arial, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "400",
+        "color": "rgb(36, 79, 77)"
+      },
+      {
+        "text": "qr",
+        "x": 1418,
+        "y": 298,
+        "width": 340,
+        "height": 340,
+        "font": "Arial, sans-serif",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Inquadra per entrare",
+        "x": 1418,
+        "y": 660,
+        "width": 390,
+        "height": 44.1875,
+        "font": "Arial, sans-serif",
+        "fontSize": "34px",
+        "fontWeight": "400",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "4 GIOCATORI IN CASA · IN ATTESA DEL MASTER",
+        "x": 72,
+        "y": 842,
+        "width": 1776,
+        "height": 34,
+        "font": "Arial, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "portrait",
+        "x": 72,
+        "y": 896,
+        "width": 120,
+        "height": 120,
+        "font": "Arial, sans-serif",
+        "fontSize": "34px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "portrait",
+        "x": 344.140625,
+        "y": 896,
+        "width": 120,
+        "height": 120,
+        "font": "Arial, sans-serif",
+        "fontSize": "34px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "portrait",
+        "x": 610.609375,
+        "y": 896,
+        "width": 120,
+        "height": 120,
+        "font": "Arial, sans-serif",
+        "fontSize": "34px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "portrait",
+        "x": 856.34375,
+        "y": 896,
+        "width": 120,
+        "height": 120,
+        "font": "Arial, sans-serif",
+        "fontSize": "34px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      }
+    ]
+  },
+  {
+    "path": "07-tv/02-ruoli.html",
+    "id": "02-ruoli",
+    "kind": "tv",
+    "title": "Assegnazione dei ruoli",
+    "width": 1920,
+    "height": 1080,
+    "elements": [
+      {
+        "text": "IL CAST DELLA SERATA",
+        "x": 72,
+        "y": 238,
+        "width": 1080,
+        "height": 34,
+        "font": "Arial, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Ognuno ha\nil suo talento.",
+        "x": 72,
+        "y": 296,
+        "width": 1080,
+        "height": 216.3125,
+        "font": "Georgia",
+        "fontSize": "104px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Scopri il personaggio sul telefono.\nIl tuo segreto resta con te.",
+        "x": 72,
+        "y": 544.3125,
+        "width": 1080,
+        "height": 104,
+        "font": "Arial, sans-serif",
+        "fontSize": "40px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "04 / 04",
+        "x": 110,
+        "y": 876,
+        "width": 269.125,
+        "height": 102,
+        "font": "Arial, sans-serif",
+        "fontSize": "88px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Personaggi assegnati",
+        "x": 731.046875,
+        "y": 901,
+        "width": 384.71875,
+        "height": 52,
+        "font": "Arial, sans-serif",
+        "fontSize": "40px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      }
+    ]
+  },
+  {
+    "path": "07-tv/03-mappa.html",
+    "id": "03-mappa",
+    "kind": "tv",
+    "title": "Mappa della casa",
+    "width": 1920,
+    "height": 1080,
+    "elements": [
+      {
+        "text": "IL PERCORSO DELLA SERATA",
+        "x": 72,
+        "y": 188,
+        "width": 1776,
+        "height": 34,
+        "font": "Arial, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Una casa.\nDieci possibilità.",
+        "x": 72,
+        "y": 246,
+        "width": 1300,
+        "height": 216.3125,
+        "font": "Georgia",
+        "fontSize": "104px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "STANZA CORRENTE · 01 / 10",
+        "x": 110,
+        "y": 823,
+        "width": 534.546875,
+        "height": 34,
+        "font": "Arial, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "CUCINA",
+        "x": 110,
+        "y": 881,
+        "width": 534.546875,
+        "height": 73,
+        "font": "Georgia",
+        "fontSize": "64px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "40 L€ / ricetta",
+        "x": 926.90625,
+        "y": 874.5,
+        "width": 242.375,
+        "height": 52,
+        "font": "Arial, sans-serif",
+        "fontSize": "40px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      }
+    ]
+  },
+  {
+    "path": "07-tv/04-room-intro.html",
+    "id": "04-room-intro",
+    "kind": "tv",
+    "title": "Cucina / introduzione",
+    "width": 1920,
+    "height": 1080,
+    "elements": [
+      {
+        "text": "STANZA 01 / C’È QUALCOSA SUL FUOCO",
+        "x": 72,
+        "y": 238,
+        "width": 1080,
+        "height": 34,
+        "font": "Arial, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "CUCINA",
+        "x": 72,
+        "y": 296,
+        "width": 1080,
+        "height": 108.15625,
+        "font": "Georgia",
+        "fontSize": "104px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Un ingrediente.\nQuante ricette sai inventare?",
+        "x": 72,
+        "y": 479.15625,
+        "width": 1080,
+        "height": 104,
+        "font": "Arial, sans-serif",
+        "fontSize": "40px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "PREMIO",
+        "x": 110,
+        "y": 842,
+        "width": 377.546875,
+        "height": 34,
+        "font": "Arial, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "40 L€ / ricetta",
+        "x": 110,
+        "y": 876,
+        "width": 377.546875,
+        "height": 102,
+        "font": "Arial, sans-serif",
+        "fontSize": "88px",
+        "fontWeight": "700",
+        "color": "rgb(226, 189, 119)"
+      }
+    ]
+  },
+  {
+    "path": "07-tv/05-challenge.html",
+    "id": "05-challenge",
+    "kind": "tv",
+    "title": "Cucina / prova in corso",
+    "width": 1920,
+    "height": 1080,
+    "elements": [
+      {
+        "text": "CUCINA / INGREDIENTE SCELTO DAL CUOCO",
+        "x": 72,
+        "y": 194.921875,
+        "width": 839.5625,
+        "height": 34,
+        "font": "Arial, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "IL POMODORO",
+        "x": 72,
+        "y": 252.921875,
+        "width": 839.5625,
+        "height": 108.15625,
+        "font": "Georgia",
+        "fontSize": "104px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "TEMPO RIMASTO",
+        "x": 1558.859375,
+        "y": 226,
+        "width": 251.140625,
+        "height": 34,
+        "font": "Arial, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "00:42",
+        "x": 1558.859375,
+        "y": 260,
+        "width": 251.140625,
+        "height": 102,
+        "font": "Arial, sans-serif",
+        "fontSize": "88px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "AI FORNELLI",
+        "x": 110,
+        "y": 753,
+        "width": 813.78125,
+        "height": 34,
+        "font": "Arial, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Scrivete le vostre ricette.",
+        "x": 110,
+        "y": 811,
+        "width": 813.78125,
+        "height": 73,
+        "font": "Georgia",
+        "fontSize": "64px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "I telefoni comandano. La casa ascolta.",
+        "x": 110,
+        "y": 908,
+        "width": 813.78125,
+        "height": 52,
+        "font": "Arial, sans-serif",
+        "fontSize": "40px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "12",
+        "x": 1521.640625,
+        "y": 797.5,
+        "width": 288.359375,
+        "height": 102,
+        "font": "Arial, sans-serif",
+        "fontSize": "88px",
+        "fontWeight": "700",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "RICETTE RICEVUTE",
+        "x": 1521.640625,
+        "y": 899.5,
+        "width": 288.359375,
+        "height": 34,
+        "font": "Arial, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      }
+    ]
+  },
+  {
+    "path": "07-tv/06-result.html",
+    "id": "06-result",
+    "kind": "tv",
+    "title": "Risultato / incasso",
+    "width": 1920,
+    "height": 1080,
+    "elements": [
+      {
+        "text": "LA CASA PAGA",
+        "x": 72,
+        "y": 238,
+        "width": 1080,
+        "height": 34,
+        "font": "Arial, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Brava, Giulia.",
+        "x": 72,
+        "y": 296,
+        "width": 1080,
+        "height": 108.15625,
+        "font": "Georgia",
+        "fontSize": "104px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "+240 L€",
+        "x": 72,
+        "y": 436.15625,
+        "width": 1080,
+        "height": 102,
+        "font": "Arial, sans-serif",
+        "fontSize": "88px",
+        "fontWeight": "700",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "6 ricette approvate dal Master.",
+        "x": 72,
+        "y": 556.15625,
+        "width": 1080,
+        "height": 52,
+        "font": "Arial, sans-serif",
+        "fontSize": "40px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "NUOVO SALDO",
+        "x": 110,
+        "y": 842,
+        "width": 322.921875,
+        "height": 34,
+        "font": "Arial, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "1280 L€",
+        "x": 110,
+        "y": 876,
+        "width": 322.921875,
+        "height": 102,
+        "font": "Arial, sans-serif",
+        "fontSize": "88px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "CASSA MASTER",
+        "x": 814.359375,
+        "y": 842,
+        "width": 273.96875,
+        "height": 34,
+        "font": "Arial, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "840 L€",
+        "x": 814.359375,
+        "y": 876,
+        "width": 273.96875,
+        "height": 102,
+        "font": "Arial, sans-serif",
+        "fontSize": "88px",
+        "fontWeight": "700",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "La serata continua.",
+        "x": 1469.765625,
+        "y": 884,
+        "width": 340.234375,
+        "height": 52,
+        "font": "Arial, sans-serif",
+        "fontSize": "40px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      }
+    ]
+  },
+  {
+    "path": "07-tv/07-dpcm.html",
+    "id": "07-dpcm",
+    "kind": "tv",
+    "title": "DPCM / colpo di scena",
+    "width": 1920,
+    "height": 1080,
+    "elements": [
+      {
+        "text": "ANNUNCIO DELLA CASA",
+        "x": 72,
+        "y": 270,
+        "width": 542.546875,
+        "height": 34,
+        "font": "Arial, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "COLPO\nDI SCENA",
+        "x": 72,
+        "y": 328,
+        "width": 542.546875,
+        "height": 216.3125,
+        "font": "Georgia",
+        "fontSize": "104px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Il Master legge la carta.",
+        "x": 72,
+        "y": 576.3125,
+        "width": 542.546875,
+        "height": 52,
+        "font": "Arial, sans-serif",
+        "fontSize": "40px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "DPCM · COLPI DI SCENA",
+        "x": 1272,
+        "y": 217,
+        "width": 426,
+        "height": 74,
+        "font": "Arial, sans-serif",
+        "fontSize": "32px",
+        "fontWeight": "400",
+        "color": "rgb(116, 45, 70)"
+      },
+      {
+        "text": "Cambio\ndi posto",
+        "x": 1272,
+        "y": 516,
+        "width": 426,
+        "height": 158,
+        "font": "Georgia",
+        "fontSize": "70px",
+        "fontWeight": "700",
+        "color": "rgb(22, 53, 56)"
+      },
+      {
+        "text": "Il Master annuncia\nil colpo di scena.",
+        "x": 1272,
+        "y": 698,
+        "width": 426,
+        "height": 104,
+        "font": "Arial, sans-serif",
+        "fontSize": "40px",
+        "fontWeight": "400",
+        "color": "rgb(22, 53, 56)"
+      }
+    ]
+  },
+  {
+    "path": "07-tv/08-accuse.html",
+    "id": "08-accuse",
+    "kind": "tv",
+    "title": "Accusa / reveal della spia",
+    "width": 1920,
+    "height": 1080,
+    "elements": [
+      {
+        "text": "ACCUSA RISOLTA · REVEAL AUTORIZZATO",
+        "x": 72,
+        "y": 238,
+        "width": 1080,
+        "height": 34,
+        "font": "Arial, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Il segreto\nè venuto fuori.",
+        "x": 72,
+        "y": 296,
+        "width": 1080,
+        "height": 216.3125,
+        "font": "Georgia",
+        "fontSize": "104px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "LUCA · LA SPIA",
+        "x": 72,
+        "y": 544.3125,
+        "width": 1080,
+        "height": 102,
+        "font": "Arial, sans-serif",
+        "fontSize": "88px",
+        "fontWeight": "700",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Il Master comunica l’esito dell’accusa.",
+        "x": 72,
+        "y": 664.3125,
+        "width": 1080,
+        "height": 52,
+        "font": "Arial, sans-serif",
+        "fontSize": "40px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "La fiducia costa cara.\nLa serata continua.",
+        "x": 110,
+        "y": 856,
+        "width": 1700,
+        "height": 104,
+        "font": "Arial, sans-serif",
+        "fontSize": "40px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      }
+    ]
+  },
+  {
+    "path": "07-tv/09-classifica.html",
+    "id": "09-classifica",
+    "kind": "tv",
+    "title": "Classifica / wall",
+    "width": 1920,
+    "height": 1080,
+    "elements": [
+      {
+        "text": "CHI TIENE IL BANCO?",
+        "x": 72,
+        "y": 178,
+        "width": 1776,
+        "height": 34,
+        "font": "Arial, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "LA CLASSIFICA",
+        "x": 72,
+        "y": 236,
+        "width": 1300,
+        "height": 108.15625,
+        "font": "Georgia",
+        "fontSize": "104px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "portrait",
+        "x": 204.28125,
+        "y": 432.15625,
+        "width": 84,
+        "height": 84,
+        "font": "Arial, sans-serif",
+        "fontSize": "38px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "portrait",
+        "x": 204.28125,
+        "y": 553.15625,
+        "width": 84,
+        "height": 84,
+        "font": "Arial, sans-serif",
+        "fontSize": "38px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "portrait",
+        "x": 204.28125,
+        "y": 674.15625,
+        "width": 84,
+        "height": 84,
+        "font": "Arial, sans-serif",
+        "fontSize": "38px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "portrait",
+        "x": 204.28125,
+        "y": 795.15625,
+        "width": 84,
+        "height": 84,
+        "font": "Arial, sans-serif",
+        "fontSize": "38px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "CASSA MASTER",
+        "x": 1348,
+        "y": 528,
+        "width": 454,
+        "height": 34,
+        "font": "Arial, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "840 L€",
+        "x": 1348,
+        "y": 586,
+        "width": 454,
+        "height": 102,
+        "font": "Arial, sans-serif",
+        "fontSize": "88px",
+        "fontWeight": "700",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Obiettivo: superare 1500",
+        "x": 1348,
+        "y": 706,
+        "width": 454,
+        "height": 52,
+        "font": "Arial, sans-serif",
+        "fontSize": "40px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      }
+    ]
+  },
+  {
+    "path": "07-tv/10-vittoria.html",
+    "id": "10-vittoria",
+    "kind": "tv",
+    "title": "Vittoria / giocatori",
+    "width": 1920,
+    "height": 1080,
+    "elements": [
+      {
+        "text": "FINE DELLA SERATA / VINCONO I GIOCATORI",
+        "x": 72,
+        "y": 238,
+        "width": 1080,
+        "height": 34,
+        "font": "Arial, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "La casa\nè vostra.",
+        "x": 72,
+        "y": 296,
+        "width": 1080,
+        "height": 216.3125,
+        "font": "Georgia",
+        "fontSize": "104px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "GIULIA · 1280 L€",
+        "x": 72,
+        "y": 544.3125,
+        "width": 1080,
+        "height": 102,
+        "font": "Arial, sans-serif",
+        "fontSize": "88px",
+        "fontWeight": "700",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Prima nella classifica della serata.",
+        "x": 72,
+        "y": 664.3125,
+        "width": 1080,
+        "height": 52,
+        "font": "Arial, sans-serif",
+        "fontSize": "40px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Grazie per aver giocato.",
+        "x": 110,
+        "y": 908,
+        "width": 426.875,
+        "height": 52,
+        "font": "Arial, sans-serif",
+        "fontSize": "40px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      }
+    ]
+  },
+  {
+    "path": "07-tv/11-vittoria-master.html",
+    "id": "11-vittoria-master",
+    "kind": "tv",
+    "title": "Vittoria / Master e spia",
+    "width": 1920,
+    "height": 1080,
+    "elements": [
+      {
+        "text": "FINE DELLA SERATA",
+        "x": 72,
+        "y": 238,
+        "width": 1080,
+        "height": 34,
+        "font": "Arial, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Il banco\nha un complice.",
+        "x": 72,
+        "y": 296,
+        "width": 1080,
+        "height": 216.3125,
+        "font": "Georgia",
+        "fontSize": "104px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "MASTER + SPIA",
+        "x": 72,
+        "y": 544.3125,
+        "width": 1080,
+        "height": 102,
+        "font": "Arial, sans-serif",
+        "fontSize": "88px",
+        "fontWeight": "700",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Cassa Master: 1540 L€\nSoglia superata: più di 1500.",
+        "x": 72,
+        "y": 664.3125,
+        "width": 1080,
+        "height": 104,
+        "font": "Arial, sans-serif",
+        "fontSize": "40px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Luca era la spia. Questa sera la casa vince.",
+        "x": 110,
+        "y": 908,
+        "width": 1700,
+        "height": 52,
+        "font": "Arial, sans-serif",
+        "fontSize": "40px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/01-join.html",
+    "id": "01-join",
+    "kind": "phone",
+    "title": "Entra in casa",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "LA SERATA COMINCIA QUI",
+        "x": 64,
+        "y": 257,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Il tuo posto\nè pronto.",
+        "x": 64,
+        "y": 323,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Un nome, una faccia.\nAl resto pensa la casa.",
+        "x": 64,
+        "y": 583.46875,
+        "width": 952,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "COME TI CHIAMI?",
+        "x": 106,
+        "y": 870.25,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "portrait",
+        "x": 106,
+        "y": 1128.25,
+        "width": 184,
+        "height": 184,
+        "font": "Arial, sans-serif",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Aggiungi un selfie",
+        "x": 314,
+        "y": 1168.046875,
+        "width": 512.21875,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Facoltativo · puoi usare il ritratto",
+        "x": 314,
+        "y": 1248.4375,
+        "width": 512.21875,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "Scegli una foto",
+        "x": 106,
+        "y": 1336.25,
+        "width": 868,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Entra in casa",
+        "x": 64,
+        "y": 2033.203125,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Partita CASA07 · con il tuo Master",
+        "x": 64,
+        "y": 2199.203125,
+        "width": 952,
+        "height": 46.796875,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/02-personaggio.html",
+    "id": "02-personaggio",
+    "kind": "phone",
+    "title": "Il mio personaggio",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "IL TUO PERSONAGGIO",
+        "x": 64,
+        "y": 257,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "IL CUOCO",
+        "x": 64,
+        "y": 323,
+        "width": 950,
+        "height": 114.234375,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "IL TUO POTERE / PENTOLA",
+        "x": 106,
+        "y": 1231.234375,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Decidi tu\ncosa bolle.",
+        "x": 106,
+        "y": 1297.234375,
+        "width": 868,
+        "height": 174,
+        "font": "Georgia",
+        "fontSize": "76px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "In CUCINA scegli l’ingrediente principale della sfida.",
+        "x": 106,
+        "y": 1495.234375,
+        "width": 868,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Ho capito. Sono pronto.",
+        "x": 64,
+        "y": 2116,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/03-spia.html",
+    "id": "03-spia",
+    "kind": "phone",
+    "title": "Schermata privata della spia",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "SOLO PER I TUOI OCCHI",
+        "x": 64,
+        "y": 257,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Sei tu\nla spia.",
+        "x": 64,
+        "y": 323,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Giochi con il Master.\nIl tuo personaggio resta lo stesso.",
+        "x": 64,
+        "y": 626.46875,
+        "width": 952,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "SABOTAGGIO",
+        "x": 106,
+        "y": 893.25,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Dirotta parte di un premio verso la cassa del Master.",
+        "x": 106,
+        "y": 959.25,
+        "width": 868,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Disponibilità e quota decise dal regolamento definitivo.",
+        "x": 106,
+        "y": 1102.03125,
+        "width": 868,
+        "height": 93.59375,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "Prepara sabotaggio",
+        "x": 64,
+        "y": 1861.203125,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Nascondi il segreto",
+        "x": 64,
+        "y": 2033.203125,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Il segreto non appare sulla TV.",
+        "x": 64,
+        "y": 2199.203125,
+        "width": 952,
+        "height": 46.796875,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/04-attesa.html",
+    "id": "04-attesa",
+    "kind": "phone",
+    "title": "Attesa / guarda la TV",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "SEI DENTRO",
+        "x": 64,
+        "y": 257,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Alza\nlo sguardo.",
+        "x": 64,
+        "y": 323,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Il Master sta preparando\nla prossima stanza.",
+        "x": 64,
+        "y": 583.46875,
+        "width": 952,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "PROSSIMA TAPPA",
+        "x": 106,
+        "y": 1240.25,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "CUCINA",
+        "x": 106,
+        "y": 1306.25,
+        "width": 868,
+        "height": 87,
+        "font": "Georgia",
+        "fontSize": "76px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Il tuo telefono si attiverà\nquando toccherà a te.",
+        "x": 106,
+        "y": 1417.25,
+        "width": 868,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Connesso alla partita",
+        "x": 221.859375,
+        "y": 2183.609375,
+        "width": 450.9375,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/05-quiz.html",
+    "id": "05-quiz",
+    "kind": "phone",
+    "title": "La risposta<br>è tua.",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "BIBLIOTECA / QUIZ A COPPIE",
+        "x": 64,
+        "y": 265,
+        "width": 606.15625,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "La risposta\nè tua.",
+        "x": 64,
+        "y": 355,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Chi ha scritto Il barone rampante?",
+        "x": 64,
+        "y": 615.46875,
+        "width": 952,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "A · Calvino",
+        "x": 64,
+        "y": 747.859375,
+        "width": 464,
+        "height": 230,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "B · Eco",
+        "x": 552,
+        "y": 747.859375,
+        "width": 464,
+        "height": 230,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "C · Moravia",
+        "x": 64,
+        "y": 1001.859375,
+        "width": 464,
+        "height": 230,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "D · Pavese",
+        "x": 552,
+        "y": 1001.859375,
+        "width": 464,
+        "height": 230,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Invia risposta",
+        "x": 64,
+        "y": 2033.203125,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Puoi inviare quando hai finito.",
+        "x": 64,
+        "y": 2199.203125,
+        "width": 952,
+        "height": 46.796875,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/06-cucina.html",
+    "id": "06-cucina",
+    "kind": "phone",
+    "title": "Cosa metti<br>in tavola?",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "CUCINA / 40 L€ PER RICETTA",
+        "x": 64,
+        "y": 265,
+        "width": 605.46875,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Cosa metti\nin tavola?",
+        "x": 64,
+        "y": 355,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Ingrediente: pomodoro.\nScrivi una ricetta per volta.",
+        "x": 64,
+        "y": 615.46875,
+        "width": 952,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "LA TUA RICETTA",
+        "x": 64,
+        "y": 810.25,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "Dopo l’invio puoi aggiungerne un’altra.",
+        "x": 64,
+        "y": 1258.25,
+        "width": 952,
+        "height": 46.796875,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "Invia risposta",
+        "x": 64,
+        "y": 2033.203125,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Puoi inviare quando hai finito.",
+        "x": 64,
+        "y": 2199.203125,
+        "width": 952,
+        "height": 46.796875,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/07-salone-mimo.html",
+    "id": "07-salone-mimo",
+    "kind": "phone",
+    "title": "Il palco<br>è tuo.",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "SALONE / SEI TU A MIMARE",
+        "x": 64,
+        "y": 265,
+        "width": 571.484375,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Il palco\nè tuo.",
+        "x": 64,
+        "y": 355,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Guarda il titolo. Poi fai capire il film.",
+        "x": 64,
+        "y": 615.46875,
+        "width": 952,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "TITOLO RISERVATO A TE",
+        "x": 106,
+        "y": 789.859375,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "La dolce vita",
+        "x": 106,
+        "y": 843.859375,
+        "width": 868,
+        "height": 87,
+        "font": "Georgia",
+        "fontSize": "76px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Solo l’Attore può fare versi.",
+        "x": 106,
+        "y": 954.859375,
+        "width": 868,
+        "height": 46.796875,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "Invia risposta",
+        "x": 64,
+        "y": 2033.203125,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Puoi inviare quando hai finito.",
+        "x": 64,
+        "y": 2199.203125,
+        "width": 952,
+        "height": 46.796875,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/08-salone-indovina.html",
+    "id": "08-salone-indovina",
+    "kind": "phone",
+    "title": "Che film<br>sta mimando?",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "SALONE / INDOVINA",
+        "x": 64,
+        "y": 265,
+        "width": 418.09375,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Che film\nsta mimando?",
+        "x": 64,
+        "y": 355,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Guarda chi è sul palco.",
+        "x": 64,
+        "y": 615.46875,
+        "width": 952,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "IL TITOLO DEL FILM",
+        "x": 64,
+        "y": 747.859375,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "Invia risposta",
+        "x": 64,
+        "y": 2033.203125,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Puoi inviare quando hai finito.",
+        "x": 64,
+        "y": 2199.203125,
+        "width": 952,
+        "height": 46.796875,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/09-balcone.html",
+    "id": "09-balcone",
+    "kind": "phone",
+    "title": "La parola<br>diventa musica.",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "BALCONE / IL TUO TURNO",
+        "x": 64,
+        "y": 265,
+        "width": 541.4375,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "La parola\ndiventa musica.",
+        "x": 64,
+        "y": 355,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Canta una canzone che contenga la parola estratta.",
+        "x": 64,
+        "y": 615.46875,
+        "width": 952,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "LA PAROLA",
+        "x": 106,
+        "y": 852.25,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "NOTTE",
+        "x": 106,
+        "y": 918.25,
+        "width": 868,
+        "height": 126.46875,
+        "font": "Georgia",
+        "fontSize": "124px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Premio · 200 L€",
+        "x": 106,
+        "y": 1076.71875,
+        "width": 868,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Invia risposta",
+        "x": 64,
+        "y": 2033.203125,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Puoi inviare quando hai finito.",
+        "x": 64,
+        "y": 2199.203125,
+        "width": 952,
+        "height": 46.796875,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/10-cinema.html",
+    "id": "10-cinema",
+    "kind": "phone",
+    "title": "Ciak.<br>La tua storia.",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "CINEMA / GIUDICA IL MASTER",
+        "x": 64,
+        "y": 265,
+        "width": 618.765625,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Ciak.\nLa tua storia.",
+        "x": 64,
+        "y": 355,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Inventa una storia con le parole estratte.",
+        "x": 64,
+        "y": 615.46875,
+        "width": 952,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Invia risposta",
+        "x": 64,
+        "y": 2033.203125,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Puoi inviare quando hai finito.",
+        "x": 64,
+        "y": 2199.203125,
+        "width": 952,
+        "height": 46.796875,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/11-gabinetto.html",
+    "id": "11-gabinetto",
+    "kind": "phone",
+    "title": "La verità?<br>Mai.",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "GABINETTO / SOLO BUGIE",
+        "x": 64,
+        "y": 265,
+        "width": 547.453125,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "La verità?\nMai.",
+        "x": 64,
+        "y": 355,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "“Ti piace vincere facile?”",
+        "x": 64,
+        "y": 615.46875,
+        "width": 952,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Invia risposta",
+        "x": 64,
+        "y": 2033.203125,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Puoi inviare quando hai finito.",
+        "x": 64,
+        "y": 2199.203125,
+        "width": 952,
+        "height": 46.796875,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/12-studio.html",
+    "id": "12-studio",
+    "kind": "phone",
+    "title": "Cos’è<br>quell’oggetto?",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "STUDIO / INDOVINA",
+        "x": 64,
+        "y": 265,
+        "width": 408.03125,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Cos’è\nquell’oggetto?",
+        "x": 64,
+        "y": 355,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Osserva l’immagine sulla TV.",
+        "x": 64,
+        "y": 615.46875,
+        "width": 952,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "L’immagine della prova resta sulla TV.",
+        "x": 106,
+        "y": 807.859375,
+        "width": 868,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Invia risposta",
+        "x": 64,
+        "y": 2033.203125,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Puoi inviare quando hai finito.",
+        "x": 64,
+        "y": 2199.203125,
+        "width": 952,
+        "height": 46.796875,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/13-palestra.html",
+    "id": "13-palestra",
+    "kind": "phone",
+    "title": "Pari o<br>dispari?",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "PALESTRA / SCOMMETTI SUI DADI",
+        "x": 64,
+        "y": 265,
+        "width": 711.4375,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Pari o\ndispari?",
+        "x": 64,
+        "y": 355,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Scegli l’esito e la puntata.",
+        "x": 64,
+        "y": 615.46875,
+        "width": 952,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "PARI",
+        "x": 64,
+        "y": 747.859375,
+        "width": 464,
+        "height": 230,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "DISPARI",
+        "x": 552,
+        "y": 747.859375,
+        "width": 464,
+        "height": 230,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "PUNTATA · LOCK-EURO",
+        "x": 64,
+        "y": 1027.859375,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "Saldo disponibile: 640 L€",
+        "x": 64,
+        "y": 1255.859375,
+        "width": 952,
+        "height": 46.796875,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "Invia risposta",
+        "x": 64,
+        "y": 2033.203125,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Puoi inviare quando hai finito.",
+        "x": 64,
+        "y": 2199.203125,
+        "width": 952,
+        "height": 46.796875,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/14-quiz-18.html",
+    "id": "14-quiz-18",
+    "kind": "phone",
+    "title": "Quanto<br>vi conoscete?",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "10 SFUMATURE DI LOCK / 18+",
+        "x": 64,
+        "y": 265,
+        "width": 620.484375,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Quanto\nvi conoscete?",
+        "x": 64,
+        "y": 355,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "La coppia sceglie una risposta.",
+        "x": 64,
+        "y": 615.46875,
+        "width": 952,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Domanda piccante del mazzo ufficiale.",
+        "x": 106,
+        "y": 807.859375,
+        "width": 868,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Risposta A",
+        "x": 64,
+        "y": 975.25,
+        "width": 464,
+        "height": 230,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Risposta B",
+        "x": 552,
+        "y": 975.25,
+        "width": 464,
+        "height": 230,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Risposta C",
+        "x": 64,
+        "y": 1229.25,
+        "width": 464,
+        "height": 230,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Risposta D",
+        "x": 552,
+        "y": 1229.25,
+        "width": 464,
+        "height": 230,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Invia risposta",
+        "x": 64,
+        "y": 2033.203125,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Puoi inviare quando hai finito.",
+        "x": 64,
+        "y": 2199.203125,
+        "width": 952,
+        "height": 46.796875,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/15-ufficio.html",
+    "id": "15-ufficio",
+    "kind": "phone",
+    "title": "Passa<br>la risposta.",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "UFFICIO / SQUADRA BLU",
+        "x": 64,
+        "y": 265,
+        "width": 514.078125,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Passa\nla risposta.",
+        "x": 64,
+        "y": 355,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Un solo telefono per la catena.",
+        "x": 64,
+        "y": 615.46875,
+        "width": 952,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Domanda ufficiale della prova.",
+        "x": 106,
+        "y": 807.859375,
+        "width": 868,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Risposta A",
+        "x": 64,
+        "y": 975.25,
+        "width": 464,
+        "height": 230,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Risposta B",
+        "x": 552,
+        "y": 975.25,
+        "width": 464,
+        "height": 230,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Risposta C",
+        "x": 64,
+        "y": 1229.25,
+        "width": 464,
+        "height": 230,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Risposta D",
+        "x": 552,
+        "y": 1229.25,
+        "width": 464,
+        "height": 230,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Invia risposta",
+        "x": 64,
+        "y": 2033.203125,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Puoi inviare quando hai finito.",
+        "x": 64,
+        "y": 2199.203125,
+        "width": 952,
+        "height": 46.796875,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/16-voto.html",
+    "id": "16-voto",
+    "kind": "phone",
+    "title": "Voto del pubblico",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "IL PUBBLICO DECIDE",
+        "x": 64,
+        "y": 257,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "A chi va\nl’applauso?",
+        "x": 64,
+        "y": 323,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Scegli la tua preferita.",
+        "x": 64,
+        "y": 583.46875,
+        "width": 952,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Marco · Storia 01",
+        "x": 64,
+        "y": 745.859375,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Giulia · Storia 02",
+        "x": 64,
+        "y": 917.859375,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Sara · Storia 03",
+        "x": 64,
+        "y": 1089.859375,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Conferma il voto",
+        "x": 64,
+        "y": 2116,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/17-accusa.html",
+    "id": "17-accusa",
+    "kind": "phone",
+    "title": "Accusa la spia",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "FIDARSI È UN BEL RISCHIO",
+        "x": 64,
+        "y": 257,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Chi sta\ncol Master?",
+        "x": 64,
+        "y": 323,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Scegli chi accusare.\nPrima dell’invio potrai confermare.",
+        "x": 64,
+        "y": 583.46875,
+        "width": 952,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Marco",
+        "x": 64,
+        "y": 788.25,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Giulia",
+        "x": 64,
+        "y": 960.25,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Luca",
+        "x": 64,
+        "y": 1132.25,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Sara",
+        "x": 64,
+        "y": 1304.25,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Rivedi l’accusa",
+        "x": 64,
+        "y": 2033.203125,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Conseguenze spiegate prima di confermare.",
+        "x": 64,
+        "y": 2199.203125,
+        "width": 952,
+        "height": 46.796875,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/18-potere-01.html",
+    "id": "18-potere-01",
+    "kind": "phone",
+    "title": "Potere / CUOCO",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "CUOCO / OTTAGONO",
+        "x": 64,
+        "y": 257,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Il tuo\nasso.",
+        "x": 64,
+        "y": 323,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "PENTOLA",
+        "x": 106,
+        "y": 693.46875,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Scegli ingrediente",
+        "x": 106,
+        "y": 759.46875,
+        "width": 868,
+        "height": 87,
+        "font": "Georgia",
+        "fontSize": "76px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "In CUCINA scegli l’ingrediente principale.",
+        "x": 106,
+        "y": 870.46875,
+        "width": 868,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "INGREDIENTE PRINCIPALE",
+        "x": 106,
+        "y": 1147.25,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "Pomodoro",
+        "x": 106,
+        "y": 1207.25,
+        "width": 868,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Scegli ingrediente",
+        "x": 64,
+        "y": 1944,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Torna alla prova",
+        "x": 64,
+        "y": 2116,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/18-potere-02.html",
+    "id": "18-potere-02",
+    "kind": "phone",
+    "title": "Potere / PROSTITUTA",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "PROSTITUTA / LOSANGA",
+        "x": 64,
+        "y": 257,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Il tuo\nasso.",
+        "x": 64,
+        "y": 323,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "ENCICLOPEDIA",
+        "x": 106,
+        "y": 693.46875,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Apri consultazione · 30 s",
+        "x": 106,
+        "y": 759.46875,
+        "width": 868,
+        "height": 174,
+        "font": "Georgia",
+        "fontSize": "76px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Puoi consultare Wikipedia per 30 secondi, fino a 2 volte.",
+        "x": 106,
+        "y": 957.46875,
+        "width": 868,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "CONSULTAZIONI RIMASTE",
+        "x": 106,
+        "y": 1234.25,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "2 disponibili · 30 secondi ciascuna",
+        "x": 106,
+        "y": 1294.25,
+        "width": 868,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Apri consultazione · 30 s",
+        "x": 64,
+        "y": 1944,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Torna alla prova",
+        "x": 64,
+        "y": 2116,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/18-potere-03.html",
+    "id": "18-potere-03",
+    "kind": "phone",
+    "title": "Potere / MAESTRA",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "MAESTRA / ARCO",
+        "x": 64,
+        "y": 257,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Il tuo\nasso.",
+        "x": 64,
+        "y": 323,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "LIBRO",
+        "x": 106,
+        "y": 693.46875,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Richiedi risposta",
+        "x": 106,
+        "y": 759.46875,
+        "width": 868,
+        "height": 87,
+        "font": "Georgia",
+        "fontSize": "76px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Una risposta gratis. La seconda costa 100 Lock-Euro.",
+        "x": 106,
+        "y": 870.46875,
+        "width": 868,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "RISPOSTA GRATIS",
+        "x": 106,
+        "y": 1147.25,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "Primo utilizzo disponibile · seconda risposta 100 L€",
+        "x": 106,
+        "y": 1207.25,
+        "width": 868,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Richiedi risposta",
+        "x": 64,
+        "y": 1944,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Torna alla prova",
+        "x": 64,
+        "y": 2116,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/18-potere-04.html",
+    "id": "18-potere-04",
+    "kind": "phone",
+    "title": "Potere / POLITICO",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "POLITICO / SCUDO",
+        "x": 64,
+        "y": 257,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Il tuo\nasso.",
+        "x": 64,
+        "y": 323,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "PENNA",
+        "x": 106,
+        "y": 693.46875,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Proponi modifica",
+        "x": 106,
+        "y": 759.46875,
+        "width": 868,
+        "height": 87,
+        "font": "Georgia",
+        "fontSize": "76px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Modifica a tuo favore una regola scritta. La seconda modifica costa 1000.",
+        "x": 106,
+        "y": 870.46875,
+        "width": 868,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "REGOLA DA MODIFICARE",
+        "x": 106,
+        "y": 1147.25,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "Scrivi la tua proposta · seconda modifica 1000 L€",
+        "x": 106,
+        "y": 1207.25,
+        "width": 868,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Proponi modifica",
+        "x": 64,
+        "y": 1944,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Torna alla prova",
+        "x": 64,
+        "y": 2116,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/18-potere-05.html",
+    "id": "18-potere-05",
+    "kind": "phone",
+    "title": "Potere / INFLUENCER",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "INFLUENCER / TRIANGOLO",
+        "x": 64,
+        "y": 257,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Il tuo\nasso.",
+        "x": 64,
+        "y": 323,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "TELEFONO",
+        "x": 106,
+        "y": 693.46875,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Mostra autorizzazione",
+        "x": 106,
+        "y": 759.46875,
+        "width": 868,
+        "height": 174,
+        "font": "Georgia",
+        "fontSize": "76px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Nella prova UFFICIO sei l’unica a poter usare il cellulare.",
+        "x": 106,
+        "y": 957.46875,
+        "width": 868,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "UFFICIO / AUTORIZZAZIONE",
+        "x": 106,
+        "y": 1234.25,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "Puoi usare il telefono durante la prova.",
+        "x": 106,
+        "y": 1294.25,
+        "width": 868,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Mostra autorizzazione",
+        "x": 64,
+        "y": 1944,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Torna alla prova",
+        "x": 64,
+        "y": 2116,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/18-potere-06.html",
+    "id": "18-potere-06",
+    "kind": "phone",
+    "title": "Potere / ATTORE",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "ATTORE / OVALE",
+        "x": 64,
+        "y": 257,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Il tuo\nasso.",
+        "x": 64,
+        "y": 323,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "MASCHERA",
+        "x": 106,
+        "y": 693.46875,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Attiva versi",
+        "x": 106,
+        "y": 759.46875,
+        "width": 868,
+        "height": 87,
+        "font": "Georgia",
+        "fontSize": "76px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "In SALONE puoi fare versi e raddoppi il premio.",
+        "x": 106,
+        "y": 870.46875,
+        "width": 868,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "SALONE / PREMIO SPECIALE",
+        "x": 106,
+        "y": 1147.25,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "Puoi fare versi · premio 400 L€",
+        "x": 106,
+        "y": 1207.25,
+        "width": 868,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Attiva versi",
+        "x": 64,
+        "y": 1944,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Torna alla prova",
+        "x": 64,
+        "y": 2116,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/18-potere-07.html",
+    "id": "18-potere-07",
+    "kind": "phone",
+    "title": "Potere / CANTANTE",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "CANTANTE / STELLA",
+        "x": 64,
+        "y": 257,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Il tuo\nasso.",
+        "x": 64,
+        "y": 323,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "MICROFONO",
+        "x": 106,
+        "y": 693.46875,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Scegli 2 parole",
+        "x": 106,
+        "y": 759.46875,
+        "width": 868,
+        "height": 87,
+        "font": "Georgia",
+        "fontSize": "76px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "In BALCONE scegli 2 delle 5 parole del mazzo musicale.",
+        "x": 106,
+        "y": 870.46875,
+        "width": 868,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "SCEGLI 2 PAROLE SU 5",
+        "x": 106,
+        "y": 1147.25,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "Notte · Mare · Cuore · Casa · Sole",
+        "x": 106,
+        "y": 1207.25,
+        "width": 868,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Scegli 2 parole",
+        "x": 64,
+        "y": 1944,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Torna alla prova",
+        "x": 64,
+        "y": 2116,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/18-potere-08.html",
+    "id": "18-potere-08",
+    "kind": "phone",
+    "title": "Potere / FIGLIO DI PAPÀ",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "FIGLIO DI PAPÀ / CORONA",
+        "x": 64,
+        "y": 257,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Il tuo\nasso.",
+        "x": 64,
+        "y": 323,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "BANCONOTA",
+        "x": 106,
+        "y": 693.46875,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Presenta selfie · +500",
+        "x": 106,
+        "y": 759.46875,
+        "width": 868,
+        "height": 87,
+        "font": "Georgia",
+        "fontSize": "76px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Parti con 1000. Ottieni +500 postando un selfie col personaggio.",
+        "x": 106,
+        "y": 870.46875,
+        "width": 868,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "SELFIE COL PERSONAGGIO",
+        "x": 106,
+        "y": 1147.25,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "Bonus +500 L€ · mostra il post al Master",
+        "x": 106,
+        "y": 1207.25,
+        "width": 868,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Presenta selfie · +500",
+        "x": 64,
+        "y": 1944,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Torna alla prova",
+        "x": 64,
+        "y": 2116,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/18-potere-09.html",
+    "id": "18-potere-09",
+    "kind": "phone",
+    "title": "Potere / DOTTORE",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "DOTTORE / CROCE",
+        "x": 64,
+        "y": 257,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Il tuo\nasso.",
+        "x": 64,
+        "y": 323,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "STETOSCOPIO",
+        "x": 106,
+        "y": 693.46875,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Scegli chi sedare",
+        "x": 106,
+        "y": 759.46875,
+        "width": 868,
+        "height": 87,
+        "font": "Georgia",
+        "fontSize": "76px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Puoi sedare un giocatore per un’intera prova.",
+        "x": 106,
+        "y": 870.46875,
+        "width": 868,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "CHI VUOI SEDARE?",
+        "x": 106,
+        "y": 1147.25,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "Marco · Giulia · Sara · Luca",
+        "x": 106,
+        "y": 1207.25,
+        "width": 868,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Scegli chi sedare",
+        "x": 64,
+        "y": 1944,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Torna alla prova",
+        "x": 64,
+        "y": 2116,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/18-potere-10.html",
+    "id": "18-potere-10",
+    "kind": "phone",
+    "title": "Potere / CINEFILO",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "CINEFILO / QUADRATO",
+        "x": 64,
+        "y": 257,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Il tuo\nasso.",
+        "x": 64,
+        "y": 323,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "PELLICOLA",
+        "x": 106,
+        "y": 693.46875,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Fai zapping",
+        "x": 106,
+        "y": 759.46875,
+        "width": 868,
+        "height": 87,
+        "font": "Georgia",
+        "fontSize": "76px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Fai zapping spostando gli avversari al tavolo.",
+        "x": 106,
+        "y": 870.46875,
+        "width": 868,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "ZAPPING / SPOSTA GLI AVVERSARI",
+        "x": 106,
+        "y": 1147.25,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "Conferma gli spostamenti con il Master",
+        "x": 106,
+        "y": 1207.25,
+        "width": 868,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Fai zapping",
+        "x": 64,
+        "y": 1944,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Torna alla prova",
+        "x": 64,
+        "y": 2116,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/18-potere-11.html",
+    "id": "18-potere-11",
+    "kind": "phone",
+    "title": "Potere / MASTER",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "MASTER / ROMBO DOPPIO",
+        "x": 64,
+        "y": 257,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Il tuo\nasso.",
+        "x": 64,
+        "y": 323,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "CARTE",
+        "x": 106,
+        "y": 693.46875,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Apri regia",
+        "x": 106,
+        "y": 759.46875,
+        "width": 868,
+        "height": 87,
+        "font": "Georgia",
+        "fontSize": "76px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Conduci, gestisci la cassa e le regole; giudichi CINEMA.",
+        "x": 106,
+        "y": 870.46875,
+        "width": 868,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "REGIA DELLA SERATA",
+        "x": 106,
+        "y": 1147.25,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "Cassa · Regole · Giudizio Cinema",
+        "x": 106,
+        "y": 1207.25,
+        "width": 868,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Apri regia",
+        "x": 64,
+        "y": 1944,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      },
+      {
+        "text": "Torna alla prova",
+        "x": 64,
+        "y": 2116,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/19-wallet.html",
+    "id": "19-wallet",
+    "kind": "phone",
+    "title": "Wallet / Lock-Euro",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "IL TUO BOTTINO",
+        "x": 64,
+        "y": 257,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "LOCK-EURO",
+        "x": 64,
+        "y": 323,
+        "width": 950,
+        "height": 114.234375,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "640",
+        "x": 64,
+        "y": 507.234375,
+        "width": 952,
+        "height": 196,
+        "font": "Arial, sans-serif",
+        "fontSize": "170px",
+        "fontWeight": "700",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Gli ultimi movimenti",
+        "x": 106,
+        "y": 999.234375,
+        "width": 868,
+        "height": 87,
+        "font": "Georgia",
+        "fontSize": "76px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Pagina 1 di 2",
+        "x": 106,
+        "y": 1464.234375,
+        "width": 868,
+        "height": 46.796875,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(184, 203, 197)"
+      },
+      {
+        "text": "Indietro",
+        "x": 106,
+        "y": 1553.03125,
+        "width": 244.671875,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Avanti",
+        "x": 374.671875,
+        "y": 1553.03125,
+        "width": 214.890625,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Torna alla partita",
+        "x": 64,
+        "y": 2116,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      }
+    ]
+  },
+  {
+    "path": "08-telefono/20-risultato.html",
+    "id": "20-risultato",
+    "kind": "phone",
+    "title": "Risultato personale",
+    "width": 1080,
+    "height": 2340,
+    "elements": [
+      {
+        "text": "LA CASA PAGA",
+        "x": 64,
+        "y": 257,
+        "width": 952,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "Ben\ncucinato.",
+        "x": 64,
+        "y": 323,
+        "width": 950,
+        "height": 228.46875,
+        "font": "Georgia",
+        "fontSize": "112px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "+120 L€",
+        "x": 64,
+        "y": 631.46875,
+        "width": 952,
+        "height": 184,
+        "font": "Arial, sans-serif",
+        "fontSize": "160px",
+        "fontWeight": "700",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "3 ricette approvate.\nIl tuo saldo è 640 L€.",
+        "x": 64,
+        "y": 895.46875,
+        "width": 952,
+        "height": 124.78125,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "PROSSIMA STANZA",
+        "x": 106,
+        "y": 1192.25,
+        "width": 868,
+        "height": 42,
+        "font": "Arial, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": "400",
+        "color": "rgb(226, 189, 119)"
+      },
+      {
+        "text": "BIBLIOTECA",
+        "x": 106,
+        "y": 1258.25,
+        "width": 868,
+        "height": 87,
+        "font": "Georgia",
+        "fontSize": "76px",
+        "fontWeight": "700",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Il Master ti chiamerà.",
+        "x": 106,
+        "y": 1369.25,
+        "width": 868,
+        "height": 62.390625,
+        "font": "Arial, sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "400",
+        "color": "rgb(245, 233, 211)"
+      },
+      {
+        "text": "Guarda la TV",
+        "x": 64,
+        "y": 2116,
+        "width": 952,
+        "height": 148,
+        "font": "Arial, sans-serif",
+        "fontSize": "46px",
+        "fontWeight": "700",
+        "color": "rgb(11, 37, 40)"
+      }
+    ]
+  }
+]

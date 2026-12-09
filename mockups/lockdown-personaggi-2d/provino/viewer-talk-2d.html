@@ -1,0 +1,153 @@
+<!-- Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M -->
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Master — provino 2D parlante</title>
+<style>
+  :root{ --teal:#0c3a37; --teal2:#0a2f2d; --oro:#e2bd77; --crema:#f3ead6; }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#071f1e;font-family:Georgia,'Times New Roman',serif;color:var(--crema)}
+  #wrap{position:relative;width:min(560px,100vw);height:min(760px,100vh);margin:0 auto;overflow:hidden;
+        background:radial-gradient(120% 90% at 50% 18%, #11514c 0%, var(--teal) 42%, var(--teal2) 74%, #071f1e 100%);}
+  .top{position:absolute;top:18px;left:0;right:0;text-align:center;z-index:5;
+       font-size:13px;letter-spacing:.04em;color:var(--oro);opacity:.92}
+  .top b{font-variant:small-caps;letter-spacing:.06em}
+  #stage{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center}
+  #glow{position:absolute;left:50%;top:38%;width:520px;height:520px;transform:translate(-50%,-50%);
+        background:radial-gradient(circle, rgba(226,189,119,.18) 0%, rgba(226,189,119,0) 60%);
+        opacity:.5;pointer-events:none;z-index:1}
+  #frame{position:relative;z-index:2;width:372px;height:498px;margin-bottom:96px;overflow:hidden;
+         border-radius:26px;border:3px solid rgba(226,189,119,.72);
+         background:linear-gradient(180deg,#0e3f3b,#0a2c2a);
+         box-shadow:0 30px 44px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.35),
+                    inset 0 0 60px rgba(0,0,0,.35)}
+  #hero{position:absolute;left:50%;bottom:0;width:112%;transform:translateX(-50%);
+        transform-origin:50% 92%;will-change:transform}
+  #framevig{position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:26px;
+            box-shadow:inset 0 -40px 50px -20px rgba(7,31,30,.8)}
+  #vig{position:absolute;inset:0;z-index:3;pointer-events:none;
+       box-shadow:inset 0 -90px 90px -30px rgba(7,31,30,.95), inset 0 60px 70px -40px rgba(7,31,30,.55)}
+  #cap{position:absolute;left:28px;right:28px;bottom:112px;z-index:6;text-align:center;
+       font-size:21px;line-height:1.35;min-height:2.7em;color:var(--crema);
+       text-shadow:0 2px 10px rgba(0,0,0,.7)}
+  #cap .cursor{opacity:.5}
+  #btn{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:7;
+       border:0;cursor:pointer;font-family:inherit;font-size:19px;font-weight:bold;color:#09302d;
+       background:linear-gradient(180deg,#f0d492,#e2bd77);padding:13px 30px;border-radius:40px;white-space:nowrap;
+       box-shadow:0 10px 24px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.5);letter-spacing:.02em}
+  #btn:active{transform:translateX(-50%) translateY(1px)}
+  audio{display:none}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div class="top">11 · <b>Master</b> — voce ElevenLabs “Paolo” · cast illustrato 2D</div>
+  <div id="stage">
+    <div id="glow"></div>
+    <div id="frame">
+      <img id="hero" src="./master-busto.png" alt="Master">
+      <div id="framevig"></div>
+    </div>
+  </div>
+  <div id="vig"></div>
+  <div id="cap"></div>
+  <button id="btn">▶ Fai parlare il Master</button>
+  <audio id="au" src="./master.mp3" preload="auto" crossorigin="anonymous"></audio>
+</div>
+<script>
+const hero=document.getElementById('hero'), cap=document.getElementById('cap'),
+      glow=document.getElementById('glow'), au=document.getElementById('au'), btn=document.getElementById('btn');
+
+let align=null, playing=false, level=0, startT=0;
+fetch('./master-align.json').then(r=>r.json()).then(j=>align=j);
+
+// vowel-openness envelope for deterministic export + fallback
+function levelAt(t){
+  if(!align) return 0;
+  const ch=align.characters, st=align.start, en=align.end;
+  let v=0;
+  for(let i=0;i<ch.length;i++){
+    if(t>=st[i] && t<en[i]){
+      const c=ch[i].toLowerCase();
+      if('aà'.includes(c)) v=1.0;
+      else if('oòuù'.includes(c)) v=.85;
+      else if('eèéiìí'.includes(c)) v=.7;
+      else if('mbp'.includes(c)) v=.12;
+      else if(c===' '||'.,!?…'.includes(c)) v=0;
+      else v=.42;
+      break;
+    }
+  }
+  return v;
+}
+function captionAt(t){
+  if(!align) return '';
+  let i=align.end.findIndex(e=>t<e);
+  if(i<0) i=align.characters.length;
+  return align.text.slice(0,i);
+}
+
+// ---- motion model (shared live + export) ----
+let _lvl=0;
+function applyFrame(t, lvlTarget){
+  _lvl += (lvlTarget - _lvl) * 0.45;
+  const breath = Math.sin(t*1.5)*0.004;          // idle breathing
+  const sway   = Math.sin(t*0.7)*2.2;            // gentle horizontal sway (px)
+  const tilt   = Math.sin(t*0.9)*0.7 + _lvl*0.6; // subtle head tilt (deg)
+  const nod    = _lvl*12 + Math.sin(t*2.2)*1.2;  // chin-drop nod on voice (px down)
+  const lean   = 1 + breath + _lvl*0.012;        // breathe + lean-in on voice
+  hero.style.transform =
+    `translateX(-50%) translate(${sway}px, ${nod}px) rotate(${tilt}deg) scale(${lean})`;
+  glow.style.opacity = (0.4 + _lvl*0.5).toFixed(3);
+  cap.innerHTML = playing ? (captionAt(t) + '<span class="cursor">▍</span>') : '';
+}
+
+// ---- live audio-driven ----
+let actx, analyser, data;
+function initAudioGraph(){
+  if(actx) return;
+  actx=new (window.AudioContext||window.webkitAudioContext)();
+  const src=actx.createMediaElementSource(au);
+  analyser=actx.createAnalyser(); analyser.fftSize=1024; analyser.smoothingTimeConstant=0.6;
+  data=new Uint8Array(analyser.fftSize);
+  src.connect(analyser); analyser.connect(actx.destination);
+}
+function rms(){
+  analyser.getByteTimeDomainData(data);
+  let s=0; for(let i=0;i<data.length;i++){const v=(data[i]-128)/128; s+=v*v;}
+  return Math.sqrt(s/data.length);
+}
+
+let raf;
+function liveLoop(){
+  if(window.__paused){ raf=requestAnimationFrame(liveLoop); return; }
+  const t = playing ? (au.currentTime) : (performance.now()/1000);
+  let target = 0;
+  if(playing && analyser){ target = Math.min(1, rms()*3.2); }
+  applyFrame(t, target);
+  raf=requestAnimationFrame(liveLoop);
+}
+
+btn.onclick=async ()=>{
+  initAudioGraph();
+  if(actx.state==='suspended') await actx.resume();
+  au.currentTime=0; playing=true; btn.textContent='● parla…';
+  au.play();
+};
+au.onended=()=>{ playing=false; btn.textContent='▶ Fai parlare il Master'; };
+
+// idle loop from start
+window.__ready=0;
+hero.onload=()=>{ window.__ready=1; cancelAnimationFrame(raf); liveLoop(); };
+if(hero.complete && hero.naturalWidth) hero.onload();
+
+// ---- deterministic export hooks ----
+window.__paused=false;
+window.__resetFrame=()=>{ _lvl=0; playing=true; };
+window.__frame=(t)=>{ playing=true; applyFrame(t, levelAt(t)); };
+window.__endExport=()=>{ playing=false; };
+</script>
+</body>
+</html>

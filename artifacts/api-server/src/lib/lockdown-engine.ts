@@ -78,28 +78,33 @@ export interface LockdownPlayerInput { id: string; nickname: string; avatarColor
 
 export function createLockdownState(players: LockdownPlayerInput[]): LockdownState {
   const roster = players ?? [];
-  // Assegna un personaggio casuale e distinto (finché il mazzo lo consente),
-  // escluso il MASTER (che è il conduttore, non un giocatore).
+  // Il PRIMO telefono entrato è il MASTER (il conduttore, non un concorrente): tiene la
+  // regìa dal suo telefono e vince con la Spia. Gli altri ricevono un personaggio casuale
+  // e distinto (finché il mazzo lo consente).
   const pool = shuffled(LOCKDOWN_CONTENT.characters.filter(c => c.id !== "master"));
+  let contestantIdx = 0;
 
   const lockPlayers: LockdownPlayerState[] = roster.map((p, i) => {
-    const character = pool.length ? pool[i % pool.length]! : null;
-    const lockEuro = character?.startBonus ?? START_LOCKEURO;
+    const isMaster = i === 0;
+    const character = isMaster
+      ? null
+      : (pool.length ? pool[contestantIdx++ % pool.length]! : null);
+    const lockEuro = isMaster ? 0 : (character?.startBonus ?? START_LOCKEURO);
     return {
       id: p.id,
       nickname: p.nickname,
       avatarColor: p.avatarColor ?? "#F5B642",
-      characterId: character?.id ?? null,
+      characterId: isMaster ? "master" : (character?.id ?? null),
       lockEuro,
       eliminated: false,     // ANTI-ELIMINAZIONE: sempre false, nessuno esce mai
-      isBroke: lockEuro <= 0, // "in rosso" ma ancora in gioco
+      isBroke: isMaster ? false : lockEuro <= 0, // "in rosso" ma ancora in gioco
       accuseUsed: false,
       characterUsed: false,
     };
   });
 
-  // Una spia segreta scelta a caso fra i giocatori.
-  const spy = pickOne(lockPlayers);
+  // Una spia segreta scelta a caso fra i CONCORRENTI (mai il Master).
+  const spy = pickOne(lockPlayers.filter(pl => pl.characterId !== "master"));
 
   return {
     version: 1,
@@ -502,10 +507,13 @@ export function checkWin(state: LockdownState): LockdownState {
 
   // Nessuna vittoria per eliminazione: solo stanze finite o tempo scaduto.
   if (timeUp || roomsDone) {
-    const richest = state.players.reduce<LockdownPlayerState | null>(
-      (best, p) => (best == null || p.lockEuro > best.lockEuro ? p : best),
-      null,
-    );
+    // Il Master non concorre al "più ricco": vince solo con la Spia (masterBalance).
+    const richest = state.players
+      .filter(p => p.characterId !== "master")
+      .reduce<LockdownPlayerState | null>(
+        (best, p) => (best == null || p.lockEuro > best.lockEuro ? p : best),
+        null,
+      );
     if (richest) {
       return {
         ...state,

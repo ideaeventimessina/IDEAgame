@@ -1,0 +1,131 @@
+<!-- Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M -->
+<!doctype html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biliardo — anteprima telefono</title>
+<style>
+@font-face{font-family:"CinzelB";src:url(Cinzel-Variable.ttf) format("truetype");font-weight:400 900}
+html,body{margin:0;background:#0a1410;display:grid;place-items:center;min-height:100vh}
+/* === replica fedele di PHONE_CSS === */
+.bp{width:390px;height:844px;overflow:hidden;color:#eafff2;font-family:"CinzelB",Georgia,serif;background:radial-gradient(ellipse 150% 80% at 50% 0%,#0f3a26,#07251a 60%,#041a12);display:flex;flex-direction:column;align-items:center;border-radius:34px;box-shadow:0 0 0 10px #000,0 20px 60px #000a}
+.wrap{width:100%;max-width:460px;display:flex;flex-direction:column;padding:16px 16px 28px;gap:14px;box-sizing:border-box}
+.brand{text-align:center;font:800 24px/1 "CinzelB",serif;color:#f0ca68;letter-spacing:.06em;margin-top:6px}
+.brand small{display:block;color:#bfe6cf;font:600 13px/1 "CinzelB",serif;letter-spacing:.26em;margin-top:5px}
+.h2{text-align:center;color:#bfe6cf;font-size:15px}
+canvas{width:100%;aspect-ratio:1536/1024;background:#0b2a1b;border-radius:14px;border:2px solid #caa84f55;touch-action:none;display:block}
+.lab{color:#cdbf86;font:700 13px/1 "CinzelB",serif;letter-spacing:.14em;text-align:center}
+.slider{width:100%}
+.cta{width:100%;padding:18px;border-radius:16px;border:none;font:800 24px/1 "CinzelB",serif;color:#231503;cursor:pointer;background:linear-gradient(180deg,#ffe694,#f0c357 52%,#d59a34);box-shadow:0 4px 0 #7a4d12}
+.spinrow{display:flex;align-items:center;gap:16px;justify-content:center}
+.pick9{width:116px;height:116px;flex:none;border-radius:50%;position:relative;background:radial-gradient(circle at 38% 32%,#fff,#f3ecd6 58%,#d2c8aa);border:2px solid #caa84f88;box-shadow:inset 0 3px 10px #0003,0 2px 6px #0006}
+.p9{position:absolute;width:30px;height:30px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid transparent;background:#8a7a5522;cursor:pointer;padding:0;transition:transform .1s,box-shadow .1s,background .1s}
+.p9::after{content:"";position:absolute;inset:0;margin:auto;width:7px;height:7px;border-radius:50%;background:#7a6a44aa}
+.p9:active{transform:translate(-50%,-50%) scale(.9)}
+.p9.sel{background:radial-gradient(circle at 38% 32%,#ff7a5f,#c0392b);border-color:#fff;box-shadow:0 1px 6px #0009,0 0 0 3px #ffffff55}
+.p9.sel::after{background:#fff}
+.spinhint{font:700 13px/1.4 "CinzelB",serif;color:#cdbf86;text-align:left;max-width:156px}
+.spinhint b{color:#f6e7bf;display:block;font-size:15px;margin-bottom:3px}
+</style></head>
+<body>
+<div class="bp"><div class="wrap">
+  <div class="brand">BILIARDO CLUB<small>IDEA EVENTI</small></div>
+  <div class="h2">È IL TUO TURNO — mira e tira</div>
+  <canvas id="cv"></canvas>
+  <div class="lab" id="powlab">POTENZA 70%</div>
+  <input class="slider" id="pow" type="range" min="5" max="100" value="70">
+  <div class="lab">EFFETTO — tocca dove colpire la bilia</div>
+  <div class="spinrow">
+    <div class="pick9" id="pick9"></div>
+    <div class="spinhint"><b id="spinlab">colpo pieno (centro)</b>La linea sul tavolo mostra dove va la bianca: curva con l'effetto e rimbalza di sponda fino alla palla.</div>
+  </div>
+  <button class="cta">TIRA</button>
+  <div class="h2">🐟 120 fish · rack 1–0 · <span style="color:#9fe0b4">trascina sul tavolo per mirare</span></div>
+</div></div>
+<script>
+/* === costanti IDENTICHE a GestioneBiliardo.tsx === */
+const CW=1536,CH=1024,BR=23,BX0=132,BX1=1404,BY0=200,BY1=784,CAP=42;
+const POCKETS=[[164,103],[770,116],[1372,85],[177,926],[768,937],[1363,930]];
+const DT=1/240,DECEL=900,E_CUSH=0.75,MAXV=2400,STOPV=8;
+const SPIN_SIDE=0.40,SPIN_CURVE=0.5,SPIN_SLIDE=0.85,SPIN_EDGE=0.8;
+const COLORS={1:'#f2c21b',2:'#1f4ea8',3:'#cf2a1c',8:'#121416',11:'#cf2a1c',13:'#e07a1e'};
+const GRID9=[
+ {cx:26,cy:26,sx:-SPIN_EDGE,sy:SPIN_EDGE},{cx:50,cy:22,sx:0,sy:SPIN_EDGE},{cx:74,cy:26,sx:SPIN_EDGE,sy:SPIN_EDGE},
+ {cx:22,cy:50,sx:-SPIN_EDGE,sy:0},{cx:50,cy:50,sx:0,sy:0},{cx:78,cy:50,sx:SPIN_EDGE,sy:0},
+ {cx:26,cy:74,sx:-SPIN_EDGE,sy:-SPIN_EDGE},{cx:50,cy:78,sx:0,sy:-SPIN_EDGE},{cx:74,cy:74,sx:SPIN_EDGE,sy:-SPIN_EDGE}];
+
+/* tavolo di prova: bianca + alcune palle */
+const balls=[
+ {id:0,x:360,y:512,in:true},
+ {id:1,x:900,y:430,in:true},{id:2,x:950,y:560,in:true},{id:8,x:1040,y:500,in:true},
+ {id:11,x:700,y:300,in:true},{id:13,x:1180,y:690,in:true}];
+
+/* === traceCue IDENTICA al componente === */
+function traceCue(cue,balls,angle,power,spinX){
+  let x=cue.x,y=cue.y;
+  let vx=Math.cos(angle)*MAXV*power,vy=Math.sin(angle)*MAXV*power;
+  let spinS=spinX,slide=SPIN_SLIDE;
+  const path=[{x,y}];const others=balls.filter(b=>b.in&&b.id!==0);
+  let contact=null,potted=false;
+  for(let step=0;step<1600;step++){
+    let sp=Math.hypot(vx,vy);if(sp<STOPV)break;
+    const hx=vx/sp,hy=vy/sp;
+    if(slide>0){slide=Math.max(0,slide-DT);const c=spinS*SPIN_CURVE*DT;vx+=-hy*c*sp;vy+=hx*c*sp;}
+    sp=Math.hypot(vx,vy);const ns=Math.max(0,sp-DECEL*DT),k=sp>0?ns/sp:0;vx*=k;vy*=k;
+    x+=vx*DT;y+=vy*DT;
+    for(const [px,py] of POCKETS)if(Math.hypot(x-px,y-py)<CAP){potted=true;break;}
+    if(potted){path.push({x,y});break;}
+    let hit=null,hd=1e9;
+    for(const o of others){const d=Math.hypot(o.x-x,o.y-y);if(d<2*BR&&d<hd){hd=d;hit=o;}}
+    if(hit){const dx=hit.x-x,dy=hit.y-y,d=Math.hypot(dx,dy)||1;contact={x,y,dir:{x:dx/d,y:dy/d}};path.push({x,y});break;}
+    if(x<BX0){x=BX0;vx=Math.abs(vx)*E_CUSH;vy+=spinS*SPIN_SIDE*Math.abs(vx);spinS*=0.5;}
+    else if(x>BX1){x=BX1;vx=-Math.abs(vx)*E_CUSH;vy-=spinS*SPIN_SIDE*Math.abs(vx);spinS*=0.5;}
+    if(y<BY0){y=BY0;vy=Math.abs(vy)*E_CUSH;vx-=spinS*SPIN_SIDE*Math.abs(vy);spinS*=0.5;}
+    else if(y>BY1){y=BY1;vy=-Math.abs(vy)*E_CUSH;vx+=spinS*SPIN_SIDE*Math.abs(vy);spinS*=0.5;}
+    path.push({x,y});
+  }
+  return {path,contact,potted};
+}
+
+const cv=document.getElementById('cv');cv.width=CW;cv.height=CH;const ctx=cv.getContext('2d');
+const img=new Image();img.src='tavolo.png';
+let ang=0.2,power=0.7,spin={x:0,y:0};
+
+function draw(){
+  ctx.clearRect(0,0,CW,CH);
+  if(img.complete)ctx.drawImage(img,0,0,CW,CH);else{ctx.fillStyle='#0b2a1b';ctx.fillRect(0,0,CW,CH);}
+  for(const b of balls){if(!b.in)continue;
+    ctx.beginPath();ctx.arc(b.x,b.y,BR,0,7);ctx.fillStyle=b.id===0?'#f3ecd6':(COLORS[b.id]||'#ccc');ctx.fill();
+    ctx.lineWidth=2;ctx.strokeStyle='#00000055';ctx.stroke();
+    if(b.id!==0){ctx.beginPath();ctx.arc(b.x,b.y,BR*0.5,0,7);ctx.fillStyle='#fbf7ea';ctx.fill();ctx.fillStyle='#14110c';ctx.font='bold '+BR+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(b.id),b.x,b.y+1);}
+  }
+  const cue=balls.find(b=>b.id===0&&b.in);
+  if(cue){
+    const {path,contact,potted}=traceCue(cue,balls,ang,power,spin.x);
+    ctx.setLineDash([16,12]);ctx.lineWidth=6;ctx.lineJoin='round';ctx.strokeStyle='#eef3e0';ctx.shadowColor='#eef3e0aa';ctx.shadowBlur=10;
+    ctx.beginPath();ctx.moveTo(path[0].x,path[0].y);for(const p of path)ctx.lineTo(p.x,p.y);ctx.stroke();
+    ctx.shadowBlur=0;ctx.setLineDash([]);
+    if(contact){
+      ctx.beginPath();ctx.arc(contact.x,contact.y,BR,0,7);ctx.lineWidth=5;ctx.strokeStyle='#ffe49a';ctx.stroke();
+      ctx.setLineDash([12,9]);ctx.lineWidth=6;ctx.strokeStyle='#caa24a';
+      ctx.beginPath();ctx.moveTo(contact.x,contact.y);ctx.lineTo(contact.x+contact.dir.x*260,contact.y+contact.dir.y*260);ctx.stroke();ctx.setLineDash([]);
+      if(Math.abs(spin.y)>0.3){ctx.beginPath();ctx.arc(contact.x,contact.y,BR+7,0,7);ctx.lineWidth=4;ctx.strokeStyle=spin.y>0?'#6fe0a0':'#ff9b6f';ctx.stroke();}
+    }else if(potted){const end=path[path.length-1];ctx.beginPath();ctx.arc(end.x,end.y,BR+9,0,7);ctx.lineWidth=5;ctx.strokeStyle='#6fe0a0';ctx.stroke();}
+  }
+}
+img.onload=draw;
+
+/* 9 punti */
+const pickEl=document.getElementById('pick9');
+function renderPick(){pickEl.innerHTML='';GRID9.forEach((g,i)=>{const b=document.createElement('button');b.className='p9'+((Math.abs(spin.x-g.sx)<0.01&&Math.abs(spin.y-g.sy)<0.01)?' sel':'');b.style.left=g.cx+'%';b.style.top=g.cy+'%';b.onclick=()=>{spin={x:g.sx,y:g.sy};renderPick();label();draw();};pickEl.appendChild(b);});}
+function label(){const p=[];if(spin.y>0.25)p.push('colpo alto (avanti)');else if(spin.y<-0.25)p.push('colpo basso (arretra)');if(spin.x>0.25)p.push('effetto destro');else if(spin.x<-0.25)p.push('effetto sinistro');document.getElementById('spinlab').textContent=p.length?p.join(' · '):'colpo pieno (centro)';}
+renderPick();label();
+
+/* potenza */
+document.getElementById('pow').oninput=e=>{power=+e.target.value/100;document.getElementById('powlab').textContent='POTENZA '+e.target.value+'%';draw();};
+/* mira trascinando */
+function aimAt(e){const r=cv.getBoundingClientRect();const x=((e.clientX-r.left)/r.width)*CW,y=((e.clientY-r.top)/r.height)*CH;const cue=balls.find(b=>b.id===0);ang=Math.atan2(y-cue.y,x-cue.x);draw();}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);aimAt(e);});
+cv.addEventListener('pointermove',e=>{if(e.buttons)aimAt(e);});
+
+/* API per screenshot/pilotaggio dall'esterno */
+window.__set=(a,pw,sx,sy)=>{if(a!=null)ang=a;if(pw!=null)power=pw;if(sx!=null)spin={x:sx,y:sy??spin.y};renderPick();label();draw();};
+</script></body></html>

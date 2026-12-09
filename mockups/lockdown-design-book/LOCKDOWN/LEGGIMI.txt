@@ -1,0 +1,27 @@
+LOCKDOWN — proposta di redesign visivo, direzione 01
+
+Aprire index.html nel browser. Tutto il materiale visuale è locale.
+41 schermate: 11 TV (1920×1080) e 30 telefono (1080×2340).
+21 schede di dettaglio: 11 personaggi e 10 stanze.
+3 tavole originali generate: casa/cast, cucina, economia/icone/carte.
+7 capitoli HTML: stile, casa, cast, stanze, valuta, icone/carte, motion.
+
+Ogni schermata ha un PNG e un HTML con annotazioni sotto il palco.
+Le schede personaggio/stanza usano inquadrature della tavola originale,
+non viste indipendenti né turnarounds aggiuntivi.
+specifiche-schermate.json contiene coordinate e stile tipografico degli elementi.
+verifica-layout.json riporta il controllo degli ingombri sul palco.
+prompts.json conserva i tre prompt usati con image_gen integrato.
+
+Stato della consegna: concept e design handoff. Non include modelli GLB,
+rig, asset 3D di produzione, animazioni eseguibili o backend multiplayer.
+Le animazioni sono descritte nel capitolo motion; non sono file video.
+Il set illustrato di icone è una tavola concept, non un atlas alpha finale.
+Le immagini originali sono 1536×1024 e 1672×941; i mockup UI sono invece
+esportati alle dimensioni esatte richieste. Le schede ricompongono parti
+delle immagini originali, senza aggiungere risoluzione di dettaglio.
+
+QR demo: https://example.com/lockdown/join/CASA07 (non partita attiva).
+Effetti delle carte e alcune regole non presenti nel brief restano da definire.
+La spia è visibile solo nelle schermate private o nel reveal risolto.
+Master+Spia vincono quando la cassa supera 1500, non a 1500 esatto.

@@ -63,8 +63,72 @@ function durationLabel(v: string): string {
   return DURATION_LABELS[v] ?? v;
 }
 
-// ── Background — same SceneBg kept from original ──────────────────────────────
-function SceneBg({ pulse }: { pulse: boolean }) {
+// ── Tema Lockdown — palette oro/avorio/petrolio, serif Baskerville ────────────
+// Riprende ESATTAMENTE i colori del gioco Lockdown (GestioneLockdown / HomeJoin),
+// così la lobby QR è coerente con la partita, non un tema a sé.
+const LKD = {
+  bg:      '#03090d',          // petrolio quasi-nero
+  bg2:     '#0a1322',          // petrolio alto
+  gold:    '#ffd766',          // ottone vivo
+  goldSoft:'#e8c879',          // ottone tenue
+  gold2:   '#c9972f',          // ottone profondo (gradienti)
+  ivory:   '#f3ead2',          // avorio
+  bordeaux:'#742d46',          // bordeaux (accento freddo al posto del viola)
+  font:    "'Baskerville Lockdown',Georgia,'Times New Roman',serif",
+};
+
+// ── Background — SceneBg, con variante Lockdown (deco + sagoma villa) ──────────
+function SceneBg({ pulse, lkd = false }: { pulse: boolean; lkd?: boolean }) {
+  if (lkd) {
+    return (
+      <div className="absolute inset-0 overflow-hidden pointer-events-none" style={{ zIndex: 0 }}>
+        {/* Fondale petrolio con alone d'oro dal basso (sipario/palco) */}
+        <div className="absolute inset-0" style={{
+          background: 'radial-gradient(ellipse 130% 95% at 50% 100%,rgba(255,215,102,0.14) 0%,rgba(116,45,70,0.30) 32%,#03090d 72%)',
+        }}/>
+        {/* Fasci di luce d'ottone dai lati */}
+        <div className="absolute" style={{ left: '-8%', top: 0, width: '42%', height: '82%',
+          background: 'conic-gradient(from -6deg at 20% 0%,transparent 0deg,rgba(255,215,102,0.07) 15deg,transparent 30deg)', filter: 'blur(2px)' }}/>
+        <div className="absolute" style={{ right: '-8%', top: 0, width: '42%', height: '82%',
+          background: 'conic-gradient(from 6deg at 80% 0%,transparent 0deg,rgba(255,215,102,0.07) 15deg,transparent 30deg)', filter: 'blur(2px)' }}/>
+        {/* Sagoma villa Lockdown — alta e illuminata, sopra la footer bar */}
+        <svg className="absolute bottom-0 left-0 right-0 w-full" viewBox="0 0 1280 230"
+          preserveAspectRatio="none" style={{ height: 'min(34vh,230px)', opacity: 0.72 }}>
+          <defs>
+            <linearGradient id="villa" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#0a141c"/><stop offset="1" stopColor="#02070b"/>
+            </linearGradient>
+            <radialGradient id="win" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stopColor="rgba(255,224,138,0.95)"/><stop offset="1" stopColor="rgba(255,215,102,0)"/>
+            </radialGradient>
+          </defs>
+          {/* alone caldo dietro i tetti (villa illuminata nella notte) */}
+          <rect x="430" y="40" width="420" height="120" fill="url(#win)" opacity="0.35"/>
+          {/* corpo villa centrale + ali + comignoli, silhouette deco */}
+          <path fill="url(#villa)" d="M0,230 L0,150 L150,150 L150,120 L250,120 L250,150 L430,150 L430,78 L470,78 L470,40 L510,40 L510,78 L560,78 L560,36 L600,14 L640,36 L640,78 L690,78 L690,40 L730,40 L730,78 L770,78 L770,120 L850,120 L850,150 L1030,150 L1030,120 L1130,120 L1130,150 L1280,150 L1280,230 Z"/>
+          {/* cornice/torretta: riga di merlature deco sul corpo centrale */}
+          <path fill="url(#villa)" d="M470,78 h300 v8 h-300 Z"/>
+          {/* finestre illuminate con bagliore */}
+          {[[556,54],[584,54],[612,54],[452,100],[488,100],[744,100],[780,100],[196,128],[1052,128]].map(([x,y],i)=>(
+            <g key={i}>
+              <rect x={x-5} y={y-5} width="20" height="24" fill="url(#win)"/>
+              <rect x={x} y={y} width="9" height="14" rx="1" fill="rgba(255,224,138,0.85)"/>
+            </g>
+          ))}
+        </svg>
+        {/* Linea d'oro a terra */}
+        <div className="absolute bottom-0 left-0 right-0" style={{ height: 3,
+          background: 'linear-gradient(90deg,transparent,rgba(201,151,47,0.55),rgba(255,215,102,0.85),rgba(201,151,47,0.55),transparent)' }}/>
+        <AnimatePresence>
+          {pulse && (
+            <motion.div key="pulse" initial={{ opacity: 0.32 }} animate={{ opacity: 0 }} exit={{ opacity: 0 }}
+              transition={{ duration: 1.2, ease: 'easeOut' }} className="absolute inset-0"
+              style={{ background: 'radial-gradient(ellipse 60% 60% at 50% 50%,rgba(255,215,102,0.35),transparent)', pointerEvents: 'none' }}/>
+          )}
+        </AnimatePresence>
+      </div>
+    );
+  }
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none" style={{ zIndex: 0 }}>
       <div className="absolute inset-0" style={{
@@ -271,11 +335,23 @@ export default function HomeLobbyPage() {
   const selectedGames = (session.gameConfig?.selectedGames as string[] | undefined) ?? [];
   const matchDuration = String(session.gameConfig?.matchDuration ?? 'normal');
 
+  // ── Tema Lockdown: la fase di join passa dal sistema ideagame ma, se la serata
+  //    è Lockdown, la lobby QR porta il tema del gioco (oro/avorio/petrolio, serif).
+  const cfgMode = String(session.gameConfig?.mode ?? '');
+  const isLkd = /lockdown/i.test(cfgMode) || selectedGames.some(g => /lockdown/i.test(g));
+
   return (
     <div className="fixed inset-0 overflow-hidden"
-      style={{ background: '#030010', fontFamily: "'Outfit','Space Grotesk','Arial Black',sans-serif",
+      style={{ background: isLkd ? LKD.bg : '#030010',
+        fontFamily: isLkd ? LKD.font : "'Outfit','Space Grotesk','Arial Black',sans-serif",
         display: 'flex', flexDirection: 'column' }}>
-      <SceneBg pulse={joinPulse}/>
+      {isLkd && (
+        <style>{`
+          @font-face{font-family:"Baskerville Lockdown";font-weight:400;src:url(${pub('/casino/libre-baskerville-latin-400-normal.woff2')}) format("woff2");font-display:swap}
+          @font-face{font-family:"Baskerville Lockdown";font-weight:700;src:url(${pub('/casino/libre-baskerville-latin-700-normal.woff2')}) format("woff2");font-display:swap}
+        `}</style>
+      )}
+      <SceneBg pulse={joinPulse} lkd={isLkd}/>
 
       {/* ── TOP BAR — minimal, non-distracting ─────────────────────────────── */}
       <div className="relative z-10 flex items-center justify-between"
@@ -317,12 +393,13 @@ export default function HomeLobbyPage() {
           </motion.button>
         </div>
 
-        {/* Logo — centred */}
-        <motion.img src={pub('/jonny-world-logo.png')} alt="Johhy's World"
+        {/* Logo — centred (Lockdown se la serata è Lockdown) */}
+        <motion.img src={isLkd ? pub('/lockdown/logo-lockdown-t.png') : pub('/jonny-world-logo.png')}
+          alt={isLkd ? 'Lockdown' : "Johhy's World"}
           initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.05, duration: 0.5 }}
-          style={{ width: 'clamp(7rem,10vw,9rem)', objectFit: 'contain',
-            filter: 'drop-shadow(0 0 20px rgba(245,182,66,0.6))' }}/>
+          style={{ width: isLkd ? 'clamp(8rem,12vw,11rem)' : 'clamp(7rem,10vw,9rem)', objectFit: 'contain',
+            filter: isLkd ? 'drop-shadow(0 0 22px rgba(255,215,102,0.55))' : 'drop-shadow(0 0 20px rgba(245,182,66,0.6))' }}/>
 
         {/* Right side: host pill + Accedi (live only) */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -493,13 +570,15 @@ export default function HomeLobbyPage() {
           transition={{ delay: 0.1 }}
           style={{ textAlign: 'center' }}>
           <motion.div
-            animate={{ textShadow: ['0 0 24px rgba(245,182,66,0.5)','0 0 48px rgba(245,182,66,0.9)','0 0 24px rgba(245,182,66,0.5)'] }}
+            animate={{ textShadow: isLkd
+              ? ['0 0 24px rgba(255,215,102,0.45)','0 0 48px rgba(255,215,102,0.8)','0 0 24px rgba(255,215,102,0.45)']
+              : ['0 0 24px rgba(245,182,66,0.5)','0 0 48px rgba(245,182,66,0.9)','0 0 24px rgba(245,182,66,0.5)'] }}
             transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
             style={{
-              fontWeight: 900,
+              fontWeight: isLkd ? 700 : 900,
               fontSize: 'clamp(0.9rem,2.2vw,1.55rem)',
               letterSpacing: 'clamp(0.12em,0.4vw,0.28em)',
-              color: '#F5B642',
+              color: isLkd ? LKD.gold : '#F5B642',
               textTransform: 'uppercase',
             }}>
             ↓ SCANSIONA IL QR PER ENTRARE ↓
@@ -516,8 +595,12 @@ export default function HomeLobbyPage() {
           <motion.div
             animate={{
               boxShadow: joinPulse
-                ? ['0 0 0px 0px rgba(168,85,247,0)','0 0 80px 40px rgba(168,85,247,0.6)','0 0 0px 0px rgba(168,85,247,0)']
-                : ['0 0 40px 8px rgba(245,182,66,0.35)','0 0 70px 20px rgba(245,182,66,0.6)','0 0 40px 8px rgba(245,182,66,0.35)'],
+                ? (isLkd
+                    ? ['0 0 0px 0px rgba(116,45,70,0)','0 0 80px 40px rgba(116,45,70,0.65)','0 0 0px 0px rgba(116,45,70,0)']
+                    : ['0 0 0px 0px rgba(168,85,247,0)','0 0 80px 40px rgba(168,85,247,0.6)','0 0 0px 0px rgba(168,85,247,0)'])
+                : (isLkd
+                    ? ['0 0 40px 8px rgba(255,215,102,0.3)','0 0 70px 20px rgba(255,215,102,0.55)','0 0 40px 8px rgba(255,215,102,0.3)']
+                    : ['0 0 40px 8px rgba(245,182,66,0.35)','0 0 70px 20px rgba(245,182,66,0.6)','0 0 40px 8px rgba(245,182,66,0.35)']),
             }}
             transition={joinPulse
               ? { duration: 1.2, ease: 'easeOut' }
@@ -528,7 +611,7 @@ export default function HomeLobbyPage() {
               padding: 'clamp(10px,1.4vw,20px)',
               background: '#ffffff',
               border: 'clamp(6px,1vw,14px) solid #ffffff',
-              outline: 'clamp(3px,0.5vw,6px) solid rgba(245,182,66,0.8)',
+              outline: `clamp(3px,0.5vw,6px) solid ${isLkd ? 'rgba(255,215,102,0.85)' : 'rgba(245,182,66,0.8)'}`,
               outlineOffset: 'clamp(2px,0.4vw,5px)',
               lineHeight: 0,
             }}>
@@ -556,12 +639,14 @@ export default function HomeLobbyPage() {
             animate={{ scale: [1, 1.025, 1] }}
             transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
             style={{
-              fontFamily: "'Outfit','Arial Black',monospace",
-              fontWeight: 900,
+              fontFamily: isLkd ? LKD.font : "'Outfit','Arial Black',monospace",
+              fontWeight: isLkd ? 700 : 900,
               fontSize: 'clamp(2.8rem,7.5vw,6.5rem)',
               letterSpacing: 'clamp(0.22em,0.8vw,0.4em)',
-              color: '#ffffff',
-              textShadow: '0 0 32px rgba(245,182,66,0.7), 0 2px 0 rgba(0,0,0,0.5)',
+              color: isLkd ? LKD.ivory : '#ffffff',
+              textShadow: isLkd
+                ? '0 0 32px rgba(255,215,102,0.6), 0 2px 0 rgba(0,0,0,0.6)'
+                : '0 0 32px rgba(245,182,66,0.7), 0 2px 0 rgba(0,0,0,0.5)',
             }}>
             {session.joinCode}
           </motion.div>
@@ -586,18 +671,18 @@ export default function HomeLobbyPage() {
             transition={{ duration: 0.5, ease: 'easeOut' }}
             style={{
               display: 'flex', alignItems: 'baseline', gap: 'clamp(4px,0.6vw,8px)',
-              background: 'rgba(168,85,247,0.12)',
-              border: '2px solid rgba(168,85,247,0.4)',
+              background: isLkd ? 'rgba(255,215,102,0.10)' : 'rgba(168,85,247,0.12)',
+              border: isLkd ? '2px solid rgba(255,215,102,0.4)' : '2px solid rgba(168,85,247,0.4)',
               borderRadius: 'clamp(12px,1.5vw,20px)',
               padding: 'clamp(6px,0.8vh,12px) clamp(16px,2.5vw,36px)',
-              boxShadow: '0 0 30px rgba(168,85,247,0.2)',
+              boxShadow: isLkd ? '0 0 30px rgba(255,215,102,0.15)' : '0 0 30px rgba(168,85,247,0.2)',
             }}>
-            <Users size={22} style={{ color: '#A855F7', flexShrink: 0 }}/>
+            <Users size={22} style={{ color: isLkd ? LKD.gold : '#A855F7', flexShrink: 0 }}/>
             <span style={{
-              fontFamily: "'Outfit',monospace",
-              fontWeight: 900,
+              fontFamily: isLkd ? LKD.font : "'Outfit',monospace",
+              fontWeight: isLkd ? 700 : 900,
               fontSize: 'clamp(1.6rem,4vw,3.2rem)',
-              color: '#A855F7',
+              color: isLkd ? LKD.gold : '#A855F7',
               letterSpacing: '0.04em',
               lineHeight: 1,
             }}>
@@ -719,14 +804,17 @@ export default function HomeLobbyPage() {
           onClick={canStart ? handleStart : undefined}
           disabled={!canStart || starting}
           style={{
-            background: canStart ? 'linear-gradient(135deg,#F5B642,#E09020)' : 'rgba(255,255,255,0.07)',
+            background: canStart
+              ? (isLkd ? 'linear-gradient(135deg,#ffe08a,#c9972f)' : 'linear-gradient(135deg,#F5B642,#E09020)')
+              : 'rgba(255,255,255,0.07)',
             border: canStart ? 'none' : '1.5px solid rgba(255,255,255,0.13)',
             borderRadius: 100,
             padding: 'clamp(0.6rem,1.2vh,0.9rem) clamp(1.6rem,3vw,3rem)',
             fontSize: 'clamp(0.8rem,1.4vw,1rem)',
             fontWeight: 900, letterSpacing: '0.1em',
-            color: canStart ? '#fff' : 'rgba(255,255,255,0.25)',
-            boxShadow: canStart ? '0 0 40px rgba(245,182,66,0.5)' : 'none',
+            fontFamily: isLkd ? LKD.font : undefined,
+            color: canStart ? (isLkd ? '#1a1206' : '#fff') : 'rgba(255,255,255,0.25)',
+            boxShadow: canStart ? (isLkd ? '0 0 40px rgba(255,215,102,0.45)' : '0 0 40px rgba(245,182,66,0.5)') : 'none',
             cursor: canStart ? 'pointer' : 'not-allowed',
             display: 'flex', alignItems: 'center', gap: 8, transition: 'all 0.3s',
             flexShrink: 0,
