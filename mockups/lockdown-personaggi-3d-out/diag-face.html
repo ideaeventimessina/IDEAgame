@@ -1,0 +1,70 @@
+<!-- Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M -->
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Diag faccia — originale vs riggato</title>
+<style>html,body{margin:0;background:#20242b;overflow:hidden}#wrap{width:560px;height:720px}</style>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="wrap"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const q = new URLSearchParams(location.search);
+const SRC = q.get('src') || '11.glb';
+const MODE = q.get('mode') || 'face'; // face | full
+
+const wrap = document.getElementById('wrap');
+const W = wrap.clientWidth, H = wrap.clientHeight;
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
+renderer.setSize(W,H); renderer.setPixelRatio(2);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+wrap.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x20242b);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const cam = new THREE.PerspectiveCamera(32, W/H, 0.01, 100);
+
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(2,3,3); scene.add(key);
+const fill = new THREE.DirectionalLight(0xbfd4ff, 0.7); fill.position.set(-3,1,2); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffffff, 1.2); rim.position.set(0,2,-4); scene.add(rim);
+scene.add(new THREE.AmbientLight(0xffffff, 0.3));
+
+window.__ready = 0; window.__err = '';
+const loader = new GLTFLoader();
+loader.load(SRC, (gltf)=>{
+  const model = gltf.scene;
+  scene.add(model);
+  const box = new THREE.Box3().setFromObject(model);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  // find head top: assume Y up, model standing
+  if(MODE==='face'){
+    // frame upper ~18% (head) ; top of box
+    const topY = box.max.y;
+    const headH = size.y*0.16;
+    const faceCenter = new THREE.Vector3(center.x, topY - headH*0.5, center.z);
+    const dist = headH*3.2;
+    cam.position.set(faceCenter.x, faceCenter.y, faceCenter.z + dist);
+    cam.lookAt(faceCenter);
+  } else {
+    const dist = size.y*1.1;
+    cam.position.set(center.x, center.y, center.z + dist);
+    cam.lookAt(center);
+  }
+  renderer.render(scene,cam);
+  window.__ready = 1;
+}, undefined, (e)=>{ window.__err = String(e); window.__ready = 1; });
+</script>
+</body>
+</html>

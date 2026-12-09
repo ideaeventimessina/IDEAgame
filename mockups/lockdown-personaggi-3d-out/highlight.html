@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M -->
+<html lang="it"><head><meta charset="utf-8">
+<style>html,body{margin:0;height:100%;background:#20232a}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const W=460,H=620;
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(W,H); renderer.setPixelRatio(1); document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x20232a);
+const cam=new THREE.PerspectiveCamera(32,W/H,0.01,100);
+scene.add(new THREE.HemisphereLight(0xffffff,0x444444,1.4));
+const d=new THREE.DirectionalLight(0xffffff,1.2); d.position.set(1,2,3); scene.add(d);
+const loader=new GLTFLoader();
+function load(url){return new Promise((res,rej)=>loader.load(url,res,undefined,rej));}
+function makeUF(n){const p=new Int32Array(n);for(let i=0;i<n;i++)p[i]=i;const f=x=>{while(p[x]!==x){p[x]=p[p[x]];x=p[x];}return x;};return{f,u:(a,b)=>{a=f(a);b=f(b);if(a!==b)p[a]=b;}};}
+function comps(geo){
+  const pos=geo.attributes.position,N=pos.count,idx=geo.index?geo.index.array:null;
+  geo.computeBoundingBox();const bb=geo.boundingBox;const q=bb.min.distanceTo(bb.max)*1e-4;
+  const key=new Map(),weld=new Int32Array(N);
+  for(let i=0;i<N;i++){const k=Math.round(pos.getX(i)/q)+'_'+Math.round(pos.getY(i)/q)+'_'+Math.round(pos.getZ(i)/q);let w=key.get(k);if(w===undefined){w=i;key.set(k,w);}weld[i]=w;}
+  const uf=makeUF(N);const tri=idx?idx.length:N;const get=i=>idx?idx[i]:i;
+  for(let t=0;t<tri;t+=3){uf.u(weld[get(t)],weld[get(t+1)]);uf.u(weld[get(t+1)],weld[get(t+2)]);}
+  const cnt=new Map();for(let i=0;i<N;i++){const r=uf.f(weld[i]);cnt.set(r,(cnt.get(r)||0)+1);}
+  return {uf,weld,N,cnt};
+}
+let pivot=new THREE.Group(); scene.add(pivot);
+window.__ready=0;
+window.show=async(url,deg)=>{
+  while(pivot.children.length)pivot.remove(pivot.children[0]);
+  const g=await load(url);
+  let mesh=null; g.scene.traverse(o=>{if(o.isMesh||o.isSkinnedMesh){if(!mesh||o.geometry.attributes.position.count>mesh.geometry.attributes.position.count)mesh=o;}});
+  const geo=mesh.geometry; const {uf,weld,N,cnt}=comps(geo);
+  const entries=[...cnt.entries()].sort((a,b)=>b[1]-a[1]);
+  const mainRoot=entries[0][0];
+  // palette per le non-principali
+  const pal=[0xff3030,0x30a0ff,0xffd030,0xff30ff,0x30ff80,0xff9030];
+  const rootColor=new Map(); let ci=0;
+  for(const [r] of entries){ if(r===mainRoot) rootColor.set(r,new THREE.Color(0x9aa0a8)); else rootColor.set(r,new THREE.Color(pal[ci++%pal.length])); }
+  const col=new Float32Array(N*3);
+  for(let i=0;i<N;i++){ const c=rootColor.get(uf.f(weld[i])); col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b; }
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  mesh.material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.85,metalness:0});
+  pivot.add(g.scene);
+  // inquadra con bbox geometria (bind pose, nessuna animazione applicata)
+  const box=new THREE.Box3().setFromObject(g.scene);
+  const size=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
+  const h=Math.max(size.x*(H/W),size.y); const fov=cam.fov*Math.PI/180; const dist=(h*0.6)/Math.tan(fov/2);
+  pivot.rotation.y=(deg||0)*Math.PI/180;
+  cam.position.set(c.x,c.y,c.z+dist); cam.lookAt(c.x,c.y,c.z);
+  renderer.render(scene,cam);
+  window.__ready++;
+  return {nComp:entries.length, main:entries[0][1], others:entries.slice(1,8).map(e=>e[1])};
+};
+window.__api=1;
+</script>
+</body></html>

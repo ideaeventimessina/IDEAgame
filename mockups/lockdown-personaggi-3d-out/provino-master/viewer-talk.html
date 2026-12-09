@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<!-- Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M -->
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Provino Master — parla (ElevenLabs)</title>
+<style>
+  html,body{margin:0;height:100%;background:#16181d;color:#e9e2cf;font-family:Georgia,serif;overflow:hidden}
+  #wrap{position:relative;width:600px;height:780px;margin:0 auto}
+  canvas{display:block}
+  #mouth{position:absolute;pointer-events:none;will-change:transform;transform-origin:center center}
+  #play{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);
+    background:#0c7b6b;color:#fff;border:0;border-radius:40px;padding:14px 30px;font:600 18px Georgia,serif;
+    cursor:pointer;box-shadow:0 8px 28px #000a;letter-spacing:.3px}
+  #play:active{transform:translateX(-50%) scale(.97)}
+  #cap{position:absolute;left:0;right:0;bottom:90px;text-align:center;font-size:19px;line-height:1.4;
+    color:#f3ecd7;text-shadow:0 2px 10px #000c;padding:0 40px}
+  #tag{position:absolute;left:18px;top:14px;font-size:14px;color:#c9a24b;letter-spacing:.5px}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<div id="wrap">
+  <div id="tag">11 · MASTER — voce ElevenLabs “Paolo” · bocca sincronizzata</div>
+  <!-- bocca 2D sovrapposta -->
+  <svg id="mouth" width="120" height="90" viewBox="0 0 120 90">
+    <defs><radialGradient id="in" cx="50%" cy="38%" r="70%">
+      <stop offset="0%" stop-color="#5a1420"/><stop offset="100%" stop-color="#2a0a10"/>
+    </radialGradient></defs>
+    <path id="lips" d="" fill="url(#in)" stroke="#3a1b14" stroke-width="2"/>
+    <path id="teeth" d="" fill="#f3ead6"/>
+  </svg>
+  <div id="cap"></div>
+  <button id="play">▶  Fai parlare il Master</button>
+  <audio id="aud" preload="auto" src="./master.mp3"></audio>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const W=600,H=780;
+const wrap=document.getElementById('wrap');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
+renderer.setSize(W,H); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.08;
+wrap.insertBefore(renderer.domElement, wrap.firstChild);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x16181d);
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+const cam=new THREE.PerspectiveCamera(30,W/H,0.01,100);
+const key=new THREE.DirectionalLight(0xfff2e0,2.6); key.position.set(2,3,3); scene.add(key);
+const fill=new THREE.DirectionalLight(0xdfe8ff,0.8); fill.position.set(-3,1,2); scene.add(fill);
+const rim=new THREE.DirectionalLight(0xffffff,1.5); rim.position.set(-1,2,-3); scene.add(rim);
+scene.add(new THREE.AmbientLight(0xffffff,0.25));
+const root3=new THREE.Group(); scene.add(root3);
+let model=null, head=null, baseY=0, headWorld=new THREE.Vector3(), headSize=0.2;
+// per ruotare la testa in SPAZIO-MONDO (il bone ha una posa di riposo arbitraria)
+let qRestLocal=new THREE.Quaternion(), parentWQ=new THREE.Quaternion(), invParentWQ=new THREE.Quaternion();
+const _qd=new THREE.Quaternion(), _eu=new THREE.Euler(), _tmp=new THREE.Quaternion();
+function setHeadWorldDelta(pitch,yaw,roll){
+  if(!head) return;
+  _eu.set(pitch,yaw,roll,'XYZ'); _qd.setFromEuler(_eu);
+  // newLocal = invParent * qDeltaWorld * parentWorld * qRestLocal
+  _tmp.copy(invParentWQ).multiply(_qd).multiply(parentWQ).multiply(qRestLocal);
+  head.quaternion.copy(_tmp);
+}
+
+// ---- framing: bust sul volto ----
+const loader=new GLTFLoader();
+window.__ready=0;
+loader.load('../rigged/11-master-rigged.glb',(g)=>{
+  model=g.scene; root3.add(model); model.updateWorldMatrix(true,true);
+  let skel=null;
+  model.traverse(o=>{ if(o.isSkinnedMesh&&o.skeleton) skel=o.skeleton; });
+  if(skel){ head=skel.bones.find(b=>b.name==='Head'); }
+  // bbox dalle ossa per inquadrare il BUSTO (dalle anche in su)
+  const box=new THREE.Box3(); const v=new THREE.Vector3();
+  const upper=skel? skel.bones.filter(b=>/Head|Neck|Spine|Shoulder|Arm|Hand/.test(b.name)):[];
+  for(const b of (upper.length?upper:[])){ b.getWorldPosition(v); box.expandByPoint(v); }
+  if(box.isEmpty()) box.setFromObject(model);
+  const size=box.getSize(new THREE.Vector3()), c=box.getCenter(new THREE.Vector3());
+  if(head){ head.getWorldPosition(headWorld); headSize=size.y*0.22; }
+  // inquadra testa+spalle: centro un po' sopra il centro busto
+  const target=new THREE.Vector3(c.x, (head?headWorld.y:c.y)-size.y*0.12, c.z);
+  const h=size.y*0.62;
+  const dist=(h*0.62)/Math.tan((cam.fov*Math.PI/180)/2);
+  cam.position.set(target.x+size.x*0.05, target.y, target.z+dist);
+  cam.lookAt(target);
+  baseY=root3.position.y;
+  if(head){
+    head.updateWorldMatrix(true,false);
+    qRestLocal.copy(head.quaternion);
+    head.parent.getWorldQuaternion(parentWQ);
+    invParentWQ.copy(parentWQ).invert();
+  }
+  window.__target=[target.x,target.y,target.z];
+  window.__ready=1;
+},undefined,(e)=>{window.__err=String(e);});
+
+// ---- allineamento ElevenLabs ----
+let align=null;
+fetch('./master-align.json').then(r=>r.json()).then(j=>{align=j;});
+const VOW_A=/[aàá]/i, VOW_E=/[eèéiìí]/i, VOW_O=/[oòóuùú]/i, CLOSED=/[mbp]/i, SPACE=/[\s.,;:!?…"'»«\-]/;
+function shapeAt(t){
+  if(!align||!align.characters) return 'rest';
+  const {characters:ch,start,end}=align;
+  // trova il carattere attivo
+  let idx=-1;
+  for(let i=0;i<ch.length;i++){ if(t>=start[i]&&t<end[i]){ idx=i; break; } }
+  if(idx<0) return 'rest';
+  const c=ch[idx];
+  if(SPACE.test(c)) return 'rest';
+  if(CLOSED.test(c)) return 'M';
+  if(VOW_A.test(c)) return 'A';
+  if(VOW_O.test(c)) return 'O';
+  if(VOW_E.test(c)) return 'E';
+  return 'C'; // consonante generica: mezza apertura
+}
+// forme bocca (path lips + teeth) per il viewBox 120x90, centro ~ (60,45)
+const SHAPES={
+  rest:{lips:'M30,45 Q60,52 90,45 Q60,50 30,45 Z', teeth:'', openY:0},
+  M:   {lips:'M32,45 Q60,49 88,45 Q60,48 32,45 Z', teeth:'', openY:0.05},
+  C:   {lips:'M34,42 Q60,58 86,42 Q60,52 34,42 Z', teeth:'M40,44 Q60,50 80,44 Q60,46 40,44 Z', openY:0.4},
+  E:   {lips:'M26,42 Q60,56 94,42 Q60,50 26,42 Z', teeth:'M34,44 Q60,50 86,44 Q60,46 34,44 Z', openY:0.45},
+  O:   {lips:'M44,34 Q60,30 76,34 Q84,45 76,58 Q60,64 44,58 Q36,45 44,34 Z', teeth:'', openY:0.7},
+  A:   {lips:'M34,34 Q60,30 86,34 Q92,48 86,64 Q60,72 34,64 Q28,48 34,34 Z', teeth:'M40,38 Q60,42 80,38 Q60,40 40,38 Z', openY:1.0},
+};
+const svg=document.getElementById('mouth'), lipsEl=document.getElementById('lips'), teethEl=document.getElementById('teeth');
+let curShape='rest', shownScaleY=0;
+function setMouth(s){
+  const S=SHAPES[s]||SHAPES.rest;
+  lipsEl.setAttribute('d',S.lips); teethEl.setAttribute('d',S.teeth||'M0,0');
+}
+
+// ---- proiezione testa -> schermo per piazzare la bocca ----
+const proj=new THREE.Vector3();
+window.__mouth={dx:0, dy:0.052, scale:1.0}; // calibrabili (frazioni di altezza canvas)
+function placeMouth(){
+  if(!head) return;
+  head.getWorldPosition(proj);
+  proj.project(cam);
+  const sx=(proj.x*0.5+0.5)*W, sy=(-proj.y*0.5+0.5)*H;
+  const m=window.__mouth;
+  const px=sx + m.dx*H, py=sy + m.dy*H;
+  // scala bocca in base all'altezza apparente della testa
+  const sc=(headSize*( (W/2)/Math.tan((cam.fov*Math.PI/180)/2) ) / Math.max(0.001,cam.position.distanceTo(headWorld)) ) * 0.018 * m.scale;
+  svg.style.left=(px-60*sc)+'px'; svg.style.top=(py-45*sc)+'px';
+  svg.style.transform=`scale(${sc})`;
+}
+
+// la bocca 2D non serve su questo volto (sorriso già dipinto): la nascondo.
+svg.style.display='none';
+
+const aud=document.getElementById('aud'), cap=document.getElementById('cap');
+let playing=false;
+
+// --- analisi ampiezza voce (WebAudio) -> movimento testa in sincrono ---
+let actx=null, analyser=null, data=null, srcNode=null, level=0;
+function initAudio(){
+  if(actx) return;
+  actx=new (window.AudioContext||window.webkitAudioContext)();
+  srcNode=actx.createMediaElementSource(aud);
+  analyser=actx.createAnalyser(); analyser.fftSize=1024; analyser.smoothingTimeConstant=0.6;
+  data=new Uint8Array(analyser.fftSize);
+  srcNode.connect(analyser); analyser.connect(actx.destination);
+}
+function rms(){
+  if(!analyser) return 0;
+  analyser.getByteTimeDomainData(data);
+  let s=0; for(let i=0;i<data.length;i++){ const x=(data[i]-128)/128; s+=x*x; }
+  return Math.sqrt(s/data.length); // 0..~0.5
+}
+document.getElementById('play').onclick=async()=>{ initAudio(); if(actx.state==='suspended') await actx.resume(); aud.currentTime=0; aud.play(); playing=true; };
+aud.onended=()=>{ playing=false; cap.textContent=''; };
+
+const clock=new THREE.Clock();
+function loop(){
+  requestAnimationFrame(loop);
+  if(window.__paused) return;            // per il collaudo headless
+  const t=clock.getElapsedTime();
+  if(model){
+    root3.position.y=baseY+Math.sin(t*1.6)*0.004;           // respiro
+    if(!playing) root3.rotation.y=Math.sin(t*0.5)*0.012;    // ondeggio a riposo
+  }
+  if(playing && head){
+    // envelope della voce -> "mento giù" sui picchi + micro oscillazioni da oratore (spazio-mondo)
+    level += (Math.min(1, rms()*3.0) - level) * 0.35;
+    const pitch = level*0.16 + Math.sin(t*2.1)*0.010;   // chin down (asse X mondo)
+    const roll  = Math.sin(t*1.3)*0.025 + level*0.015;  // dondolio
+    const yaw   = Math.sin(t*0.9)*0.035;                // sguardo che si muove
+    setHeadWorldDelta(pitch, yaw, roll);
+    root3.rotation.y = Math.sin(t*0.6)*0.02;
+    if(align){ const ci=align.end.findIndex(e=>aud.currentTime<e); cap.textContent=align.text.slice(0,ci<0?undefined:ci+1); }
+  } else if(head){
+    level += (0-level)*0.1;
+    setHeadWorldDelta(Math.sin(t*0.8)*0.01, Math.sin(t*0.5)*0.02, 0); // respiro: testa quasi ferma
+  }
+  renderer.render(scene,cam);
+  window.__t=t; window.__level=level;
+}
+loop();
+// collaudo headless: simula un livello voce e rendi
+window.__talkPose=(lv)=>{ if(!head) return 'no head'; setHeadWorldDelta(lv*0.16, 0, 0); renderer.render(scene,cam); return 'ok '+lv; };
+window.__pauseLoop=(v)=>{ window.__paused=v; };
+
+// --- render deterministico per esportare il video (apertura dalle vocali dei timestamp) ---
+let _lvl=0;
+function levelAt(t){
+  if(!align) return 0;
+  const {characters:ch,start,end}=align; let idx=-1;
+  for(let i=0;i<ch.length;i++){ if(t>=start[i]&&t<end[i]){idx=i;break;} }
+  if(idx<0) return 0;
+  const c=ch[idx];
+  if(/[\s.,;:!?…"'»«\-]/.test(c)) return 0;
+  if(/[mbp]/i.test(c)) return 0.12;
+  if(/[aàá]/i.test(c)) return 1.0;
+  if(/[oòóuùú]/i.test(c)) return 0.85;
+  if(/[eèéiìí]/i.test(c)) return 0.7;
+  return 0.4;
+}
+window.__resetFrame=()=>{ _lvl=0; };
+window.__frame=(t)=>{
+  const tgt=levelAt(t); _lvl += (tgt-_lvl)*0.5;
+  setHeadWorldDelta(_lvl*0.16 + Math.sin(t*2.1)*0.01, Math.sin(t*0.9)*0.035, Math.sin(t*1.3)*0.025 + _lvl*0.015);
+  if(model){ root3.position.y=baseY+Math.sin(t*1.6)*0.004; root3.rotation.y=Math.sin(t*0.6)*0.02; }
+  if(align){ const ci=align.end.findIndex(e=>t<e); cap.textContent=align.text.slice(0,ci<0?undefined:ci+1); }
+  renderer.render(scene,cam);
+  return _lvl;
+};
+</script>
+</body></html>

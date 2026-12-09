@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<!-- Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M -->
+<html lang="it"><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+const loader=new GLTFLoader();
+function load(url){ return new Promise((res,rej)=>loader.load(url,res,undefined,rej)); }
+
+// union-find
+function makeUF(n){const p=new Int32Array(n);for(let i=0;i<n;i++)p[i]=i;
+  const f=x=>{while(p[x]!==x){p[x]=p[p[x]];x=p[x];}return x;};
+  return {f,u:(a,b)=>{a=f(a);b=f(b);if(a!==b)p[a]=b;}};}
+
+// salda i vertici per posizione quantizzata -> id fisico; ritorna mappa e componenti per triangoli
+function components(geo){
+  const pos=geo.attributes.position; const N=pos.count;
+  const idx=geo.index? geo.index.array : null;
+  // bbox per scala di quantizzazione
+  geo.computeBoundingBox(); const bb=geo.boundingBox;
+  const diag=bb.min.distanceTo(bb.max); const q=diag*1e-4; // tolleranza saldatura
+  const key=new Map(); const weld=new Int32Array(N);
+  for(let i=0;i<N;i++){
+    const kx=Math.round(pos.getX(i)/q), ky=Math.round(pos.getY(i)/q), kz=Math.round(pos.getZ(i)/q);
+    const k=kx+'_'+ky+'_'+kz;
+    let w=key.get(k); if(w===undefined){w=i;key.set(k,w);} weld[i]=w;
+  }
+  const uf=makeUF(N);
+  const tri=idx? idx.length : N;
+  const get=i=> idx? idx[i] : i;
+  for(let t=0;t<tri;t+=3){
+    const a=weld[get(t)],b=weld[get(t+1)],c=weld[get(t+2)];
+    uf.u(a,b); uf.u(b,c);
+  }
+  // raggruppa vertici per root
+  const comp=new Map();
+  for(let i=0;i<N;i++){ const r=uf.f(weld[i]); let g=comp.get(r); if(!g){g={verts:[],box:new THREE.Box3()};comp.set(r,g);} g.verts.push(i); g.box.expandByPoint(new THREE.Vector3(pos.getX(i),pos.getY(i),pos.getZ(i))); }
+  return {comp,weld,uf,N,idx,get,tri};
+}
+
+window.analyze=async(url)=>{
+  const g=await load(url); let mesh=null; g.scene.traverse(o=>{if(o.isMesh||o.isSkinnedMesh){if(!mesh||o.geometry.attributes.position.count>mesh.geometry.attributes.position.count)mesh=o;}});
+  const {comp}=components(mesh.geometry);
+  const arr=[...comp.values()].map(c=>({n:c.verts.length,size:c.box.getSize(new THREE.Vector3()).toArray().map(x=>+x.toFixed(3)),center:c.box.getCenter(new THREE.Vector3()).toArray().map(x=>+x.toFixed(3))}));
+  arr.sort((a,b)=>b.n-a.n);
+  const total=arr.reduce((s,c)=>s+c.n,0);
+  return {skinned:mesh.isSkinnedMesh, totalVerts:total, nComp:arr.length, comps:arr.slice(0,12)};
+};
+
+// rimuove le componenti "sliver": non la principale, e con pochi vertici (<maxFrac del totale)
+// opzionalmente solo quelle il cui centro è fuori dalla bbox principale espansa
+// dropCounts: array di conteggi-vertici ESATTI delle componenti da rimuovere
+window.cleanExport=async(url, dropCounts)=>{
+  const want=new Set(dropCounts||[]);
+  const g=await load(url);
+  let mesh=null; g.scene.traverse(o=>{if(o.isMesh||o.isSkinnedMesh){if(!mesh||o.geometry.attributes.position.count>mesh.geometry.attributes.position.count)mesh=o;}});
+  const geo=mesh.geometry;
+  const {comp,weld,uf,N,get,tri}=components(geo);
+  const entries=[...comp.entries()].map(([root,c])=>({root,...c}));
+  entries.sort((a,b)=>b.verts.length-a.verts.length);
+  const drop=new Set(); let dropped=0;
+  for(let e=1;e<entries.length;e++){ const c=entries[e]; if(want.has(c.verts.length)){ drop.add(c.root); dropped+=c.verts.length; } }
+  if(drop.size!==want.size){ window.__cleanResult={changed:false,error:'match '+drop.size+'/'+want.size}; return window.__cleanResult; }
+  if(drop.size===0){ window.__cleanResult={changed:false,dropped:0}; return {changed:false,dropped:0}; }
+  // costruisci lista vertici tenuti + remap
+  const keep=new Uint8Array(N);
+  for(let i=0;i<N;i++){ if(!drop.has(uf.f(weld[i]))) keep[i]=1; }
+  const remap=new Int32Array(N).fill(-1); let k=0;
+  for(let i=0;i<N;i++) if(keep[i]) remap[i]=k++;
+  const kept=k;
+  // nuovi attributi
+  const outAttrs={};
+  for(const name in geo.attributes){ const a=geo.attributes[name]; const it=a.itemSize; const Ctor=a.array.constructor;
+    const na=new Ctor(kept*it);
+    for(let i=0;i<N;i++){ if(keep[i]){ const d=remap[i]*it, s=i*it; for(let j=0;j<it;j++) na[d+j]=a.array[s+j]; } }
+    outAttrs[name]=new THREE.BufferAttribute(na,it,a.normalized);
+  }
+  // nuovo index: tieni i triangoli tutti-tenuti, rimappa
+  const newIdx=[];
+  for(let t=0;t<tri;t+=3){ const a=get(t),b=get(t+1),c=get(t+2); if(keep[a]&&keep[b]&&keep[c]){ newIdx.push(remap[a],remap[b],remap[c]); } }
+  const ng=new THREE.BufferGeometry();
+  for(const name in outAttrs) ng.setAttribute(name,outAttrs[name]);
+  ng.setIndex(newIdx);
+  ng.computeVertexNormals && geo.attributes.normal && ng.setAttribute('normal',outAttrs.normal); // mantieni normali originali
+  mesh.geometry=ng;
+  // esporta
+  const exporter=new GLTFExporter();
+  const glb=await new Promise((res,rej)=>exporter.parse(g.scene,res,rej,{binary:true,animations:g.animations||[],includeCustomExtensions:true}));
+  // download
+  const blob=new Blob([glb],{type:'model/gltf-binary'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='cleaned.glb'; document.body.appendChild(a); a.click();
+  window.__cleanResult={changed:true,dropped,kept,before:N};
+  return window.__cleanResult;
+};
+window.__api=1;
+</script>
+</body></html>

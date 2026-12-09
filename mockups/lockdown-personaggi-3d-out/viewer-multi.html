@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M -->
+<html lang="it"><head><meta charset="utf-8">
+<style>html,body{margin:0;height:100%;background:#1b1d22}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const W=460,H=600;
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});
+renderer.setSize(W,H); renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x1b1d22);
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+const cam=new THREE.PerspectiveCamera(32,W/H,0.01,100);
+const key=new THREE.DirectionalLight(0xfff2e0,2.6); key.position.set(2,3,3); scene.add(key);
+const fill=new THREE.DirectionalLight(0xdfe8ff,0.9); fill.position.set(-3,1,2); scene.add(fill);
+const rim=new THREE.DirectionalLight(0xffffff,1.6); rim.position.set(-1,2,-3); scene.add(rim);
+scene.add(new THREE.AmbientLight(0xffffff,0.25));
+let pivot=new THREE.Group(); scene.add(pivot);
+const loader=new GLTFLoader();
+window.__ready=0;
+window.loadModel=(url)=>{
+  while(pivot.children.length) pivot.remove(pivot.children[0]);
+  loader.load(url,(g)=>{
+    const m=g.scene;
+    const box=new THREE.Box3().setFromObject(m);
+    const size=box.getSize(new THREE.Vector3()), c=box.getCenter(new THREE.Vector3());
+    m.position.sub(c); pivot.add(m);
+    const maxd=Math.max(size.x,size.y,size.z), dist=maxd*2.25;
+    cam.position.set(0,size.y*0.05,dist); cam.lookAt(0,0,0);
+    pivot.rotation.y=25*Math.PI/180;
+    renderer.render(scene,cam);
+    window.__ready++;
+  },undefined,(e)=>{ window.__err=String(e); window.__ready++; });
+};
+window.setView=(deg)=>{ pivot.rotation.y=deg*Math.PI/180; renderer.render(scene,cam); };
+</script>
+</body></html>
