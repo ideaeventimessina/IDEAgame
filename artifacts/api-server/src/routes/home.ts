@@ -3170,7 +3170,14 @@ router.post("/home/sessions/:id/select-game", async (req, res): Promise<void> =>
   // ── BYPASS: lockdown → direct Lockdown BoardGame (Master + Lock-Euro) ─────────
   if (gameSlug === "lockdown") {
     req.log.info({ sessionId: id }, "[FLOW_BYPASS] lockdown → Lockdown BoardGame direct, skipping GameFlowEngine");
-    const ldPlayers = await getPlayers(id);
+    // ORDINE DETERMINISTICO per data d'ingresso: il PRIMO entrato è il Master
+    // (createLockdownState designa roster[0]). getPlayers non garantisce l'ordine,
+    // quindi senza questo sort il Master cambierebbe a ogni avvio.
+    const ldPlayers = (await getPlayers(id)).slice().sort((a, b) => {
+      const ta = new Date((a as Record<string, unknown>)["createdAt"] as string ?? 0).getTime();
+      const tb = new Date((b as Record<string, unknown>)["createdAt"] as string ?? 0).getTime();
+      return ta !== tb ? ta - tb : String(a.id).localeCompare(String(b.id));
+    });
     const lockdownState = createLockdownState(
       ldPlayers.map(p => ({
         id: p.id,

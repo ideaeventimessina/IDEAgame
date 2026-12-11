@@ -1074,8 +1074,8 @@ function HomeJoinInner() {
       )}
 
 
-      {/* ── Messaggi Segreti: floating ✉️ button ── */}
-      {player && (
+      {/* ── Messaggi Segreti: floating ✉️ button (nascosto in Lockdown: schermate a tutto schermo come il book) ── */}
+      {player && !(phase === 'playing' && String(session?.roundPayload?.mode) === 'home-lockdown') && (
         <button onClick={openInbox}
           className="fixed z-[9990] flex h-11 w-11 items-center justify-center rounded-full"
           style={{top:76,right:12,background:'linear-gradient(135deg,#7c3aed,#4f1d96)',boxShadow:'0 0 20px rgba(124,58,237,0.5)',border:'1px solid rgba(168,85,247,0.6)'}}>
@@ -1203,7 +1203,57 @@ function HomeJoinInner() {
         )}
 
         {/* ── NICKNAME ── */}
-        {phase === 'nickname' && session && (
+        {/* ── ENTRA IN CASA — skin Lockdown fedele al book (01-join), a tutto schermo ── */}
+        {phase === 'nickname' && session && session.gameSlug === 'lockdown' && (
+          <motion.div key="nickname-lockdown" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} className="lkp">
+            <style>{LKD_CSS}</style>
+            <div className="scene" style={{ backgroundImage:`url(${LK_DESIGN}kitchen.png)` }} />
+            <div className="scrim" />
+            <div className="body">
+              <div className="hdr"><span className="brandtxt">LOCKDOWN</span><span className="pill">{session.joinCode}</span></div>
+              <div className="hero">
+                <div className="kick">La serata comincia qui</div>
+                <div className="h1">{'Il tuo posto\nè pronto.'}</div>
+                <div className="lead" style={{ whiteSpace:'pre-line' }}>{'Un nome, una faccia.\nAl resto pensa la casa.'}</div>
+              </div>
+
+              {/* Pannello unico del book: nome + selfie + "Scegli una foto" in una sola card. */}
+              <input id="lkd-selfie" type="file" accept="image/*" capture="user" style={{ display:'none' }}
+                onChange={async e => { const f = e.target.files?.[0]; if (f) { try { setSelfie(await fileToAvatarDataUrl(f)); } catch { /* ignore */ } } if (e.currentTarget) e.currentTarget.value=''; }} />
+              <div className="panel">
+                <div className="kick">Come ti chiami?</div>
+                <input className="fld" type="text" value={nickname}
+                  onChange={e => setNickname(e.target.value.slice(0,20))}
+                  onKeyDown={e => e.key==='Enter' && nickname.trim() && void handleEnterRoom()}
+                  placeholder="Il tuo nome" autoFocus
+                  autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false} />
+                <label htmlFor="lkd-selfie" style={{ display:'flex', alignItems:'center', gap:14, cursor:'pointer', marginTop:2 }}>
+                  <PlayerAvatar nickname={nickname||'?'} avatarColor={LOCK_GOLD} avatarUrl={selfie} size={52} ring="rgba(226,189,119,0.85)" />
+                  <div style={{ display:'flex', flexDirection:'column', gap:3 }}>
+                    <span style={{ font:'700 17px/1.1 "Baskerville Lockdown",serif', color:LOCK_CREAM }}>{selfie ? 'Selfie aggiunto' : 'Aggiungi un selfie'}</span>
+                    <span style={{ font:'400 13px/1.2 "Baskerville Lockdown",serif', color:'rgba(184,203,197,.7)' }}>Facoltativo · puoi usare il ritratto</span>
+                  </div>
+                </label>
+                <label htmlFor="lkd-selfie" className="btn btn-ghost" style={{ cursor:'pointer' }}>Scegli una foto</label>
+              </div>
+
+              {error && (
+                <div style={{ width:'100%', borderRadius:14, padding:'12px 14px', font:'700 14px/1.3 "Baskerville Lockdown",serif', background:'rgba(239,68,68,0.16)', boxShadow:'inset 0 0 0 1.5px rgba(239,68,68,0.4)', color:'#fca5a5' }}>{error}</div>
+              )}
+
+              <div className="bbar">
+                <button className="btn btn-gold" onClick={() => void handleEnterRoom()} disabled={loading||!nickname.trim()} style={{ opacity: (loading||!nickname.trim())?0.45:1 }}>
+                  {loading ? <Loader2 className="h-5 w-5 animate-spin"/> : null} Entra in casa
+                </button>
+                <div className="villa-foot">
+                  <div className="conn"><span className="dot"/>Partita {session.joinCode} · con il tuo Master</div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {phase === 'nickname' && session && session.gameSlug !== 'lockdown' && (
           <motion.div key="nickname" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0,y:-20}}
             className="relative flex min-h-dvh w-full flex-col">
 
@@ -1330,7 +1380,15 @@ function HomeJoinInner() {
         )}
 
         {/* ── PLAYING ── */}
-        {phase === 'playing' && player && session && (
+        {/* LOCKDOWN — a tutto schermo come il design book: niente fascia Jonny, niente punti. */}
+        {phase === 'playing' && player && session && String(session.roundPayload?.mode) === 'home-lockdown' && (
+          <motion.div key="playing-lockdown" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
+            className="relative z-10 w-full" style={{ minHeight: '100dvh' }}>
+            <LockdownController payload={session.roundPayload} player={player} session={session} />
+          </motion.div>
+        )}
+
+        {phase === 'playing' && player && session && String(session.roundPayload?.mode) !== 'home-lockdown' && (
           <motion.div key="playing" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
             className="relative z-10 mx-auto flex h-dvh w-full max-w-sm flex-col gap-2 px-3 pt-3"
             style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}>
@@ -3185,6 +3243,8 @@ type LockdownPlayer = {
   dottoreUsed?: boolean;
   /** FIGLIO DI PAPÀ: ha già incassato il bonus selfie. */
   selfieBonusUsed?: boolean;
+  /** Movimenti Lock-Euro (book 19-wallet). */
+  ledger?: { label: string; amount: number }[];
 };
 type LockdownChallenge = {
   prompt: string;
@@ -3232,73 +3292,108 @@ type LockdownState = {
 // Reskin fedele alle tavole 05/06/09 del pacchetto mockup. NESSUN endpoint o wiring
 // è stato cambiato: ogni azione passa dagli stessi POST già esistenti (answer, vote,
 // accuse, choose-ingredient, choose-words, sedate, selfie-bonus, spy-sabotage…).
-const LOCK_GOLD = '#f3d27a';
-const LOCK_GOLD_HI = '#ffe7a6';
-const LOCK_GOLD_DEEP = '#c9972f';
-const LOCK_TEAL = '#2fb8a6';
-const LOCK_PURPLE = '#A78BFA';
-const LOCK_INK = '#05080c';
+// Palette FEDELE al design book (mockups/lockdown-design-book): petrolio + oro + crema.
+const LOCK_GOLD = '#E2BD77';        // accento oro del book
+const LOCK_GOLD_HI = '#F0D9A0';     // oro chiaro (titoli/numeri)
+const LOCK_GOLD_DEEP = '#C9972F';   // oro profondo (kicker)
+const LOCK_TEAL = '#2fb8a6';        // accento "pronto"/selezione
+const LOCK_PURPLE = '#A78BFA';      // spia / colpo di scena
+const LOCK_INK = '#0B2528';         // fondo petrolio del book
+const LOCK_INK_DEEP = '#081B1D';    // petrolio profondo
+const LOCK_CREAM = '#F5E9D3';       // testo crema
+const LOCK_MUTED = '#B8CBC5';       // testo smorzato
 const LKA = ((import.meta.env.BASE_URL as string) ?? '/');          // base per asset/font
 const LK_ASSET = `${LKA}lockdown/`;
+const LK_DESIGN = `${LKA}lockdown/design/`;                          // asset del design book (kitchen.png, art-direction.png)
 
 const LKD_CSS = `
 @font-face{font-family:"Baskerville Lockdown";font-weight:400;font-style:normal;src:url(${LKA}casino/libre-baskerville-latin-400-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Baskerville Lockdown";font-weight:700;font-style:normal;src:url(${LKA}casino/libre-baskerville-latin-700-normal.woff2) format("woff2");font-display:swap}
-.lkp{font-family:"Baskerville Lockdown",Georgia,serif;position:relative;width:100%;border-radius:26px;overflow:hidden;background:${LOCK_INK};box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 0 0 1px rgba(201,151,47,.28);}
-.lkp .scene{position:absolute;inset:-22px;background-size:cover;background-position:center;filter:blur(8px) brightness(.52) saturate(1.12);transform:scale(1.12);}
-.lkp .scrim{position:absolute;inset:0;background:linear-gradient(180deg,${LOCK_INK} 0%,rgba(4,8,12,.95) 30%,rgba(4,8,12,.82) 50%,rgba(4,8,12,.86) 66%,${LOCK_INK} 90%);}
-.lkp .body{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:13px;padding:16px 15px 20px;min-height:380px;}
-.lkp .brand{height:34px;width:auto;margin-top:2px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.8));}
-.lkp .eyebrow{font:700 11px/1 "Baskerville Lockdown",serif;letter-spacing:.26em;text-transform:uppercase;color:${LOCK_GOLD_DEEP};text-align:center;}
-.lkp .ttl{font:700 23px/1.08 "Baskerville Lockdown",serif;letter-spacing:.05em;text-transform:uppercase;color:${LOCK_GOLD_HI};text-shadow:0 2px 10px rgba(0,0,0,.7);text-align:center;}
-.lkp .sub{font:400 13px/1.4 "Baskerville Lockdown",serif;color:#efe3c6;text-align:center;}
+.lkp{font-family:"Baskerville Lockdown",Georgia,serif;position:relative;width:100%;min-height:100dvh;border-radius:0;overflow:hidden;background:${LOCK_INK};}
+.lkp .scene{position:absolute;inset:0;background-size:cover;background-position:center top;filter:brightness(.78) saturate(1.06);}
+.lkp .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,27,29,.72) 0%,rgba(11,37,40,.18) 20%,rgba(11,37,40,.55) 42%,${LOCK_INK} 62%,${LOCK_INK} 100%);}
+.lkp .body{position:relative;z-index:1;display:flex;flex-direction:column;align-items:stretch;gap:13px;padding:max(18px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));min-height:100dvh;}
+.lkp .brand{height:30px;width:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.8));}
+/* ── Testata editoriale del book: brand a sinistra, saldo a destra ── */
+.lkp .hdr{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:4px;}
+.lkp .brandtxt{font:700 22px/1 "Baskerville Lockdown",serif;letter-spacing:.06em;color:${LOCK_GOLD};text-transform:uppercase;text-shadow:0 2px 8px rgba(0,0,0,.6);}
+.lkp .pill{padding:7px 16px;border:1.5px solid rgba(226,189,119,.5);border-radius:999px;background:rgba(11,37,40,.82);color:${LOCK_GOLD_HI};font:700 14px/1 "Baskerville Lockdown",serif;letter-spacing:.02em;white-space:nowrap;}
+/* ── Blocco eroe: kicker + titolo serif grande + lead ── */
+.lkp .hero{width:100%;display:flex;flex-direction:column;gap:9px;align-items:flex-start;}
+.lkp .hrule{width:120px;height:2px;background:${LOCK_GOLD};opacity:.82;border-radius:2px;margin:4px 0 2px;}
+.lkp .kick{font:700 11px/1.2 "Baskerville Lockdown",serif;letter-spacing:.28em;text-transform:uppercase;color:${LOCK_GOLD};align-self:flex-start;}
+.lkp .h1{font:700 31px/1.04 "Baskerville Lockdown",serif;color:${LOCK_CREAM};align-self:flex-start;text-align:left;letter-spacing:.005em;text-shadow:0 2px 12px rgba(0,0,0,.55);margin:2px 0;white-space:pre-line;}
+.lkp .lead{font:400 15px/1.35 "Baskerville Lockdown",serif;color:${LOCK_CREAM};align-self:flex-start;text-align:left;}
+.lkp .lead b{color:${LOCK_GOLD_HI};font-weight:700;}
+.lkp .bbar{width:100%;margin-top:auto;display:flex;flex-direction:column;gap:7px;padding-top:12px;}
+/* ── Vecchie classi, restailizzate sul book (retrocompatibili) ── */
+.lkp .eyebrow{font:700 11px/1.2 "Baskerville Lockdown",serif;letter-spacing:.26em;text-transform:uppercase;color:${LOCK_GOLD};text-align:center;}
+.lkp .ttl{font:700 26px/1.06 "Baskerville Lockdown",serif;letter-spacing:.02em;color:${LOCK_CREAM};text-shadow:0 2px 10px rgba(0,0,0,.6);text-align:center;}
+.lkp .sub{font:400 14px/1.4 "Baskerville Lockdown",serif;color:${LOCK_CREAM};text-align:center;}
 .lkp .sub b{color:${LOCK_GOLD_HI};font-weight:700;}
-.lkp .panel{width:100%;border-radius:16px;background:linear-gradient(180deg,rgba(12,17,24,.92),rgba(6,10,15,.94));box-shadow:inset 0 0 0 1px rgba(201,151,47,.42),0 8px 22px rgba(0,0,0,.4);padding:14px;display:flex;flex-direction:column;gap:10px;}
-.lkp .timer{display:inline-flex;align-items:center;gap:7px;padding:7px 18px;border-radius:999px;font:700 22px/1 "Baskerville Lockdown",serif;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:#7fe9d8;background:rgba(10,38,34,.72);box-shadow:inset 0 0 0 1.5px rgba(47,184,166,.55),0 0 18px rgba(47,184,166,.22);}
-.lkp .goldpill{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;font:700 17px/1 "Baskerville Lockdown",serif;color:${LOCK_GOLD_HI};background:rgba(18,13,5,.7);box-shadow:inset 0 0 0 1.5px rgba(201,151,47,.5);}
-.lkp .goldpill .u{font-size:11px;letter-spacing:.12em;color:#d8b96a;font-weight:700;}
+.lkp .panel{width:100%;border-radius:18px;background:rgba(11,37,40,.90);box-shadow:inset 0 0 0 1.5px rgba(226,189,119,.40),0 10px 26px rgba(0,0,0,.35);padding:16px;display:flex;flex-direction:column;gap:11px;}
+.lkp .panel.detail{box-shadow:inset 0 0 0 1px rgba(120,145,138,.42);background:rgba(9,31,34,.72);}
+.lkp .ptitle{font-family:"Baskerville Lockdown",Georgia,serif;font-size:30px;line-height:1.06;color:${LOCK_CREAM};white-space:pre-line;}
+.lkp .pval{font-size:19px;color:${LOCK_CREAM};font-weight:700;}
+.lkp .timer{display:inline-flex;align-items:center;gap:7px;padding:7px 16px;border-radius:999px;font:700 20px/1 "Baskerville Lockdown",serif;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:${LOCK_GOLD_HI};background:rgba(11,37,40,.82);box-shadow:inset 0 0 0 1.5px rgba(226,189,119,.5);}
+.lkp .goldpill{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;font:700 17px/1 "Baskerville Lockdown",serif;color:${LOCK_GOLD_HI};background:rgba(11,37,40,.82);box-shadow:inset 0 0 0 1.5px rgba(226,189,119,.5);}
+.lkp .goldpill .u{font-size:11px;letter-spacing:.12em;color:${LOCK_GOLD};font-weight:700;}
 .lkp .coin{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#c9972f 70%,#8a5f17);color:#3a2708;font-weight:900;font-size:12px;box-shadow:0 1px 2px rgba(0,0,0,.5);}
-.lkp .btn{width:100%;border:none;border-radius:14px;padding:15px 16px;font:700 17px/1 "Baskerville Lockdown",serif;letter-spacing:.02em;cursor:pointer;transition:transform .08s ease,filter .15s ease;display:flex;align-items:center;justify-content:center;gap:9px;}
+.lkp .btn{width:100%;border:none;border-radius:18px;padding:17px 16px;font:700 17px/1.1 "Baskerville Lockdown",serif;letter-spacing:.02em;cursor:pointer;transition:transform .08s ease,filter .15s ease;display:flex;align-items:center;justify-content:center;gap:9px;min-height:56px;}
 .lkp .btn:active{transform:scale(.97);}
-.lkp .btn:disabled{opacity:.42;cursor:default;}
-.lkp .btn-gold{color:#2a1d06;background:linear-gradient(180deg,#fff3cf 0%,#ffdf93 46%,#d79b2e 100%);box-shadow:0 6px 18px rgba(201,151,47,.35),inset 0 1px 0 rgba(255,255,255,.6);}
+.lkp .btn:disabled{opacity:.62;cursor:default;}
+.lkp .btn-gold{color:${LOCK_INK};background:${LOCK_GOLD};box-shadow:0 6px 18px rgba(226,189,119,.28),inset 0 1px 0 rgba(255,255,255,.4);}
 .lkp .btn-teal{color:#d5fff6;background:linear-gradient(180deg,#1c6a5e,#0f3f38);box-shadow:inset 0 0 0 1.5px rgba(47,184,166,.55);}
-.lkp .btn-navy{color:${LOCK_GOLD_HI};background:linear-gradient(180deg,#24405a,#13243a);box-shadow:inset 0 0 0 1.5px rgba(201,151,47,.4);}
-.lkp .btn-ghost{color:#efe3c6;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(201,151,47,.3);}
+.lkp .btn-navy{color:${LOCK_CREAM};background:#153D40;box-shadow:inset 0 0 0 1.5px rgba(120,145,138,.75);}
+.lkp .btn-ghost{color:${LOCK_CREAM};background:#153D40;box-shadow:inset 0 0 0 1.5px rgba(120,145,138,.6);}
 .lkp .row{display:flex;gap:10px;width:100%;}
 .lkp .row>.btn{flex:1;}
-.lkp .opt{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:none;cursor:pointer;border-radius:13px;padding:14px 15px;font:700 16px/1.2 "Baskerville Lockdown",serif;color:#f3ead2;background:rgba(10,15,21,.82);box-shadow:inset 0 0 0 1px rgba(201,151,47,.3);transition:transform .08s ease;}
+.lkp .opt{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:none;cursor:pointer;border-radius:16px;padding:16px 16px;font:700 16px/1.2 "Baskerville Lockdown",serif;color:${LOCK_CREAM};background:#153D40;box-shadow:inset 0 0 0 1.5px rgba(120,145,138,.55);transition:transform .08s ease;min-height:56px;}
 .lkp .opt:active{transform:scale(.98);}
 .lkp .opt.sel{box-shadow:inset 0 0 0 2px ${LOCK_TEAL},0 0 16px rgba(47,184,166,.3);color:#eafffb;}
-.lkp .opt .lab{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-weight:900;font-size:13px;color:${LOCK_GOLD_HI};box-shadow:inset 0 0 0 1.5px rgba(201,151,47,.6);flex:none;}
+.lkp .opt .lab{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-weight:900;font-size:13px;color:${LOCK_GOLD_HI};box-shadow:inset 0 0 0 1.5px rgba(226,189,119,.6);flex:none;}
+.lkp .optgrid{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.lkp .optcell{display:grid;place-items:center;text-align:center;min-height:108px;padding:14px 12px;border:none;cursor:pointer;border-radius:16px;font:700 17px/1.18 "Baskerville Lockdown",serif;color:${LOCK_CREAM};background:#153D40;box-shadow:inset 0 0 0 1.5px rgba(120,145,138,.5);transition:transform .08s ease;}
+.lkp .optcell:active{transform:scale(.98);}
+.lkp .optcell.sel{box-shadow:inset 0 0 0 2px ${LOCK_TEAL},0 0 16px rgba(47,184,166,.3);color:#eafffb;}
+.lkp .hint{width:100%;text-align:center;font-size:12px;color:rgba(230,221,198,.55);}
+.lkp .pill{width:100%;text-align:center;border-radius:999px;padding:15px 16px;font:700 15px/1 "Baskerville Lockdown",serif;letter-spacing:.05em;color:${LOCK_CREAM};box-shadow:inset 0 0 0 1.5px rgba(120,145,138,.5);background:rgba(9,31,34,.5);}
 .lkp .opt.sel .lab{color:#eafffb;box-shadow:inset 0 0 0 1.5px ${LOCK_TEAL};}
-.lkp .radio{margin-left:auto;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(201,151,47,.55);flex:none;}
+.lkp .radio{margin-left:auto;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(226,189,119,.55);flex:none;}
 .lkp .opt.sel .radio{background:radial-gradient(circle at 50% 50%,${LOCK_TEAL} 0 42%,transparent 46%);box-shadow:inset 0 0 0 2px ${LOCK_TEAL};}
-.lkp .av{display:grid;place-items:center;border-radius:50%;font-weight:900;color:#2a1d06;flex:none;background-size:cover;background-position:center;box-shadow:inset 0 0 0 1.5px rgba(201,151,47,.5);overflow:hidden;}
-.lkp .pcard{position:relative;border-radius:13px;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 6px;background:rgba(10,15,21,.7);box-shadow:inset 0 0 0 1px rgba(201,151,47,.3);cursor:pointer;}
+.lkp .av{display:grid;place-items:center;border-radius:50%;font-weight:900;color:#2a1d06;flex:none;background-size:cover;background-position:center;box-shadow:inset 0 0 0 1.5px rgba(226,189,119,.5);overflow:hidden;}
+.lkp .pcard{position:relative;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 6px;background:#153D40;box-shadow:inset 0 0 0 1.5px rgba(120,145,138,.5);cursor:pointer;}
 .lkp .pcard.sel{box-shadow:inset 0 0 0 2px ${LOCK_TEAL},0 0 16px rgba(47,184,166,.3);}
-.lkp .pcard .pn{font:700 13px/1 "Baskerville Lockdown",serif;color:#f0e6cf;}
-.lkp .chip{border:none;cursor:default;border-radius:9px;padding:7px 10px;font:700 13px/1 "Baskerville Lockdown",serif;color:#f3ead2;background:rgba(10,15,21,.8);box-shadow:inset 0 0 0 1px rgba(201,151,47,.4);text-align:center;}
+.lkp .pcard .pn{font:700 13px/1 "Baskerville Lockdown",serif;color:${LOCK_CREAM};}
+.lkp .chip{border:none;cursor:default;border-radius:12px;padding:9px 10px;font:700 13px/1 "Baskerville Lockdown",serif;color:${LOCK_CREAM};background:#153D40;box-shadow:inset 0 0 0 1.5px rgba(120,145,138,.5);text-align:center;}
 .lkp .chip.pick{cursor:pointer;}
 .lkp .chip.sel{color:#eafffb;box-shadow:inset 0 0 0 1.5px ${LOCK_TEAL};}
-.lkp .divider{display:flex;align-items:center;gap:8px;color:#d8b96a;font:400 11px/1 "Baskerville Lockdown",serif;letter-spacing:.14em;width:100%;}
-.lkp .divider::before,.lkp .divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(201,151,47,.5),transparent);}
-.lkp input.fld,.lkp textarea.fld{width:100%;border:none;outline:none;border-radius:13px;padding:13px 14px;font:400 15px/1.4 "Baskerville Lockdown",serif;color:#f3ead2;background:rgba(6,10,15,.9);box-shadow:inset 0 0 0 1px rgba(201,151,47,.4);resize:none;}
-.lkp input.fld::placeholder,.lkp textarea.fld::placeholder{color:rgba(239,227,198,.4);}
-.lkp .listrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;background:rgba(10,15,21,.78);box-shadow:inset 0 0 0 1px rgba(201,151,47,.3);}
-.lkp .listrow .n{color:${LOCK_GOLD_DEEP};font-weight:900;font-size:14px;width:16px;flex:none;text-align:center;}
-.lkp .listrow input{flex:1;background:transparent;border:none;outline:none;color:#f3ead2;font:400 14px/1.3 "Baskerville Lockdown",serif;}
-.lkp .listrow input::placeholder{color:rgba(239,227,198,.35);}
-.lkp .menu-btn{position:absolute;top:12px;right:12px;z-index:3;width:38px;height:38px;border:none;border-radius:11px;cursor:pointer;background:rgba(6,10,15,.7);box-shadow:inset 0 0 0 1px rgba(201,151,47,.4);color:${LOCK_GOLD_HI};font-size:17px;display:grid;place-items:center;}
-.lkp .emblem{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;font-size:42px;background:radial-gradient(circle at 50% 38%,rgba(201,151,47,.28),rgba(6,10,15,.9) 72%);box-shadow:inset 0 0 0 2px rgba(201,151,47,.55),0 0 26px rgba(201,151,47,.25);}
-.lkp .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;}
-.lkp .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;width:100%;}
-.lkp .roomtile{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1;background:#0b1118;box-shadow:inset 0 0 0 1px rgba(201,151,47,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 4px;}
+.lkp .divider{display:flex;align-items:center;gap:8px;color:${LOCK_GOLD};font:400 11px/1 "Baskerville Lockdown",serif;letter-spacing:.14em;width:100%;}
+.lkp .divider::before,.lkp .divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(226,189,119,.5),transparent);}
+.lkp input.fld,.lkp textarea.fld{width:100%;border:none;outline:none;border-radius:16px;padding:16px 16px;font:400 16px/1.4 "Baskerville Lockdown",serif;color:${LOCK_CREAM};background:#163B3D;box-shadow:inset 0 0 0 2px rgba(123,152,146,.8);resize:none;}
+.lkp input.fld::placeholder,.lkp textarea.fld::placeholder{color:rgba(184,203,197,.55);}
+.lkp .listrow{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:14px;background:#163B3D;box-shadow:inset 0 0 0 1.5px rgba(123,152,146,.7);}
+.lkp .listrow .n{color:${LOCK_GOLD};font-weight:900;font-size:15px;width:18px;flex:none;text-align:center;}
+.lkp .listrow input{flex:1;background:transparent;border:none;outline:none;color:${LOCK_CREAM};font:400 15px/1.3 "Baskerville Lockdown",serif;}
+.lkp .listrow input::placeholder{color:rgba(184,203,197,.45);}
+.lkp .menu-btn{position:absolute;top:14px;right:14px;z-index:3;width:40px;height:40px;border:none;border-radius:12px;cursor:pointer;background:rgba(11,37,40,.8);box-shadow:inset 0 0 0 1.5px rgba(226,189,119,.45);color:${LOCK_GOLD_HI};font-size:18px;display:grid;place-items:center;}
+.lkp .emblem{display:grid;place-items:center;width:92px;height:92px;border-radius:50%;font-size:46px;background:radial-gradient(circle at 50% 38%,rgba(226,189,119,.26),rgba(11,37,40,.92) 72%);box-shadow:inset 0 0 0 2px rgba(226,189,119,.55),0 0 26px rgba(226,189,119,.22);}
+/* ── Ritratto illustrato del personaggio, ritagliato dalla tavola cast del book ── */
+.lkp .rolepic{width:200px;height:238px;background-repeat:no-repeat;background-size:contain;background-position:center bottom;margin:2px auto 0;filter:drop-shadow(0 14px 26px rgba(0,0,0,.55));}
+.lkp .villa{position:absolute;top:0;left:0;right:0;height:53%;background-image:url(${LK_DESIGN}villa.png);background-size:cover;background-position:center 34%;z-index:0;}
+.lkp .villa::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,37,40,.30) 0%,rgba(11,37,40,0) 22%,rgba(11,37,40,.52) 70%,${LOCK_INK} 100%);}
+.lkp .villa-foot{display:flex;align-items:center;justify-content:space-between;width:100%;padding-top:10px;}
+.lkp .villa-foot .conn{display:flex;align-items:center;gap:9px;color:${LOCK_MUTED};font-size:14px;}
+.lkp .villa-foot .dot{width:9px;height:9px;border-radius:50%;background:${LOCK_TEAL};box-shadow:0 0 10px ${LOCK_TEAL};flex:0 0 auto;}
+.lkp .villa-foot .ready{border:1.5px solid rgba(226,189,119,.55);border-radius:999px;padding:8px 18px;color:${LOCK_GOLD_HI};font-weight:700;letter-spacing:.08em;font-size:13px;background:rgba(11,37,40,.5);}
+.lkp .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;}
+.lkp .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;width:100%;}
+.lkp .roomtile{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1;background:#153D40;box-shadow:inset 0 0 0 1.5px rgba(226,189,119,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 4px;}
 .lkp .roomtile .em{font-size:23px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7));}
-.lkp .roomtile .rn{font:700 10px/1.1 "Baskerville Lockdown",serif;letter-spacing:.02em;color:#f0e6cf;text-align:center;}
+.lkp .roomtile .rn{font:700 10px/1.1 "Baskerville Lockdown",serif;letter-spacing:.02em;color:${LOCK_CREAM};text-align:center;}
 .lkp .roomtile.on{box-shadow:inset 0 0 0 2px ${LOCK_TEAL},0 0 18px rgba(47,184,166,.4);}
 .lkp .roomtile.done{opacity:.45;}
-.lkp .flash{width:100%;border-radius:13px;padding:12px 14px;text-align:center;font:700 14px/1.35 "Baskerville Lockdown",serif;color:#fff;}
+.lkp .flash{width:100%;border-radius:16px;padding:14px 16px;text-align:center;font:700 14px/1.35 "Baskerville Lockdown",serif;color:#fff;}
 `;
 
 const LOCK_SCENES: Record<string, string> = {
@@ -3329,15 +3424,51 @@ const LOCKDOWN_ROOMS: Record<string, { name: string; emoji: string; subjective: 
 };
 // Ordine mostrato sulla mappa (presentazione; il server resta la fonte dell'ordine reale).
 const LOCK_ROOM_ORDER = ['cucina', 'dieci_sfumature', 'biblioteca', 'palestra', 'studio', 'cinema', 'balcone', 'salone', 'gabinetto', 'ufficio'];
+// Titoli editoriali per stanza (fedeli al design book, schermate 05-15 telefono).
+const LOCK_ROOM_HED: Record<string, string> = {
+  cucina:          'Cosa metti\nin tavola?',
+  dieci_sfumature: 'Quanto\nvi conoscete?',
+  biblioteca:      'La risposta\nè tua.',
+  palestra:        'Pari o\ndispari?',
+  studio:          "Cos'è\nquell'oggetto?",
+  cinema:          'Ciak.\nLa tua storia.',
+  balcone:         'La parola\ndiventa musica.',
+  salone:          'Il palco\nè tuo.',
+  gabinetto:       'La verità?\nMai.',
+  ufficio:         'Passa\nla risposta.',
+};
+// Titolo della schermata RISULTATO per stanza (book tavola 20: "Ben cucinato.").
+// Solo la cucina è disegnata nel book; le altre usano una chiusa coerente, non un pun inventato.
+const LOCK_ROOM_RESULT_HED: Record<string, string> = {
+  cucina: 'Ben\ncucinato.',
+};
+// Sostantivo plurale delle "voci approvate" nel risultato (book: "3 ricette approvate").
+const LOCK_RESULT_NOUN: Record<string, string> = {
+  cucina: 'ricette', biblioteca: 'risposte', dieci_sfumature: 'risposte', ufficio: 'risposte',
+  studio: 'risposte', gabinetto: 'bugie', cinema: 'storie', balcone: 'esibizioni',
+  salone: 'scene', palestra: 'puntate',
+};
+// I ritratti del cast sono PNG per-ruolo ritagliati dalla tavola art-direction.png
+// del book, in public/lockdown/design/cast/<characterId>.png.
 const lockdownRoom = (id: string | null | undefined) =>
   (id ? LOCKDOWN_ROOMS[id] : undefined)
   ?? { name: id ? id.replace(/_/g, ' ').toUpperCase() : 'STANZA', emoji: '🚪', subjective: true };
 
 // Etichetta del tipo di sfida (occhiello sopra il nome stanza), fedele alle tavole.
 const LOCK_TYPE_LABEL: Record<string, string> = {
-  cucina: 'RICETTE', biblioteca: 'QUIZ', salone: 'PROVA DAL VIVO', balcone: 'ESIBIZIONE',
-  cinema: 'STORYTELLING', studio: 'SFIDA OGGETTO', gabinetto: 'SOLO BUGIE',
-  palestra: 'GIOCO DEI DADI', ufficio: 'QUIZ DI SQUADRA', dieci_sfumature: '10 SFUMATURE',
+  cucina: 'CUCINA / 40 L€ PER RICETTA', biblioteca: 'BIBLIOTECA / QUIZ A COPPIE', salone: 'SALONE / SEI TU A MIMARE', balcone: 'BALCONE / IL TUO TURNO',
+  cinema: 'CINEMA / GIUDICA IL MASTER', studio: 'STUDIO / INDOVINA', gabinetto: 'GABINETTO / SOLO BUGIE',
+  palestra: 'PALESTRA / SCOMMETTI SUI DADI', ufficio: 'UFFICIO / SQUADRA BLU', dieci_sfumature: '10 SFUMATURE DI LOCK / 18+',
+};
+// Lead editoriale per stanza (fedele al design book, schermate 05-15). Vuoto = usa il prompt/ingrediente.
+const LOCK_ROOM_LEAD: Record<string, string> = {
+  salone: 'Guarda il titolo. Poi fai capire il film.',
+  balcone: 'Canta una canzone che contenga la parola estratta.',
+  cinema: 'Inventa una storia con le parole estratte.',
+  studio: "Osserva l'immagine sulla TV.",
+  palestra: "Scegli l'esito e la puntata.",
+  ufficio: 'Un solo telefono per la catena.',
+  dieci_sfumature: 'La coppia sceglie una risposta.',
 };
 
 const LOCKDOWN_CHARACTERS: Record<string, { name: string; emoji: string; power: string }> = {
@@ -3357,6 +3488,30 @@ const lockdownChar = (id: string | null | undefined) =>
   (id ? LOCKDOWN_CHARACTERS[id] : undefined)
   ?? { name: id ? id.replace(/_/g, ' ').toUpperCase() : 'IN ATTESA', emoji: '🎭', power: 'Aspetta che il Master assegni il tuo ruolo.' };
 
+// Articolo davanti al nome del ruolo (per il titolo "IL CUOCO", "LA MAESTRA"…), dal design book.
+const LOCK_ART: Record<string, string> = {
+  cuoco: 'IL', figlio_di_papa: 'IL', attore: "L'", cantante: 'IL', dottore: 'IL', master: 'IL',
+  prostituta: 'LA', politico: 'IL', influencer: "L'", maestra: 'LA', cinefilo: 'IL',
+};
+
+// Poteri per ruolo — copy ESATTA dal design book (08-telefono/18-potere-*).
+// sym = simbolo del potere, obj = oggetto, head = titolo azione, desc = descrizione,
+// dk/dv = etichetta/valore del pannello dettaglio, cta = testo del bottone,
+// reveal = titolo poetico mostrato nella schermata PERSONAGGIO (solo dove il book lo mostra).
+const LOCK_POWER: Record<string, { sym: string; obj: string; head: string; desc: string; dk: string; dv: string; cta: string; reveal?: string }> = {
+  cuoco:          { sym: 'ottagono',    obj: 'Pentola',      head: 'Scegli ingrediente',        desc: "In CUCINA scegli l'ingrediente principale della sfida.",            dk: 'INGREDIENTE PRINCIPALE',          dv: 'Pomodoro',                               cta: 'Scegli ingrediente',          reveal: 'Decidi tu\ncosa bolle.' },
+  prostituta:     { sym: 'losanga',     obj: 'Enciclopedia', head: 'Apri consultazione · 30 s', desc: 'Puoi consultare Wikipedia per 30 secondi, fino a 2 volte.',          dk: 'CONSULTAZIONI RIMASTE',           dv: '2 disponibili · 30 secondi ciascuna',    cta: 'Apri consultazione · 30 s' },
+  maestra:        { sym: 'arco',        obj: 'Libro',        head: 'Richiedi risposta',         desc: 'Una risposta gratis. La seconda costa 100 Lock-Euro.',               dk: 'RISPOSTA GRATIS',                 dv: 'Primo utilizzo disponibile · seconda risposta 100 L€', cta: 'Richiedi risposta' },
+  politico:       { sym: 'scudo',       obj: 'Penna',        head: 'Proponi modifica',          desc: 'Modifica a tuo favore una regola scritta. La seconda modifica costa 1000.', dk: 'REGOLA DA MODIFICARE',       dv: 'Scrivi la tua proposta · seconda modifica 1000 L€', cta: 'Proponi modifica' },
+  influencer:     { sym: 'triangolo',   obj: 'Telefono',     head: 'Mostra autorizzazione',     desc: "Nella prova UFFICIO sei l'unica a poter usare il cellulare.",        dk: 'UFFICIO / AUTORIZZAZIONE',        dv: 'Puoi usare il telefono durante la prova.', cta: 'Mostra autorizzazione' },
+  attore:         { sym: 'ovale',       obj: 'Maschera',     head: 'Attiva versi',              desc: 'In SALONE puoi fare versi e raddoppi il premio.',                    dk: 'SALONE / PREMIO SPECIALE',        dv: 'Puoi fare versi · premio 400 L€',        cta: 'Attiva versi' },
+  cantante:       { sym: 'stella',      obj: 'Microfono',    head: 'Scegli 2 parole',           desc: 'In BALCONE scegli 2 delle 5 parole del mazzo musicale.',             dk: 'SCEGLI 2 PAROLE SU 5',            dv: 'Notte · Mare · Cuore · Casa · Sole',     cta: 'Scegli 2 parole' },
+  figlio_di_papa: { sym: 'corona',      obj: 'Banconota',    head: 'Presenta selfie · +500',    desc: 'Parti con 1000. Ottieni +500 postando un selfie col personaggio.',   dk: 'SELFIE COL PERSONAGGIO',          dv: 'Bonus +500 L€ · mostra il post al Master', cta: 'Presenta selfie · +500' },
+  dottore:        { sym: 'croce',       obj: 'Stetoscopio',  head: 'Scegli chi sedare',         desc: "Puoi sedare un giocatore per un'intera prova.",                      dk: 'CHI VUOI SEDARE?',                dv: '',                                       cta: 'Scegli chi sedare' },
+  cinefilo:       { sym: 'quadrato',    obj: 'Pellicola',    head: 'Fai zapping',               desc: 'Fai zapping spostando gli avversari al tavolo.',                     dk: 'ZAPPING / SPOSTA GLI AVVERSARI',  dv: 'Conferma gli spostamenti con il Master', cta: 'Fai zapping' },
+  master:         { sym: 'rombo doppio', obj: 'Carte',       head: 'Apri regia',                desc: 'Conduci, gestisci la cassa e le regole; giudichi CINEMA.',           dk: 'REGIA DELLA SERATA',              dv: 'Cassa · Regole · Giudizio Cinema',       cta: 'Apri regia' },
+};
+
 // ── Mattoncini UI condivisi (serif + oro) ──────────────────────────────────────
 function LkTimer({ endsAt }: { endsAt: string | null | undefined }) {
   const [left, setLeft] = useState<number | null>(null);
@@ -3373,11 +3528,17 @@ function LkTimer({ endsAt }: { endsAt: string | null | undefined }) {
   return <div className="timer"><Timer className="h-4 w-4" /> {mm}:{ss}</div>;
 }
 
-function LkAvatar({ p, size = 36 }: { p: { nickname: string; avatarColor: string; avatarUrl?: string | null }; size?: number }) {
+// Ruoli del cast che hanno una testa scontornata in public/lockdown/design/cast/head/<ruolo>.png
+const LK_CAST_IDS = new Set(['cuoco','prostituta','maestra','politico','influencer','attore','cantante','figlio_di_papa','dottore','cinefilo','master']);
+function LkAvatar({ p, size = 36 }: { p: { nickname: string; avatarColor: string; avatarUrl?: string | null; characterId?: string | null }; size?: number }) {
   const style: React.CSSProperties = { width: size, height: size, fontSize: Math.round(size * 0.34) };
-  if (p.avatarUrl) style.backgroundImage = `url(${p.avatarUrl})`;
+  const cid = p.characterId ?? '';
+  // Priorità: foto/avatar personale → faccia illustrata del cast → iniziali.
+  if (p.avatarUrl) { style.backgroundImage = `url(${p.avatarUrl})`; style.backgroundSize = 'cover'; style.backgroundPosition = 'center'; }
+  else if (LK_CAST_IDS.has(cid)) { style.backgroundImage = `url(${LK_DESIGN}cast/head/${cid}.png)`; style.backgroundSize = 'cover'; style.backgroundPosition = 'center top'; style.boxShadow = `inset 0 0 0 1.5px ${LOCK_GOLD}55`; }
   else style.background = p.avatarColor;
-  return <span className="av" style={style}>{p.avatarUrl ? '' : p.nickname.slice(0, 2).toUpperCase()}</span>;
+  const showInitials = !p.avatarUrl && !LK_CAST_IDS.has(cid);
+  return <span className="av" style={style}>{showInitials ? p.nickname.slice(0, 2).toUpperCase() : ''}</span>;
 }
 
 // ── LockdownController — telefono / GIOCATORE ──────────────────────────────────
@@ -3404,9 +3565,13 @@ function LockdownController({ payload, player, session }: {
   // Stati di PRESENTAZIONE (solo-telefono, nessun endpoint nuovo): Pronto, rivela-spia, menu, accusa, dadi.
   const [ready, setReady] = useState(false);
   const [spyHold, setSpyHold] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [accuseOpen, setAccuseOpen] = useState(false);
   const [accuseSel, setAccuseSel] = useState<string | null>(null);
+  const [accuseReview, setAccuseReview] = useState(false);   // book 17: "Rivedi l'accusa" → conferma
+  const [powerOpen, setPowerOpen] = useState(false);         // book 18: schermata potere "Il tuo asso"
+  const [walletOpen, setWalletOpen] = useState(false);       // book 19: portafoglio Lock-Euro
+  const [voteSel, setVoteSel] = useState<string | null>(null); // book 16: selezione voto prima di confermare
+  const [ansSel, setAnsSel] = useState<number | null>(null);    // book 05/14/15: selezione quiz prima di inviare
   const [recipes, setRecipes] = useState<string[]>(['', '', '']);
   const [diceBet, setDiceBet] = useState<'pari' | 'dispari' | null>(null);
   const [titleHold, setTitleHold] = useState(false);
@@ -3469,7 +3634,7 @@ function LockdownController({ payload, player, session }: {
         ? <div className="scene" style={{ backgroundImage: `url(${bg})` }} />
         : <div className="scene" style={{ background: 'radial-gradient(130% 120% at 50% 0%,#2a1620 0%,#120a12 55%,#05080c 100%)' }} />}
       <div className="scrim" />
-      {onMenu && <button className="menu-btn" onClick={onMenu} aria-label="Menu">☰</button>}
+      {/* ☰ rimosso: niente menu persistente (fedele al book). Potere/accusa stanno tra una stanza e l'altra. */}
       <div className="body">{children}</div>
       {msg && <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', color: '#fca5a5', fontSize: 12, padding: '0 0 10px' }}>{msg}</div>}
     </div>
@@ -3479,9 +3644,11 @@ function LockdownController({ payload, player, session }: {
   if (!ls) {
     return renderShell(`${LK_ASSET}scene-accesso.jpg`, (
       <>
-        {brand}
-        <motion.div animate={{ rotate: IS_LOW_POWER ? 0 : 360 }} transition={{ repeat: IS_LOW_POWER ? 0 : Infinity, duration: 2, ease: 'linear' }} className="text-4xl" style={{ marginTop: 44 }}>🔒</motion.div>
-        <div className="sub">In attesa del Master…</div>
+        <div className="hdr"><span className="brandtxt">LOCKDOWN</span></div>
+        <div className="hero"><div className="kick">La villa è chiusa</div><div className="h1">IN ATTESA{'\n'}DEL MASTER</div></div>
+        <div className="bbar" style={{ alignItems: 'center' }}>
+          <motion.div animate={{ rotate: IS_LOW_POWER ? 0 : 360 }} transition={{ repeat: IS_LOW_POWER ? 0 : Infinity, duration: 2, ease: 'linear' }} className="text-4xl">🔒</motion.div>
+        </div>
       </>
     ));
   }
@@ -3496,7 +3663,8 @@ function LockdownController({ payload, player, session }: {
   // Il Master (conduttore) non è un bersaglio: niente voti/accuse/poteri verso di lui.
   const others = ls.players.filter(p => p.id !== player.id && p.characterId !== 'master');
   const typeLabel = roomId ? (LOCK_TYPE_LABEL[roomId] ?? 'SFIDA') : 'SFIDA';
-  const bg = sceneUrl(roomId, 'scene-accesso.jpg');
+  // Sfondo sfida: per la cucina la cappa in rame del book; altrove la scena della stanza.
+  const bg = roomId === 'cucina' ? `${LK_DESIGN}kitchen.png` : sceneUrl(roomId, 'scene-accesso.jpg');
 
   // ── REGÌA: il Master comanda TUTTO dal telefono; la TV è solo display. ──
   if (me?.characterId === 'master') {
@@ -3512,16 +3680,30 @@ function LockdownController({ payload, player, session }: {
   const hasChallenge = !!ch && (ls.phase === 'challenge' || ls.phase === 'result');
   const iAmSedated = !!ch && ch.sedatedPlayerId === player.id;
   const canAnswer = !subjective && ls.phase === 'challenge' && !!ch && !iAmSedated;
-  const canVote = subjective && hasChallenge;
+  // Il voto è una schermata separata (16-voto): non appare mentre scrivi la tua prova.
+  const canVote = subjective && hasChallenge && (sent || ls.phase === 'result');
   const myVote = ls.votes?.[player.id] ?? null;
   const iAmCuocoPicking = !!ch && ch.awaitingIngredientFrom === player.id;
   const iAmCantantePicking = !!ch && ch.awaitingWordsFrom === player.id;
+  // SALONE: l'Attore mima (book 07), tutti gli altri indovinano (book 08).
+  const iAmActor = me?.characterId === 'attore';
+  const saloneGuesser = roomId === 'salone' && !iAmActor;
   const iAmDottore = me?.characterId === 'dottore';
   const iAmFiglio = me?.characterId === 'figlio_di_papa';
   const broke = me ? (me.isBroke ?? me.lockEuro <= 0) : false;
 
   const balancePill = (
     <div className="goldpill"><span className="coin">Ⱡ</span><span>{myBalance}</span><span className="u">Lock-Euro</span></div>
+  );
+  // Testata editoriale del book: brand a sinistra, saldo "L€" a destra.
+  const hdr = (
+    <div className="hdr"><span className="brandtxt">LOCKDOWN</span>
+      <button type="button" className="pill" onClick={() => setWalletOpen(true)}
+        style={{ appearance: 'none', cursor: 'pointer', font: 'inherit' }} aria-label="Apri il portafoglio">{myBalance} L€</button></div>
+  );
+  // Blocco eroe editoriale (kicker + titolo serif grande + lead facoltativo).
+  const hero = (kicker: React.ReactNode, title: string, lead?: React.ReactNode) => (
+    <div className="hero"><div className="kick">{kicker}</div><div className="h1">{title}</div>{lead && <div className="lead">{lead}</div>}</div>
   );
 
   // ── Potere segreto SPIA — accessibile ovunque (solo sul suo telefono) ──────────
@@ -3533,100 +3715,70 @@ function LockdownController({ payload, player, session }: {
     </button>
   ) : null;
 
-  // ── Pannello POTERE (dottore/figlio + info) per menu e mappa ───────────────────
-  const powerPanel = (
-    <div className="panel">
-      <div className="eyebrow">Il tuo potere</div>
-      <div className="sub">{c.power}</div>
-      {iAmFiglio && !me?.selfieBonusUsed && (
-        <button className="btn btn-gold" disabled={busy} onClick={() => { void post('selfie-bonus', { playerId: player.id }); }}>
-          <Camera className="h-5 w-5" /> Selfie +500 Ⱡ
-        </button>
-      )}
-      {iAmFiglio && me?.selfieBonusUsed && <div className="sub" style={{ opacity: .6 }}>📸 Selfie già incassato</div>}
-      {iAmDottore && (me?.dottoreUsed
-        ? <div className="sub" style={{ opacity: .6 }}>🩺 Sedazione già usata</div>
-        : (
-          <>
-            <button className="btn btn-ghost" disabled={busy} onClick={() => setDottoreOpen(o => !o)}>😴 Seda un giocatore</button>
-            {dottoreOpen && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {others.map(p => (
-                  <button key={p.id} className="opt" disabled={busy}
-                    onClick={() => { void post('sedate', { playerId: player.id, targetId: p.id }); setMenuOpen(false); }}>
-                    <LkAvatar p={p} size={28} /><span>{p.nickname}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </>
-        ))}
-      {spyBlock}
-    </div>
-  );
-
-  // ── Overlay MENU (hamburger) — potere, saldo, accusa ───────────────────────────
-  const menuOverlay = menuOpen ? (
-    <div style={{ position: 'absolute', inset: 0, zIndex: 6, background: 'rgba(3,6,10,.9)', display: 'flex', flexDirection: 'column', gap: 12, padding: 16, overflowY: 'auto' }}>
-      <button className="btn btn-ghost" onClick={() => setMenuOpen(false)} style={{ width: 'auto', alignSelf: 'flex-end', padding: '8px 12px' }}><X className="h-4 w-4" /></button>
-      <div className="eyebrow">{c.emoji} {c.name}</div>
-      <div style={{ display: 'flex', justifyContent: 'center' }}>{balancePill}</div>
-      {powerPanel}
-      <button className="btn btn-navy" onClick={() => { setMenuOpen(false); setAccuseOpen(true); }}>🎩 Accusa la spia</button>
-    </div>
-  ) : null;
-
   // ── FINALE (ended) ──────────────────────────────────────────────────────────── (tavola finale)
   if (ls.status === 'ended' || ls.phase === 'ended') {
     const iWon = ls.winnerId === player.id;
     const spy = ls.spyRevealed ? ls.players.find(p => p.id === ls.spyPlayerId) : null;
     return renderShell(`${LK_ASSET}scene-accesso.jpg`, (
       <>
-        {brand}
-        <div className="text-6xl" style={{ marginTop: 6 }}>{iWon ? '👑' : '🏁'}</div>
-        <div className="ttl">{iWon ? 'Hai vinto Lockdown!' : 'Fine partita'}</div>
+        {hdr}
+        {hero(iWon ? 'La casa ha un vincitore' : 'La partita è finita', iWon ? 'HAI VINTO\nLOCKDOWN' : 'FINE\nPARTITA')}
         <div className="panel" style={{ textAlign: 'center' }}>
-          <div className="eyebrow">Il tuo saldo finale</div>
-          <div style={{ font: '700 40px/1 "Baskerville Lockdown",serif', color: LOCK_GOLD_HI }}>{myBalance} <span style={{ fontSize: 22 }}>Ⱡ</span></div>
+          <div className="kick">Il tuo saldo finale</div>
+          <div style={{ font: '700 46px/1 "Baskerville Lockdown",serif', color: LOCK_GOLD_HI, marginTop: 4 }}>{myBalance} <span style={{ fontSize: 22 }}>L€</span></div>
         </div>
-        {spy && <div className="panel" style={{ textAlign: 'center', boxShadow: `inset 0 0 0 1px ${LOCK_PURPLE}66` }}><div className="sub">🕵️ La spia era <b style={{ color: LOCK_PURPLE }}>{spy.nickname}</b></div></div>}
+        {spy && <div className="panel" style={{ textAlign: 'center', boxShadow: `inset 0 0 0 1px ${LOCK_PURPLE}66` }}><div className="lead">🕵️ La spia era <b style={{ color: LOCK_PURPLE }}>{spy.nickname}</b></div></div>}
       </>
     ));
   }
 
-  // ── SPIA SEGRETA (tavola 04) — alla fase ruoli, tieni premuto per leggere ───────
-  if (youAreSpy && ls.phase === 'roles' && !ready) {
+  // ── SPIA — teaser "tieni premuto" (privacy su schermo condiviso) ───────────────
+  if (youAreSpy && ls.phase === 'roles' && !ready && !spyHold) {
     return renderShell(`${LK_ASSET}scene-spia.jpg`, (
       <>
-        {brand}
-        {spyHold ? (
-          <>
-            <div className="panel" style={{ textAlign: 'center' }}>
-              <div className="text-3xl">🕵️</div>
-              <div className="ttl" style={{ fontSize: 22 }}>Sei la spia</div>
-              <div className="divider">🎭 Vinci con il Master</div>
-              <div className="sub" style={{ textAlign: 'left' }}><b>Sabotaggio:</b> trasferisci il 20% degli altri saldi al Master. Una sola volta — usa il momento giusto.</div>
-            </div>
-            {spyBlock}
-            <button className="btn btn-gold" onClick={() => setReady(true)}>Ho capito</button>
-          </>
-        ) : (
-          <>
-            <div style={{ flex: 1, minHeight: 120 }} />
-            <button className="btn btn-ghost" onPointerDown={() => setSpyHold(true)} onContextMenu={e => e.preventDefault()}>👆 Tieni premuto per leggere</button>
-          </>
-        )}
+        {hdr}
+        {hero('Un messaggio riservato', 'HAI UN\nSEGRETO')}
+        <div className="bbar"><button className="btn btn-ghost" onPointerDown={() => setSpyHold(true)} onContextMenu={e => e.preventDefault()}>👆 Tieni premuto per leggere</button></div>
       </>
     ));
+  }
+
+  // ── SPIA RIVELATA (book 08-telefono/03-spia) — "Sei tu la spia" ─────────────────
+  if (youAreSpy && ls.phase === 'roles' && !ready && spyHold) {
+    return (
+      <div className="lkp">
+        <style>{LKD_CSS}</style>
+        <div className="scene" style={{ background: LOCK_INK }} />
+        <div className="body">
+          {hdr}
+          <div className="hero">
+            <div className="kick">Solo per i tuoi occhi</div>
+            <div className="h1">{'Sei tu\nla spia.'}</div>
+            <div className="hrule" />
+            <div className="lead">Giochi con il Master.<br />Il tuo personaggio resta lo stesso.</div>
+          </div>
+          <div className="panel">
+            <div className="kick">Sabotaggio</div>
+            <div className="ptitle" style={{ fontSize: 26 }}>Dirotta parte di un premio verso la cassa del Master.</div>
+            <div className="lead" style={{ opacity: .72, fontSize: 13 }}>Disponibilità e quota decise dal regolamento definitivo.</div>
+          </div>
+          <div className="bbar">
+            <button className="btn btn-gold" onClick={() => setReady(true)}>Prepara sabotaggio</button>
+            <button className="btn btn-ghost" onClick={() => setSpyHold(false)} style={{ marginTop: 8 }}>Nascondi il segreto</button>
+            <div className="lead" style={{ textAlign: 'center', fontSize: 12, opacity: .6, marginTop: 8 }}>Il segreto non appare sulla TV.</div>
+          </div>
+        </div>
+        {msg && <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', color: '#fca5a5', fontSize: 12, padding: '0 0 10px' }}>{msg}</div>}
+      </div>
+    );
   }
 
   // ── POTERE — CUOCO sceglie l'ingrediente (tavola 11) ───────────────────────────
   if (iAmCuocoPicking) {
-    return renderShell(sceneUrl('cucina'), (
+    return renderShell(`${LK_DESIGN}kitchen.png`, (
       <>
-        {brand}
-        <div className="eyebrow">Potere · Cuoco</div>
-        <div className="ttl" style={{ fontSize: 20 }}>Scegli un ingrediente</div>
+        {hdr}
+        {hero('Potere · Cuoco', 'SCEGLI\nL\'INGREDIENTE')}
         <div className="panel">
           {(ch?.ingredientOptions ?? []).map((opt, i) => (
             <button key={i} className="opt" disabled={busy}
@@ -3643,9 +3795,8 @@ function LockdownController({ payload, player, session }: {
   if (iAmCantantePicking) {
     return renderShell(sceneUrl('balcone'), (
       <>
-        {brand}
-        <div className="eyebrow">Potere · Cantante</div>
-        <div className="ttl" style={{ fontSize: 20 }}>Scegli 2 parole</div>
+        {hdr}
+        {hero('Potere · Cantante', 'SCEGLI\n2 PAROLE')}
         <div className="panel">
           <div className="grid2">
             {(ch?.wordOptions ?? []).map((opt, i) => (
@@ -3660,29 +3811,124 @@ function LockdownController({ payload, player, session }: {
     ));
   }
 
-  // ── ACCUSA (tavola 12) — richiamata dalla mappa o dal menu, usa /accuse ─────────
+  // ── ACCUSA (book 08-telefono/17-accusa) — "Chi sta col Master?" ─────────────────
   if (accuseOpen) {
-    return renderShell(bg, (
+    const accusato = others.find(p => p.id === accuseSel);
+    return renderShell(`${LK_DESIGN}kitchen.png`, (
       <>
-        {brand}
-        <div className="ttl" style={{ fontSize: 20 }}>Accusa</div>
-        <div className="sub">Chi vuoi accusare?</div>
-        <div className="grid3">
-          {others.map(p => (
-            <div key={p.id} className={`pcard${accuseSel === p.id ? ' sel' : ''}`} onClick={() => setAccuseSel(p.id)}>
-              <LkAvatar p={p} size={54} />
-              <span className="pn">{p.nickname}</span>
-              <span className="radio" style={{ margin: 0 }} />
+        {hdr}
+        {!accuseReview ? (
+          <>
+            {hero('Fidarsi è un bel rischio', 'Chi sta\ncol Master?', 'Scegli chi accusare.\nPrima dell’invio potrai confermare.')}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {others.map(p => (
+                <button key={p.id} className="opt" disabled={busy}
+                  onClick={() => setAccuseSel(p.id)}
+                  style={accuseSel === p.id ? { boxShadow: `inset 0 0 0 2px ${LOCK_GOLD}`, background: '#19474a' } : undefined}>
+                  <span>{p.nickname}</span>
+                </button>
+              ))}
+            </div>
+            <div className="bbar">
+              <button className="btn btn-gold" disabled={busy || !accuseSel} onClick={() => setAccuseReview(true)}>Rivedi l&rsquo;accusa</button>
+              <div className="lead" style={{ textAlign: 'center', fontSize: 12, opacity: .62, marginTop: 8 }}>Conseguenze spiegate prima di confermare.</div>
+            </div>
+          </>
+        ) : (
+          <>
+            {hero('Prima di confermare', 'Accusi\n' + (accusato?.nickname ?? ''))}
+            <div className="panel" style={{ boxShadow: `inset 0 0 0 1.5px ${LOCK_GOLD}66` }}>
+              <div className="kick">Conseguenze</div>
+              <div className="lead">Una sola accusa a partita. Se <b>sbagli</b> perdi metà del saldo. Se <b>indovini</b> incassi la cassa del Master.</div>
+            </div>
+            <div className="bbar">
+              <button className="btn btn-gold" disabled={busy || !accuseSel}
+                onClick={() => { if (accuseSel) { void post('accuse', { accuserId: player.id, suspectId: accuseSel }).then(() => { setAccuseOpen(false); setAccuseReview(false); }); } }}>Confermo l&rsquo;accusa</button>
+              <button className="btn btn-ghost" disabled={busy} onClick={() => setAccuseReview(false)} style={{ marginTop: 8 }}>Torna indietro</button>
+            </div>
+          </>
+        )}
+      </>
+    ));
+  }
+
+  // ── POTERE (book 08-telefono/18-potere) — "Il tuo asso" ────────────────────────
+  if (powerOpen) {
+    const cid = me?.characterId ?? '';
+    const pw = LOCK_POWER[cid];
+    // Azione reale del potere, dove esiste un effetto lato telefono.
+    const action = (() => {
+      if (iAmFiglio) return me?.selfieBonusUsed
+        ? <div className="lead" style={{ opacity: .6 }}>📸 Selfie già incassato.</div>
+        : <button className="btn btn-gold" disabled={busy} onClick={() => { void post('selfie-bonus', { playerId: player.id }); }}><Camera className="h-5 w-5" /> {pw?.cta ?? 'Selfie +500 Ⱡ'}</button>;
+      if (iAmDottore) return me?.dottoreUsed
+        ? <div className="lead" style={{ opacity: .6 }}>🩺 Sedazione già usata.</div>
+        : (
+          <>
+            <button className="btn btn-gold" disabled={busy} onClick={() => setDottoreOpen(o => !o)}>{pw?.cta ?? 'Scegli chi sedare'}</button>
+            {dottoreOpen && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
+                {others.map(p => (
+                  <button key={p.id} className="opt" disabled={busy}
+                    onClick={() => { void post('sedate', { playerId: player.id, targetId: p.id }); setPowerOpen(false); }}>
+                    <LkAvatar p={p} size={28} /><span>{p.nickname}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
+        );
+      if (spyBlock) return spyBlock;
+      // Poteri gestiti nella prova o dal Master: la schermata è informativa.
+      return <div className="lead" style={{ opacity: .72, fontSize: 13 }}>Usa il potere al momento giusto durante la prova. Il Master conferma l&rsquo;effetto.</div>;
+    })();
+    return renderShell(`${LK_DESIGN}kitchen.png`, (
+      <>
+        {hdr}
+        {hero(`${(c.name || '').toUpperCase()}${pw ? ' / ' + pw.sym : ''}`, 'Il tuo\nasso.')}
+        <div className="panel">
+          <div className="kick">{(pw?.obj ?? 'Potere').toUpperCase()}</div>
+          <div className="ptitle" style={{ fontSize: 26 }}>{pw?.head ?? c.power}</div>
+          <div className="lead">{pw?.desc ?? c.power}</div>
+        </div>
+        {pw?.dv ? (
+          <div className="panel detail">
+            <div className="kick">{pw.dk}</div>
+            <div className="pval">{pw.dv}</div>
+          </div>
+        ) : null}
+        <div className="bbar">
+          {action}
+          <button className="btn btn-ghost" disabled={busy} onClick={() => { setPowerOpen(false); setDottoreOpen(false); }} style={{ marginTop: 8 }}>Torna alla prova</button>
+        </div>
+      </>
+    ));
+  }
+
+  // ── PORTAFOGLIO (book 08-telefono/19-wallet) — "Il tuo bottino" ────────────────
+  if (walletOpen) {
+    const moves = (me?.ledger ?? []).slice().reverse().slice(0, 6);
+    return renderShell(`${LK_DESIGN}kitchen.png`, (
+      <>
+        {hdr}
+        {hero('Il tuo bottino', 'LOCK-EURO')}
+        <div style={{ textAlign: 'center', width: '100%', margin: '10px 0 2px' }}>
+          <div style={{ fontFamily: '"Baskerville Lockdown",Georgia,serif', fontWeight: 700, fontSize: String(myBalance).length <= 3 ? 150 : String(myBalance).length === 4 ? 118 : 94, lineHeight: 1, color: LOCK_GOLD_HI, letterSpacing: '.02em' }}>{myBalance}</div>
+          <div className="pill" style={{ display: 'inline-block', marginTop: 20 }}>RESTI SEMPRE IN GIOCO</div>
+        </div>
+        <div className="panel">
+          <div className="kick">Gli ultimi movimenti</div>
+          {moves.length === 0 ? (
+            <div className="lead" style={{ opacity: .6, fontSize: 14 }}>Ancora nessun movimento. Gioca le stanze per guadagnare Lock-Euro.</div>
+          ) : moves.map((m, i) => (
+            <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(120,145,138,.28)', padding: '7px 0' }}>
+              <span style={{ fontSize: 15, color: LOCK_CREAM }}>{m.label}</span>
+              <span style={{ fontWeight: 800, color: m.amount >= 0 ? LOCK_GOLD_HI : '#f87171' }}>{m.amount >= 0 ? '+' : ''}{m.amount}</span>
             </div>
           ))}
         </div>
-        <div className="panel" style={{ boxShadow: 'inset 0 0 0 1px rgba(217,154,58,.5)' }}>
-          <div className="sub" style={{ textAlign: 'left' }}>⚠️ Una sola accusa a partita. Se sbagli perdi metà saldo. Se indovini incassi la cassa del Master.</div>
-        </div>
-        <div className="row">
-          <button className="btn btn-navy" disabled={busy} onClick={() => { setAccuseOpen(false); setAccuseSel(null); }}>Annulla</button>
-          <button className="btn btn-gold" disabled={busy || !accuseSel}
-            onClick={() => { if (accuseSel) { void post('accuse', { accuserId: player.id, suspectId: accuseSel }).then(() => setAccuseOpen(false)); } }}>Conferma accusa</button>
+        <div className="bbar">
+          <button className="btn btn-gold" disabled={busy} onClick={() => setWalletOpen(false)}>Torna alla partita</button>
         </div>
       </>
     ));
@@ -3690,64 +3936,71 @@ function LockdownController({ payload, player, session }: {
 
   // ── PERSONAGGIO (tavola 03) — fase ruoli ──────────────────────────────────────
   if (ls.phase === 'roles') {
-    return renderShell(bg || `${LK_ASSET}scene-accesso.jpg`, (
+    const cid = me?.characterId ?? 'cuoco';
+    const roleImg = `${LK_DESIGN}cast/${cid}.png`;
+    const art = LOCK_ART[cid] ?? '';
+    const pw = LOCK_POWER[cid];
+    const title = `${art ? art + ' ' : ''}${(c.name || '').toUpperCase()}`;
+    return renderShell(`${LK_DESIGN}kitchen.png`, (
       <>
-        {brand}
-        <div className="emblem" style={{ marginTop: 6 }}>{c.emoji}</div>
-        <div className="ttl">{c.name}</div>
-        {balancePill}
-        <div className="panel"><div className="sub">{c.power}</div></div>
-        {ready
-          ? <div className="flash" style={{ background: 'rgba(28,106,94,.35)', boxShadow: `inset 0 0 0 1px ${LOCK_TEAL}` }}>✓ Pronto — attendi il Master</div>
-          : <button className="btn btn-gold" onClick={() => setReady(true)}>Pronto</button>}
+        {hdr}
+        {hero('Il tuo personaggio', title)}
+        <div className="rolepic" style={{ backgroundImage: `url(${roleImg})` }} />
+        <div className="panel">
+          <div className="kick">{pw ? `Il tuo potere / ${pw.obj}` : 'Il tuo potere'}</div>
+          <div className="ptitle">{pw?.reveal ?? pw?.head ?? c.power}</div>
+          <div className="lead">{pw?.desc ?? c.power}</div>
+        </div>
+        <div className="bbar">
+          {ready
+            ? <div className="flash" style={{ background: 'rgba(28,106,94,.35)', boxShadow: `inset 0 0 0 1px ${LOCK_TEAL}` }}>✓ Pronto — attendi il Master</div>
+            : <button className="btn btn-gold" onClick={() => setReady(true)}>Ho capito. Sono pronto.</button>}
+        </div>
       </>
     ));
   }
 
-  // ── MAPPA (tavola 05) — fase intro stanza ─────────────────────────────────────
+  // ── ATTESA / "SEI DENTRO" (book 08-telefono/04-attesa) — villa dollhouse ────────
   if (ls.phase === 'room_intro') {
-    return renderShell(`${LK_ASSET}scene-accesso.jpg`, (
-      <>
-        {brand}
-        {balancePill}
-        <div className="eyebrow">{typeLabel}</div>
-        <div className="ttl" style={{ fontSize: 20 }}>{room.name}</div>
-        <div className="panel">
-          <div className="grid3">
-            {LOCK_ROOM_ORDER.map((rid) => {
-              const info = LOCKDOWN_ROOMS[rid]!;
-              const isCurrent = rid === roomId;
-              const idx = LOCK_ROOM_ORDER.indexOf(rid);
-              const curIdx = roomId ? LOCK_ROOM_ORDER.indexOf(roomId) : -1;
-              const done = curIdx >= 0 && idx < curIdx;
-              return (
-                <div key={rid} className={`roomtile${isCurrent ? ' on' : ''}${done ? ' done' : ''}`}>
-                  <span className="em">{info.emoji}</span>
-                  <span className="rn">{info.name}</span>
-                </div>
-              );
-            })}
+    const nextRoom = (room?.name ?? 'La prossima').toUpperCase();
+    return (
+      <div className="lkp">
+        <style>{LKD_CSS}</style>
+        <div className="villa" />
+        <div className="body">
+          {hdr}
+          {hero('Sei dentro', 'Alza\nlo sguardo.', <>Il Master sta preparando<br />la prossima stanza.</>)}
+          <div style={{ flex: 1 }} />
+          <div className="panel">
+            <div className="kick">Prossima tappa</div>
+            <div className="ptitle" style={{ fontSize: 32 }}>{nextRoom}</div>
+            <div className="lead">Il tuo telefono si attiverà<br />quando toccherà a te.</div>
+          </div>
+          {/* Accesso a potere/accusa — il book li tiene su schermate dedicate (17/18); qui l'ingresso discreto. */}
+          <div className="row" style={{ marginTop: 12 }}>
+            <button className="btn btn-ghost" onClick={() => setPowerOpen(true)} style={{ fontSize: 14 }}><Zap className="h-4 w-4" /> Il tuo asso</button>
+            <button className="btn btn-ghost" onClick={() => setAccuseOpen(true)} style={{ fontSize: 14 }}>🎩 Accusa</button>
+          </div>
+          <div className="villa-foot">
+            <span className="conn"><span className="dot" /> Connesso alla partita</span>
+            <span className="ready">PRONTO</span>
           </div>
         </div>
-        <div className="row">
-          <button className="btn btn-teal" onClick={() => setMenuOpen(true)}><Zap className="h-5 w-5" /> Il mio potere</button>
-          <button className="btn" style={{ color: '#ffd9d9', background: 'linear-gradient(180deg,#5a2330,#331018)', boxShadow: 'inset 0 0 0 1.5px rgba(200,70,70,.5)' }} onClick={() => setAccuseOpen(true)}>🎩 Accusa spia</button>
-        </div>
-        {menuOverlay}
-      </>
-    ));
+        {msg && <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', color: '#fca5a5', fontSize: 12, padding: '0 0 10px' }}>{msg}</div>}
+      </div>
+    );
   }
 
   // ── COLPO DI SCENA (dpcm) ─────────────────────────────────────────────────────
   if (ls.phase === 'dpcm') {
     return renderShell('', (
       <>
-        {brand}
-        <div className="eyebrow" style={{ color: LOCK_PURPLE }}>📜 Colpo di scena</div>
+        {hdr}
+        {hero(<span style={{ color: LOCK_PURPLE }}>📜 Colpo di scena</span>, 'LA CASA\nCAMBIA')}
         <div className="panel" style={{ textAlign: 'center', boxShadow: `inset 0 0 0 1px ${LOCK_PURPLE}66` }}>
-          <div className="ttl" style={{ fontSize: 18, color: '#fff' }}>{ls.dpcm?.text ?? '…'}</div>
+          <div className="lead" style={{ color: '#fff', fontSize: 16 }}>{ls.dpcm?.text ?? '…'}</div>
         </div>
-        <div className="sub">Attendi il Master…</div>
+        <div className="lead" style={{ opacity: .7 }}>Attendi il Master…</div>
       </>
     ));
   }
@@ -3756,23 +4009,68 @@ function LockdownController({ payload, player, session }: {
   if (ls.phase === 'accuse') {
     return renderShell(bg, (
       <>
-        {brand}
-        <div className="text-5xl" style={{ marginTop: 10 }}>🎩</div>
-        <div className="ttl" style={{ fontSize: 20 }}>Accusa</div>
+        {hdr}
+        {hero('Il verdetto', 'L\'ACCUSA')}
         {ls.lastFlash && <div className="flash" style={{ background: 'rgba(12,17,24,.9)', boxShadow: 'inset 0 0 0 1px rgba(201,151,47,.4)' }}>{ls.lastFlash.text}</div>}
-        <div className="sub">Attendi il Master…</div>
+        <div className="lead" style={{ opacity: .7 }}>Attendi il Master…</div>
       </>
     ));
   }
 
-  // ── SFIDA / RISULTATO (challenge + result) ────────────────────────────────────
-  // Header comune
+  // ── RISULTATO (tavola 20) — schermata editoriale dedicata ─────────────────────
+  if (ls.phase === 'result') {
+    const curIdx = roomId ? LOCK_ROOM_ORDER.indexOf(roomId) : -1;
+    const nextId = curIdx >= 0 ? LOCK_ROOM_ORDER[curIdx + 1] : undefined;
+    const nextRoom = nextId ? LOCKDOWN_ROOMS[nextId] : undefined;
+    const delta = ls.lastFlash?.text && /^[+\-]/.test(ls.lastFlash.text.trim()) ? ls.lastFlash.text.trim() : null;
+    // Titolo: book "Ben cucinato." per la cucina; altrove chiusa coerente "{Stanza} completata."
+    const resultHed = (roomId && LOCK_ROOM_RESULT_HED[roomId]) || `${room.name}\ncompletata.`;
+    // "N ricette approvate" — conteggio reale delle voci inviate nella sfida.
+    const subCount = ch?.submissions ? Object.keys(ch.submissions).length : 0;
+    const noun = (roomId && LOCK_RESULT_NOUN[roomId]) || 'voci';
+    return renderShell(`${LK_DESIGN}kitchen.png`, (
+      <>
+        {hdr}
+        {hero('La casa paga', resultHed)}
+        <div className="score gold" style={{ font: `700 46px/1 "Baskerville Lockdown",serif`, color: LOCK_GOLD_HI, alignSelf: 'flex-start', margin: '2px 0' }}>
+          {delta ?? `${myBalance} L€`}
+        </div>
+        <div className="lead" style={{ whiteSpace: 'pre-line' }}>
+          {subCount > 0 ? `${subCount} ${noun} approvate.\n` : ''}Il tuo saldo è <b>{myBalance} L€</b>.{ls.lastFlash && !delta ? ` ${ls.lastFlash.text}` : ''}
+        </div>
+        {nextRoom && (
+          <div className="panel"><div className="kick">Prossima stanza</div><div className="ttl" style={{ textAlign: 'left', fontSize: 30 }}>{nextRoom.name}</div><div className="lead">Il Master ti chiamerà.</div></div>
+        )}
+        <div className="bbar"><div className="btn btn-gold" style={{ pointerEvents: 'none', textAlign: 'center' }}>Guarda la TV</div></div>
+      </>
+    ));
+  }
+
+  // ── SFIDA (challenge) ─────────────────────────────────────────────────────────
+  // Testata editoriale comune (book: kicker + timer in riga, titolo serif, ingrediente come lead)
+  // Per il SALONE la testata cambia: Attore = "SEI TU A MIMARE" (07), gli altri = "INDOVINA" (08).
+  const typeLabelEff = saloneGuesser ? 'SALONE / INDOVINA' : typeLabel;
+  const roomHed = saloneGuesser ? 'Che film\nsta mimando?' : (roomId ? (LOCK_ROOM_HED[roomId] ?? room.name) : room.name);
+  const leadEff = saloneGuesser ? 'Guarda chi è sul palco.' : (roomId ? LOCK_ROOM_LEAD[roomId] : undefined);
   const challengeHeader = (
     <>
-      {brand}
-      <div className="eyebrow">{typeLabel}</div>
-      <div className="ttl" style={{ fontSize: 20 }}>{room.name}</div>
-      {ls.phase === 'challenge' && ls.endsAt && <LkTimer endsAt={ls.endsAt} />}
+      {hdr}
+      <div className="hero">
+        <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+          <div className="kick" style={{ whiteSpace: 'nowrap', fontSize: 11, letterSpacing: '.06em', flex: '0 0 auto' }}>{typeLabelEff}</div>
+          {ls.phase === 'challenge' && ls.endsAt && <LkTimer endsAt={ls.endsAt} />}
+        </div>
+        <div className="h1">{roomHed}</div>
+        {ls.phase === 'challenge' && roomId === 'cucina' && ch?.ingredient && (
+          <div className="lead" style={{ whiteSpace: 'pre-line' }}>Ingrediente: <b>{ch.ingredient}</b>.</div>
+        )}
+        {ls.phase === 'challenge' && roomId === 'gabinetto' && ch?.prompt && (
+          <div className="lead">“{ch.prompt}”</div>
+        )}
+        {ls.phase === 'challenge' && roomId && roomId !== 'cucina' && roomId !== 'gabinetto' && leadEff && (
+          <div className="lead">{leadEff}</div>
+        )}
+      </div>
     </>
   );
 
@@ -3785,155 +4083,178 @@ function LockdownController({ payload, player, session }: {
   ) : null;
 
   // Pannello VOTO (sfide a giudizio) — castVote, logica invariata
-  const votePanel = canVote && ch ? (
-    <div className="panel">
-      <div className="eyebrow">🗳️ Vota il migliore</div>
-      <div className="grid3">
-        {others.map(p => (
-          <div key={p.id} className={`pcard${myVote === p.id ? ' sel' : ''}`} onClick={() => { if (!busy) void post('vote', { voterId: player.id, votedPlayerId: p.id }); }}>
-            <LkAvatar p={p} size={50} />
-            <span className="pn">{p.nickname}</span>
-            <span className="radio" style={{ margin: 0 }} />
-          </div>
-        ))}
-      </div>
-      {myVote && <div className="sub" style={{ opacity: .6 }}>Puoi cambiare voto finché il Master non assegna.</div>}
-    </div>
-  ) : null;
-
   // Pannello RISPOSTA OGGETTIVA (quiz / oggetti / ufficio) — /answer, logica invariata
+  // book 05-quiz / 14-quiz-18 / 15-ufficio: prompt (box per i quiz di squadra) + griglia 2×2, invio in fondo.
+  const answerIsGrid = !!ch?.options && ch.options.length > 0;
+  const promptInBox = roomId === 'dieci_sfumature' || roomId === 'ufficio';
   const answerPanel = canAnswer && ch ? (
-    <div className="panel">
-      <div className="sub" style={{ fontSize: 15, color: '#f3ead2', fontWeight: 700 }}>{ch.prompt}</div>
-      {ch.imageUrl && <img src={ch.imageUrl} alt="" style={{ width: '100%', borderRadius: 12, boxShadow: 'inset 0 0 0 1px rgba(201,151,47,.4)' }} />}
-      {roomId === 'ufficio' && <div className="sub" style={{ opacity: .7 }}>Solo il capitano invia la risposta per la squadra.</div>}
+    <>
+      {/* STUDIO (book 12): l'immagine resta sulla TV, sul telefono solo una nota. */}
+      {roomId === 'studio'
+        ? <div className="panel"><div className="sub" style={{ fontSize: 15, color: '#f3ead2' }}>L'immagine della prova resta sulla TV.</div></div>
+        : ch.imageUrl && <img src={ch.imageUrl} alt="" style={{ width: '100%', borderRadius: 16, boxShadow: 'inset 0 0 0 1px rgba(201,151,47,.4)' }} />}
+      {roomId !== 'studio' && ch.prompt && (promptInBox
+        ? <div className="panel"><div className="sub" style={{ fontSize: 16, color: '#f3ead2', fontWeight: 700 }}>{ch.prompt}</div></div>
+        : <div className="lead" style={{ fontSize: 16, color: '#f3ead2' }}>{ch.prompt}</div>)}
       {sent ? (
         <div className="flash" style={{ background: 'rgba(28,106,94,.3)', boxShadow: `inset 0 0 0 1.5px ${LOCK_TEAL}`, color: '#d5fff6' }}>✅ Risposta inviata!</div>
-      ) : ch.options && ch.options.length > 0 ? (
-        <>
-          {ch.options.map((o, i) => (
-            <button key={i} className="opt" disabled={busy}
-              onClick={() => { void post('answer', { playerId: player.id, answerIndex: i }).then(() => setSent(true)); }}>
-              <span className="lab">{String.fromCharCode(65 + i)}</span><span>{o}</span>
+      ) : answerIsGrid ? (
+        <div className="optgrid">
+          {ch.options!.map((o, i) => (
+            <button key={i} className={`optcell${ansSel === i ? ' sel' : ''}`} disabled={busy} onClick={() => setAnsSel(i)}>
+              {String.fromCharCode(65 + i)} · {o}
             </button>
           ))}
-          <button className="btn btn-gold" disabled style={{ opacity: .5 }}>{roomId === 'ufficio' ? 'Invia risposta di squadra' : 'Conferma risposta'}</button>
-        </>
+        </div>
       ) : (
-        <>
-          <input className="fld" value={text} onChange={e => setText(e.target.value)} placeholder="Scrivi la tua risposta…" />
-          <button className="btn btn-gold" disabled={busy || !text.trim()}
-            onClick={() => { void post('answer', { playerId: player.id, text: text.trim() }).then(() => setSent(true)); }}>Conferma risposta</button>
-        </>
+        <input className="fld" value={text} onChange={e => setText(e.target.value)} placeholder="Scrivi la tua risposta…" />
       )}
-    </div>
+      {roomId === 'ufficio' && !sent && <div className="lead" style={{ opacity: .7, fontSize: 13 }}>Solo il capitano invia la risposta per la squadra.</div>}
+      {!sent && (
+        <div className="bbar">
+          <button className="btn btn-gold"
+            disabled={busy || (answerIsGrid ? ansSel === null : !text.trim())}
+            onClick={() => {
+              if (answerIsGrid) { if (ansSel !== null) void post('answer', { playerId: player.id, answerIndex: ansSel }).then(() => setSent(true)); }
+              else { void post('answer', { playerId: player.id, text: text.trim() }).then(() => setSent(true)); }
+            }}>Invia risposta</button>
+          <div className="hint">Puoi inviare quando hai finito.</div>
+        </div>
+      )}
+    </>
   ) : null;
 
   // Pannello PERFORM soggettivo (ricette / storia / canto / mimo / bugie / dadi) in CHALLENGE.
   const performPanel = (subjective && ls.phase === 'challenge' && ch && !iAmSedated) ? (() => {
-    // RICETTE (cucina) — editor a elenco, invio unico via /answer (text)
+    // RICETTE (cucina) — mockup 06-cucina: UN campo, "Invia risposta", si può ripetere.
     if (roomId === 'cucina') {
+      const submitted = recipes.filter(r => r.trim());
+      const sendRecipe = () => {
+        const d = text.trim(); if (!d) return;
+        const all = [...recipes, d];
+        void post('answer', { playerId: player.id, text: all.map(r => r.trim()).filter(Boolean).join('\n') })
+          .then(() => { setRecipes(all); setText(''); setSent(true); });
+      };
       return (
-        <div className="panel">
-          {ch.ingredient && <div style={{ textAlign: 'center' }}><div className="eyebrow">Ingrediente di oggi</div><div className="ttl" style={{ fontSize: 18 }}>🍅 {ch.ingredient}</div></div>}
-          <div className="sub">Crea il tuo elenco di ricette con l'ingrediente di oggi.</div>
-          {sent ? <div className="flash" style={{ background: 'rgba(28,106,94,.3)', boxShadow: `inset 0 0 0 1.5px ${LOCK_TEAL}`, color: '#d5fff6' }}>✅ Elenco inviato!</div> : (
-            <>
-              {recipes.map((rv, i) => (
-                <div key={i} className="listrow">
-                  <span className="n">{i + 1}</span>
-                  <input value={rv} placeholder={`Ricetta ${i + 1}`} onChange={e => setRecipes(prev => prev.map((x, j) => j === i ? e.target.value : x))} />
-                </div>
-              ))}
-              <button className="btn btn-ghost" disabled={busy} onClick={() => setRecipes(prev => [...prev, ''])}>＋ Aggiungi ricetta</button>
-              <button className="btn btn-gold" disabled={busy || !recipes.some(r => r.trim())}
-                onClick={() => { void post('answer', { playerId: player.id, text: recipes.map(r => r.trim()).filter(Boolean).join('\n') }).then(() => setSent(true)); }}>Invia elenco</button>
-            </>
-          )}
-        </div>
+        <>
+          <div className="kick" style={{ marginTop: 2 }}>La tua ricetta</div>
+          <textarea className="fld" rows={3} value={text} placeholder={'Pasta al pomodoro\ncon basilico fresco'} onChange={e => setText(e.target.value)} style={{ fontSize: 16 }} />
+          <div className="lead" style={{ fontSize: 13, opacity: .72 }}>
+            {submitted.length > 0 ? `✓ ${submitted.length} ricett${submitted.length === 1 ? 'a inviata' : 'e inviate'}. ` : ''}Dopo l'invio puoi aggiungerne un'altra.
+          </div>
+          <div className="bbar">
+            <button className="btn btn-gold" disabled={busy || !text.trim()} onClick={sendRecipe}>Invia risposta</button>
+            <div className="lead" style={{ textAlign: 'center', fontSize: 12, opacity: .6, marginTop: 8 }}>Puoi inviare quando hai finito.</div>
+          </div>
+        </>
       );
     }
-    // STORIA (cinema) — chip parole + editor + conteggio, invio via /answer (text)
+    // STORIA (cinema, book 10) — pill parole + grande editor + invio in fondo
     if (roomId === 'cinema') {
       const words = ch.words ?? [];
-      const used = words.filter(w => text.toLowerCase().includes(String(w).toLowerCase())).length;
       return (
-        <div className="panel">
-          <div className="eyebrow">Storytelling editor</div>
-          <div className="sub">Crea una storia utilizzando le parole a disposizione.</div>
-          {words.length > 0 && <div className="grid2">{words.map((w, i) => <span key={i} className="chip">{w}</span>)}</div>}
-          <div className="sub" style={{ opacity: .8 }}>{used}/{words.length} parole usate</div>
+        <>
+          {words.length > 0 && <div className="pill">{words.map(String).join(' · ').toUpperCase()}</div>}
           {sent ? <div className="flash" style={{ background: 'rgba(28,106,94,.3)', boxShadow: `inset 0 0 0 1.5px ${LOCK_TEAL}`, color: '#d5fff6' }}>✅ Storia inviata!</div> : (
             <>
-              <textarea className="fld" rows={4} value={text} placeholder="Scrivi qui la tua storia…" onChange={e => setText(e.target.value)} />
-              <button className="btn btn-gold" disabled={busy || !text.trim()}
-                onClick={() => { void post('answer', { playerId: player.id, text: text.trim() }).then(() => setSent(true)); }}>Invia storia</button>
+              <textarea className="fld" rows={6} value={text} placeholder="Tutto iniziò con una chiave…" onChange={e => setText(e.target.value)} style={{ fontSize: 16 }} />
+              <div className="bbar">
+                <button className="btn btn-gold" disabled={busy || !text.trim()}
+                  onClick={() => { void post('answer', { playerId: player.id, text: text.trim() }).then(() => setSent(true)); }}>Invia risposta</button>
+                <div className="hint">Puoi inviare quando hai finito.</div>
+              </div>
             </>
           )}
-        </div>
+        </>
       );
     }
-    // CANTO (balcone) — parole + emblema nota + Passa (presentazione; Master valuta)
+    // CANTO (balcone, book 09) — pannello "LA PAROLA" + parola grande + premio + invio
     if (roomId === 'balcone') {
-      const words = ch.words ?? [];
+      const word = (ch.words && ch.words[0]) ?? ch.answer ?? '—';
       return (
-        <div className="panel" style={{ alignItems: 'center' }}>
-          <div className="eyebrow">La tua esibizione</div>
-          <div className="sub">Seleziona una canzone che contiene una delle seguenti parole.</div>
-          {words.length > 0 && <div className="grid3">{words.map((w, i) => <span key={i} className="chip">{w}</span>)}</div>}
-          <div style={{ fontSize: 44 }}>🎵</div>
-          <div className="row">
-            <button className="btn btn-navy" disabled={busy || sent} onClick={() => setSent(true)}>Passa</button>
+        <>
+          <div className="panel" style={{ alignItems: 'center', textAlign: 'center' }}>
+            <div className="kick" style={{ color: LOCK_GOLD_HI }}>La parola</div>
+            <div style={{ font: '700 52px/1 "Baskerville Lockdown",serif', color: LOCK_CREAM, letterSpacing: '.02em', margin: '8px 0 4px' }}>{String(word).toUpperCase()}</div>
+            <div className="lead">Premio · 200 L€</div>
           </div>
-          <div className="sub" style={{ opacity: .7 }}>Il Master valuta la tua esibizione.</div>
-        </div>
+          <div className="bbar">
+            <button className="btn btn-gold" disabled={busy || sent} onClick={() => { void post('answer', { playerId: player.id, text: 'CANTATO' }).then(() => setSent(true)); }}>{sent ? 'Inviato ✓' : 'Invia risposta'}</button>
+            <div className="hint">Puoi inviare quando hai finito.</div>
+          </div>
+        </>
       );
     }
-    // MIMO (salone) — titolo privato (tieni premuto) + Indovinato (richiesta valid.) / Passa
+    // SALONE — l'Attore mima (book 07, titolo in chiaro sul suo telefono);
+    // tutti gli altri indovinano (book 08, campo "Scrivi il titolo…").
     if (roomId === 'salone') {
+      if (!iAmActor) {
+        return (
+          <>
+            <div className="kick" style={{ marginTop: 2 }}>Il titolo del film</div>
+            {sent ? <div className="flash" style={{ background: 'rgba(28,106,94,.3)', boxShadow: `inset 0 0 0 1.5px ${LOCK_TEAL}`, color: '#d5fff6' }}>✅ Risposta inviata!</div> : (
+              <>
+                <input className="fld" value={text} onChange={e => setText(e.target.value)} placeholder="Scrivi il titolo…" />
+                <div className="bbar">
+                  <button className="btn btn-gold" disabled={busy || !text.trim()}
+                    onClick={() => { void post('answer', { playerId: player.id, text: text.trim() }).then(() => setSent(true)); }}>Invia risposta</button>
+                  <div className="hint">Puoi inviare quando hai finito.</div>
+                </div>
+              </>
+            )}
+          </>
+        );
+      }
       return (
-        <div className="panel" style={{ alignItems: 'center' }}>
-          <div className="eyebrow">Prova dal vivo</div>
-          <div className="sub">Mostra solo al mimo</div>
-          <button className="chip pick" style={{ padding: '18px 16px', fontSize: 17, width: '100%' }} onPointerDown={() => setTitleHold(true)} onContextMenu={e => e.preventDefault()}>
-            {titleHold ? (ch.answer ? String(ch.answer) : '—') : '👆 Tieni premuto per vedere il titolo'}
-          </button>
-          <div className="row">
-            <button className="btn btn-teal" disabled={busy || sent} onClick={() => { void post('answer', { playerId: player.id, text: 'INDOVINATO' }).then(() => setSent(true)); }}><Check className="h-5 w-5" /> Indovinato</button>
-            <button className="btn btn-navy" disabled={busy || sent} onClick={() => setSent(true)}>Passa</button>
+        <>
+          <div className="panel">
+            <div className="kick">Titolo riservato a te</div>
+            <div className="ptitle" style={{ color: LOCK_CREAM }}>{ch.answer ? String(ch.answer) : '—'}</div>
+            <div className="lead" style={{ opacity: .72 }}>Solo l'Attore può fare versi.</div>
           </div>
-          <div className="sub" style={{ opacity: .7 }}>Indovinato invia una richiesta di validazione al Master.</div>
-        </div>
+          <div className="bbar">
+            <button className="btn btn-gold" disabled={busy || sent} onClick={() => { void post('answer', { playerId: player.id, text: 'MIMATO' }).then(() => setSent(true)); }}>{sent ? 'Inviato ✓' : 'Invia risposta'}</button>
+            <div className="hint">Puoi inviare quando hai finito.</div>
+          </div>
+        </>
       );
     }
-    // BUGIE (gabinetto) — domanda del Master + Passa (Master registra gli errori)
+    // BUGIE (gabinetto, book 11) — la domanda è già nel lead; grande campo bugia + invio
     if (roomId === 'gabinetto') {
       return (
-        <div className="panel" style={{ alignItems: 'center' }}>
-          <div className="eyebrow">Rispondi solo con bugie</div>
-          {ch.prompt && <div className="ttl" style={{ fontSize: 18, color: '#fff' }}>{ch.prompt}</div>}
-          <div className="sub" style={{ opacity: .8 }}>🎭 Il Master registra gli errori.</div>
-          <button className="btn btn-gold" disabled={busy || sent} onClick={() => setSent(true)}>Passa</button>
-        </div>
+        <>
+          {sent ? <div className="flash" style={{ background: 'rgba(28,106,94,.3)', boxShadow: `inset 0 0 0 1.5px ${LOCK_TEAL}`, color: '#d5fff6' }}>✅ Inviata!</div> : (
+            <>
+              <textarea className="fld" rows={6} value={text} placeholder="Scrivi la tua bugia…" onChange={e => setText(e.target.value)} style={{ fontSize: 16 }} />
+              <div className="bbar">
+                <button className="btn btn-gold" disabled={busy || !text.trim()}
+                  onClick={() => { void post('answer', { playerId: player.id, text: text.trim() }).then(() => setSent(true)); }}>Invia risposta</button>
+                <div className="hint">Puoi inviare quando hai finito.</div>
+              </div>
+            </>
+          )}
+        </>
       );
     }
-    // DADI (palestra) — pari/dispari + conferma (invio scelta via /answer text)
+    // DADI (palestra, book 13) — PARI/DISPARI a griglia + puntata + saldo + invio
     if (roomId === 'palestra') {
       return (
-        <div className="panel" style={{ alignItems: 'center' }}>
-          <div className="eyebrow">Gioco dei dadi</div>
-          <div style={{ fontSize: 40 }}>🎲🎲</div>
-          <div className="sub">Scegli Pari o Dispari.</div>
-          <div className="row">
-            <button className={`btn ${diceBet === 'pari' ? 'btn-teal' : 'btn-ghost'}`} disabled={busy || sent} onClick={() => setDiceBet('pari')}>Pari</button>
-            <button className={`btn ${diceBet === 'dispari' ? 'btn-teal' : 'btn-ghost'}`} disabled={busy || sent} onClick={() => setDiceBet('dispari')}>Dispari</button>
+        <>
+          <div className="optgrid">
+            <button className={`optcell${diceBet === 'pari' ? ' sel' : ''}`} disabled={busy || sent} onClick={() => setDiceBet('pari')} style={{ minHeight: 92 }}>PARI</button>
+            <button className={`optcell${diceBet === 'dispari' ? ' sel' : ''}`} disabled={busy || sent} onClick={() => setDiceBet('dispari')} style={{ minHeight: 92 }}>DISPARI</button>
           </div>
+          <div className="kick" style={{ marginTop: 4 }}>Puntata · Lock-Euro</div>
+          <input className="fld" inputMode="numeric" value={text} onChange={e => setText(e.target.value.replace(/[^0-9]/g, ''))} placeholder="100" style={{ fontSize: 18 }} />
+          <div className="lead" style={{ fontSize: 13, opacity: .72 }}>Saldo disponibile: {myBalance} L€</div>
           {sent ? <div className="flash" style={{ background: 'rgba(28,106,94,.3)', boxShadow: `inset 0 0 0 1.5px ${LOCK_TEAL}`, color: '#d5fff6' }}>✅ Scelta inviata!</div> : (
-            <button className="btn btn-gold" disabled={busy || !diceBet}
-              onClick={() => { if (diceBet) void post('answer', { playerId: player.id, text: diceBet }).then(() => setSent(true)); }}>Conferma</button>
+            <div className="bbar">
+              <button className="btn btn-gold" disabled={busy || !diceBet}
+                onClick={() => { if (diceBet) void post('answer', { playerId: player.id, text: diceBet, bet: Number(text) || 0 }).then(() => setSent(true)); }}>Invia risposta</button>
+              <div className="hint">Puoi inviare quando hai finito.</div>
+            </div>
           )}
-          <div className="sub" style={{ opacity: .6 }}>Conferma la tua scelta prima del countdown.</div>
-        </div>
+        </>
       );
     }
     return null;
@@ -3954,9 +4275,36 @@ function LockdownController({ payload, player, session }: {
     </div>
   ) : null;
 
-  const waiting = (!answerPanel && !performPanel && !votePanel && !resultPanel) ? (
+  const waiting = (!answerPanel && !performPanel && !resultPanel) ? (
     <div className="sub" style={{ padding: '18px 0' }}>In attesa del Master…</div>
   ) : null;
+
+  // ── VOTO (book 08-telefono/16-voto) — "A chi va l'applauso?" ───────────────────
+  if (canVote && ls.phase !== 'result' && ch) {
+    const ENTRY_NOUN: Record<string, string> = { cucina: 'Ricetta', storia: 'Storia', canto: 'Canto', balcone: 'Canto', salone: 'Scena', cinema: 'Scena', gabinetto: 'Bugia', studio: 'Prova', palestra: 'Prova', ufficio: 'Risposta' };
+    const entryNoun = ENTRY_NOUN[roomId ?? ''] ?? 'Voce';
+    return renderShell(bg, (
+      <>
+        {hdr}
+        {hero('Il pubblico decide', "A chi va\nl’applauso?", 'Scegli la tua preferita.')}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {others.map((p, i) => (
+            <button key={p.id} className="opt" disabled={busy}
+              onClick={() => setVoteSel(p.id)}
+              style={(voteSel ?? myVote) === p.id ? { boxShadow: `inset 0 0 0 2px ${LOCK_GOLD}`, background: '#19474a' } : undefined}>
+              <span>{p.nickname} · {entryNoun} {String(i + 1).padStart(2, '0')}</span>
+            </button>
+          ))}
+        </div>
+        <div className="bbar">
+          <button className="btn btn-gold" disabled={busy || !(voteSel ?? myVote)}
+            onClick={() => { const v = voteSel ?? myVote; if (v) void post('vote', { voterId: player.id, votedPlayerId: v }); }}>
+            {myVote ? 'Voto inviato ✓ — cambia' : 'Conferma il voto'}
+          </button>
+        </div>
+      </>
+    ));
+  }
 
   return renderShell(bg, (
     <>
@@ -3966,11 +4314,9 @@ function LockdownController({ payload, player, session }: {
       {resultPanel}
       {answerPanel}
       {performPanel}
-      {votePanel}
       {waiting}
-      {menuOverlay}
     </>
-  ), () => setMenuOpen(true));
+  ));
 }
 
 

@@ -9,7 +9,7 @@
  * URL: /home?s=SESSION_ID
  */
 
-import { useState, useEffect, useRef, useCallback, useMemo, Component } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, Component } from 'react';
 import { createPortal } from 'react-dom';
 import type { ErrorInfo, ReactNode } from 'react';
 import { useLocation } from 'wouter';
@@ -1628,9 +1628,17 @@ export default function HomeGame() {
 
   // ── Render ────────────────────────────────────────────────────────────────────
 
+  // LOCKDOWN: dal momento in cui si gioca Lockdown, TUTTO l'ambiente /home si
+  // uniforma (sfondo petrolio, niente stelle/esagoni viola di Jonny's World) e
+  // lobby+partita+fine passano al palco del design book, non alla ruota generica.
+  const isLockdown = session?.gameSlug === 'lockdown'
+    || String((session?.roundPayload as Record<string, unknown>)?.mode ?? '') === 'home-lockdown';
+
   return (
     <div className="relative flex h-dvh w-full flex-col overflow-hidden"
-      style={{ background: 'linear-gradient(-45deg,#07061a,#1d0545,#0a1845,#1a0800,#07061a)', backgroundSize: '500% 500%', animation: 'hgAurora 18s ease infinite' }}>
+      style={isLockdown
+        ? { background: `linear-gradient(160deg,${LKT_INK} 0%,${LKT_INK2} 60%,#040f10 100%)` }
+        : { background: 'linear-gradient(-45deg,#07061a,#1d0545,#0a1845,#1a0800,#07061a)', backgroundSize: '500% 500%', animation: 'hgAurora 18s ease infinite' }}>
 
       <style>{`
         @keyframes hgAurora { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
@@ -1644,14 +1652,17 @@ export default function HomeGame() {
         .hg-blink{animation:hgBlink 1.4s ease infinite}
       `}</style>
 
-      {/* Hex overlay */}
+      {/* Hex overlay + stelle colorate: SOLO fuori da Lockdown (lì l'ambiente è petrolio) */}
+      {!isLockdown && (
       <div className="pointer-events-none absolute inset-0 z-0"
         style={{ opacity:0.04, backgroundImage:`url("data:image/svg+xml,%3Csvg width='56' height='48' viewBox='0 0 56 48' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M28 2L54 16L54 44L28 58L2 44L2 16Z' fill='none' stroke='white' stroke-width='1'/%3E%3C/svg%3E")`, backgroundSize:'56px 48px' }} />
+      )}
 
-      {/* Stars */}
+      {!isLockdown && (
       <div className="pointer-events-none absolute inset-0 z-0">
         {Array.from({length:50}).map((_,i)=>{const cs=['#fff','#F5B642','#A855F7','#22D3EE','#F472B6','#34D399'];return<div key={i} className="absolute rounded-full" style={{left:`${(i*37+11)%100}%`,top:`${(i*53+7)%100}%`,width:1.5+(i%3),height:1.5+(i%3),background:cs[i%cs.length],opacity:0.10+(i%5)*0.05}}/>;})}
       </div>
+      )}
 
       {/* ── Ballo: video YouTube VISIBILE a tutto schermo (si imitano i passi) ── */}
       {phase === 'playing' && balloActive && balloVideo &&
@@ -1725,7 +1736,8 @@ export default function HomeGame() {
         </div>
       )}
 
-      {/* ── Global audio toggle — bottom-right ──────────────────────────────── */}
+      {/* ── Global audio toggle — bottom-right (nascosto in Lockdown: TV display-only) ── */}
+      {!(isLockdown && (phase === 'board' || phase === 'playing' || phase === 'champion')) && (
       <div className={`absolute z-50 flex flex-col items-end gap-2 ${compactScreen ? 'right-2' : 'bottom-5 right-5'}`}
         style={compactScreen ? { bottom: 'max(8px, env(safe-area-inset-bottom))' } : undefined}>
 
@@ -1788,11 +1800,12 @@ export default function HomeGame() {
           </div>
         )}
       </div>
+      )}
 
       <AnimatePresence mode="wait">
 
         {/* ══ BOARD — Wheel Arena ══ */}
-        {phase === 'board' && session && (
+        {phase === 'board' && session && !isLockdown && (
           <motion.div key="board" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
             className="relative z-10 flex-1 overflow-hidden"
             style={{display:'grid',gridTemplateColumns:'22% 1fr 26%',gridTemplateRows:'auto 1fr auto'}}>
@@ -2088,8 +2101,16 @@ export default function HomeGame() {
           </motion.div>
         )}
 
+        {/* ══ LOCKDOWN ══ tutto l'ambiente (lobby+partita+fine) è il palco del book, a tutto schermo */}
+        {(phase === 'board' || phase === 'playing' || phase === 'champion') && session && isLockdown && (
+          <motion.div key="lockdown-env" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
+            className="relative z-10 flex min-h-0 flex-1">
+            <LockdownBoard session={session} players={players} />
+          </motion.div>
+        )}
+
         {/* ══ PLAYING ══ */}
-        {phase === 'playing' && session && (
+        {phase === 'playing' && session && !isLockdown && (
           <motion.div key="playing" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
             className="relative z-10 flex min-h-0 flex-1 flex-col">
 
@@ -2237,7 +2258,7 @@ export default function HomeGame() {
         )}
 
         {/* ══ CHAMPION ══ */}
-        {phase === 'champion' && (
+        {phase === 'champion' && !isLockdown && (
           <motion.div key="champion" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
             className="relative z-10 flex flex-1 flex-col items-center justify-center gap-8 px-8 text-center">
 
@@ -4199,6 +4220,9 @@ type LockdownState = {
   votes?: Record<string, string>;
   /** La spia ha già usato il suo sabotaggio segreto. */
   spyPowerUsed?: boolean;
+  /** Vista imposta dal Master sulla TV: 'mappa' | 'classifica' | null (schermata normale). */
+  tvView?: 'mappa' | 'classifica' | null;
+  endsAt?: string | null;
 };
 
 const LOCK_GOLD = '#F5B642';
@@ -4239,6 +4263,144 @@ const LOCKDOWN_ROOMS: Record<string, { name: string; emoji: string; subjective: 
 const lockdownRoom = (id: string | null | undefined) =>
   (id ? LOCKDOWN_ROOMS[id] : undefined)
   ?? { name: id ? id.replace(/_/g, ' ').toUpperCase() : 'STANZA', emoji: '🚪', subjective: true };
+
+// ── TV Lockdown: palco fisso 1920×1080 fedele al design book (07-tv/*) ─────────
+const LKT_GOLD = '#E2BD77';
+const LKT_INK = '#0B2528';
+const LKT_INK2 = '#081B1D';
+const LKT_CREAM = '#F5E9D3';
+const LKT_MUTED = '#B8CBC5';
+const LKT_ORDER = ['cucina', 'dieci_sfumature', 'biblioteca', 'palestra', 'studio', 'cinema', 'balcone', 'salone', 'gabinetto', 'ufficio'];
+const LKT_PRIZE: Record<string, string> = {
+  cucina: '40 L€ / ricetta', biblioteca: '200 L€', salone: '200 L€', balcone: '200 L€',
+  cinema: '300 L€', studio: '300 L€', gabinetto: '200 L€', ufficio: '300 L€',
+  dieci_sfumature: '200 L€', palestra: 'puntata libera',
+};
+// Occhiello della sfida per la stanza (fedele alle tavole telefono/TV).
+const LKT_CH_KICKER: Record<string, string> = {
+  cucina: 'CUCINA / ingrediente scelto dal Cuoco', biblioteca: 'BIBLIOTECA / quiz a coppie',
+  salone: 'SALONE / mima e indovina', balcone: 'BALCONE / canta la parola', cinema: 'CINEMA / inventa la storia',
+  studio: "STUDIO / cos'è l'oggetto", gabinetto: 'GABINETTO / solo bugie', palestra: 'PALESTRA / pari o dispari',
+  ufficio: 'UFFICIO / squadra blu', dieci_sfumature: '10 SFUMATURE / 18+',
+};
+// Introduzione stanza (book 04): cucina fedele al book; le altre coerenti.
+const LKT_ROOM_INTRO: Record<string, { tag: string; desc: string; rule: string; pill: string }> = {
+  cucina: { tag: 'C’è qualcosa sul fuoco', desc: 'Un ingrediente.<br>Quante ricette sai inventare?', rule: 'Scrivi una ricetta per volta sul telefono.', pill: 'L’INGREDIENTE LO SCEGLIE IL CUOCO' },
+  biblioteca: { tag: 'Silenzio in sala', desc: 'Una domanda.<br>Una sola risposta giusta.', rule: 'Rispondete in coppia dal telefono.', pill: 'QUIZ A COPPIE' },
+  salone: { tag: 'Luci sul palco', desc: 'Un titolo da mimare.<br>Il resto deve indovinare.', rule: 'L’Attore mima, gli altri scrivono il titolo.', pill: 'SEI TU A MIMARE' },
+  balcone: { tag: 'Una voce nella notte', desc: 'Una parola.<br>Diventa una canzone.', rule: 'Canta la parola estratta dal telefono.', pill: 'IL TUO TURNO' },
+  cinema: { tag: 'Si gira', desc: 'Tre parole.<br>Una storia da inventare.', rule: 'Scrivi la tua storia dal telefono.', pill: 'INVENTA LA STORIA' },
+  studio: { tag: 'Sotto esame', desc: 'Un oggetto sullo schermo.<br>Sai cos’è?', rule: 'L’immagine resta sulla TV, rispondi dal telefono.', pill: 'INDOVINA L’OGGETTO' },
+  gabinetto: { tag: 'Niente è vero', desc: 'Una domanda.<br>Rispondi con una bugia.', rule: 'Scrivi la tua bugia dal telefono.', pill: 'SOLO BUGIE' },
+  palestra: { tag: 'Tira il dado', desc: 'Pari o dispari?<br>Scommetti i tuoi Lock-Euro.', rule: 'Scegli l’esito e la puntata dal telefono.', pill: 'SCOMMETTI SUI DADI' },
+  ufficio: { tag: 'La catena blu', desc: 'Una risposta.<br>Un solo telefono per la squadra.', rule: 'Solo il capitano invia per la squadra.', pill: 'SQUADRA BLU' },
+  dieci_sfumature: { tag: 'Solo per adulti', desc: 'Quanto vi conoscete<br>davvero?', rule: 'La coppia sceglie una risposta dal telefono.', pill: '18+' },
+};
+// Verbo d'azione sulla TV durante la sfida (book 05) + sostantivo del contatore.
+const LKT_CH_ACTION: Record<string, { eyebrow: string; title: string; noun: string }> = {
+  cucina: { eyebrow: 'Ai fornelli', title: 'Scrivete le vostre ricette.', noun: 'RICETTE RICEVUTE' },
+  biblioteca: { eyebrow: 'In coppia', title: 'Scegliete la risposta.', noun: 'RISPOSTE RICEVUTE' },
+  salone: { eyebrow: 'In scena', title: 'Indovinate il titolo.', noun: 'TENTATIVI RICEVUTI' },
+  balcone: { eyebrow: 'Sul balcone', title: 'Cantate la parola.', noun: 'ESIBIZIONI RICEVUTE' },
+  cinema: { eyebrow: 'Ciak', title: 'Scrivete la storia.', noun: 'STORIE RICEVUTE' },
+  studio: { eyebrow: 'Sotto esame', title: 'Indovinate l’oggetto.', noun: 'RISPOSTE RICEVUTE' },
+  gabinetto: { eyebrow: 'A microfoni aperti', title: 'Scrivete una bugia.', noun: 'BUGIE RICEVUTE' },
+  palestra: { eyebrow: 'Ai dadi', title: 'Fate la vostra puntata.', noun: 'PUNTATE RICEVUTE' },
+  ufficio: { eyebrow: 'In squadra', title: 'Passate la risposta.', noun: 'RISPOSTE RICEVUTE' },
+  dieci_sfumature: { eyebrow: 'In intimità', title: 'Scegliete la risposta.', noun: 'RISPOSTE RICEVUTE' },
+};
+const LKT_RESULT_NOUN: Record<string, string> = {
+  cucina: 'ricette', biblioteca: 'risposte', salone: 'tentativi', balcone: 'esibizioni', cinema: 'storie',
+  studio: 'risposte', gabinetto: 'bugie', palestra: 'puntate', ufficio: 'risposte', dieci_sfumature: 'risposte',
+};
+const LKT_CSS = `
+.lkt-fit{position:fixed;inset:0;z-index:9000;overflow:hidden;background:${LKT_INK2};display:flex;align-items:center;justify-content:center;}
+.lkt-stage{position:relative;width:1920px;height:1080px;flex:0 0 auto;overflow:hidden;background:${LKT_INK};color:${LKT_CREAM};isolation:isolate;
+  font-family:Arial,Helvetica,sans-serif;padding:64px 72px;transform-origin:center center;}
+.lkt-stage *{box-sizing:border-box;}
+.lkt-scene{position:absolute;inset:0;z-index:-3;background:url(${'${B}'}lockdown/design/kitchen.png) center/cover;}
+.lkt-scene.house{background:url(${'${B}'}lockdown/design/art-direction.png) center top/cover;}
+.lkt-shade{position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,rgba(5,22,25,.92),rgba(5,22,25,.24) 70%),linear-gradient(0deg,#081F22,transparent 58%);}
+.lkt-stage header{display:flex;justify-content:space-between;align-items:center;font-size:30px;letter-spacing:3px;text-transform:uppercase;}
+.lkt-stage .brand{font-family:Georgia,'Times New Roman',serif;font-weight:bold;color:${LKT_GOLD};font-size:42px;letter-spacing:1px;}
+.lkt-stage .pill{padding:18px 28px;border:2px solid ${LKT_GOLD}80;border-radius:50px;background:${LKT_INK}d9;letter-spacing:0;font-size:30px;}
+.lkt-stage .kicker{color:${LKT_GOLD};letter-spacing:5px;font-size:30px;text-transform:uppercase;margin-bottom:24px;}
+.lkt-stage h1{font-family:Georgia,serif;font-size:104px;line-height:1.04;margin:16px 0 32px;max-width:1300px;font-weight:bold;}
+.lkt-stage h2{font-family:Georgia,serif;font-size:64px;margin:12px 0 24px;}
+.lkt-stage p{font-size:40px;line-height:1.3;margin:18px 0;}
+.lkt-stage .muted{color:${LKT_MUTED};}
+.lkt-stage .hero{margin-top:100px;max-width:1080px;}
+.lkt-stage .label{font-size:30px;color:${LKT_MUTED};}
+.lkt-stage .gold{color:${LKT_GOLD};}
+.lkt-stage .score{font-size:88px;font-weight:bold;font-variant-numeric:tabular-nums;font-family:Georgia,serif;}
+.lkt-stage .panel{background:${LKT_INK}ed;border:2px solid ${LKT_GOLD}66;padding:36px;border-radius:24px;box-shadow:0 12px 50px #0004;}
+.lkt-stage .row{display:flex;align-items:center;gap:24px;}
+.lkt-stage .spread{justify-content:space-between;}
+.lkt-stage .bottom{position:absolute;bottom:64px;left:72px;right:72px;}
+.lkt-stage .rule{max-width:1000px;padding:28px 36px;border-left:6px solid ${LKT_GOLD};background:${LKT_INK}d9;font-size:40px;line-height:1.3;}
+.lkt-stage .ornament{height:3px;background:${LKT_GOLD};width:130px;margin:36px 0;}
+.lkt-stage .center{text-align:center;}
+.lkt-stage .qr{width:340px;height:340px;background:#fff;padding:16px;border-radius:12px;}
+.lkt-stage .joinpanel{position:absolute;right:72px;top:200px;width:470px;padding:40px;background:${LKT_CREAM};color:${LKT_INK};border-radius:24px;}
+.lkt-stage .joinpanel p{font-size:34px;}
+.lkt-stage .joinpanel .kicker{color:#244F4D;letter-spacing:1px;}
+.lkt-stage .players{display:flex;gap:32px;flex-wrap:wrap;}
+.lkt-stage .player{display:flex;align-items:center;gap:20px;font-size:34px;}
+.lkt-stage .portrait{width:120px;height:120px;border-radius:50%;border:4px solid ${LKT_GOLD};background:${LKT_INK2};display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:52px;color:${LKT_GOLD};flex-shrink:0;object-fit:cover;overflow:hidden;}
+.lkt-stage .board{width:100%;margin-top:30px;}
+.lkt-stage .entry{display:flex;align-items:center;gap:24px;padding:18px 28px;border-bottom:1px solid #54716D;font-size:38px;}
+.lkt-stage .entry .value{margin-left:auto;color:${LKT_GOLD};font-size:48px;font-weight:bold;font-variant-numeric:tabular-nums;}
+.lkt-stage .entry .portrait{width:84px;height:84px;font-size:36px;}
+.lkt-stage .card{width:550px;height:700px;background:${LKT_CREAM};color:#163538;border:12px double #B68D47;border-radius:30px;padding:50px;text-align:center;}
+.lkt-stage .card .kicker{color:#742D46;font-size:32px;}
+.lkt-stage .card h2{font-size:70px;}
+.lkt-stage .card p{font-size:40px;}
+.lkt-stage .cardseal{font-family:Georgia,serif;font-size:110px;color:#B68D47;padding:32px;}
+.lkt-stage .button{display:flex;align-items:center;justify-content:center;text-align:center;border-radius:20px;min-height:110px;padding:24px 36px;background:${LKT_GOLD};color:${LKT_INK};font-size:40px;font-weight:bold;border:2px solid ${LKT_GOLD};cursor:pointer;}
+`;
+
+// Timer TV auto-aggiornante "MM:SS" dal termine della sfida.
+function LktTimer({ endsAt }: { endsAt?: string }) {
+  const [, tick] = useState(0);
+  useEffect(() => { const t = setInterval(() => tick(x => x + 1), 1000); return () => clearInterval(t); }, []);
+  const end = endsAt ? new Date(endsAt).getTime() : 0;
+  const rem = end ? Math.max(0, Math.round((end - Date.now()) / 1000)) : null;
+  const txt = rem == null ? '—' : `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
+  return <div className="score">{txt}</div>;
+}
+
+// Avatar TV: foto del giocatore (ldAvatars) o cerchio oro con iniziale.
+function LktPortrait({ url, name, cls }: { url?: string; name?: string; cls?: string }) {
+  if (url) return <div className={`portrait ${cls ?? ''}`} style={{ backgroundImage: `url(${url})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />;
+  return <div className={`portrait ${cls ?? ''}`}>{(name ?? '?').charAt(0).toUpperCase()}</div>;
+}
+
+// Palco fisso che scala a schermo intero mantenendo 1920×1080.
+function LktStage({ scene, base, sceneUrl, pill, children }: { scene: 'house' | 'room' | 'none'; base: string; sceneUrl?: string; pill?: string; children: React.ReactNode }) {
+  const css = LKT_CSS.replace(/\$\{B\}/g, base);
+  // Palco fisso 1920×1080 scalato per riempire lo schermo. La scala va calcolata in JS
+  // come NUMERO puro: `transform:scale(min(100vw/1920,100vh/1080))` in CSS è invalido
+  // (scale() vuole un numero, non una lunghezza) e veniva ignorato → palco tagliato sulle TV.
+  const [scale, setScale] = useState(1);
+  useLayoutEffect(() => {
+    const recompute = () => setScale(Math.min(window.innerWidth / 1920, window.innerHeight / 1080));
+    recompute();
+    window.addEventListener('resize', recompute);
+    window.addEventListener('orientationchange', recompute);
+    return () => { window.removeEventListener('resize', recompute); window.removeEventListener('orientationchange', recompute); };
+  }, []);
+  return (
+    <div className="lkt-fit">
+      <style>{css}</style>
+      <div className="lkt-stage" style={{ transform: `scale(${scale})` }}>
+        {scene !== 'none' && <div className={`lkt-scene ${scene === 'house' ? 'house' : ''}`} style={sceneUrl ? { backgroundImage: `url(${sceneUrl})` } : undefined} />}
+        <div className="lkt-shade" />
+        <header><span className="brand">LOCKDOWN</span><span className="pill">{pill ?? 'SERATA · LIVE'}</span></header>
+        {children}
+      </div>
+    </div>
+  );
+}
 
 // ── LockdownBoard — TV / MASTER console ───────────────────────────────────────
 
@@ -4303,61 +4465,56 @@ function LockdownBoard({ session, players }: { session: HomeSession; players: Ho
     );
   }
 
-  // Stato non ancora creato → schermata di avvio (init).
+  // Stato non ancora creato → LOBBY (book 07-tv/01): QR + giocatori in casa + unica azione AVVIA.
   if (!ls || ls.status === 'idle') {
+    const joinUrl = `${window.location.origin}/home/join?s=${session.joinCode}`;
     return (
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-        className="flex flex-col items-center gap-8 text-center">
-        <div className="text-8xl">🔒</div>
-        <div className="text-display text-7xl font-black text-white"
-          style={{ textShadow: `0 0 34px ${LOCK_GOLD}55` }}>LOCKDOWN</div>
-        <div className="text-2xl text-white/60">Il primo telefono entrato è il Master • gli altri giocano • economia in Lock-Euro</div>
-        {msg && <div className="text-lg text-red-400">{msg}</div>}
-        <motion.button whileTap={{ scale: 0.94 }} onClick={() => void apiPost('init')} disabled={busy}
-          className="rounded-2xl px-14 py-6 text-4xl font-black text-black"
-          style={{ background: `linear-gradient(135deg,${LOCK_GOLD},#d98f1f)`, boxShadow: `0 0 46px ${LOCK_GOLD}66` }}>
-          {busy ? '⏳ Avvio…' : '🔒 AVVIA LOCKDOWN'}
-        </motion.button>
-        <div className="text-base text-white/40">…poi la regìa passa al telefono del Master</div>
-      </motion.div>
+      <LktStage scene="house" base={BASE}>
+        <div className="hero">
+          <div className="kicker">IDEAeventi presenta</div>
+          <h1>Questa sera<br />nessuno esce.</h1>
+          <p>Entra in casa. Scegli da che parte stare.</p>
+        </div>
+        <aside className="joinpanel">
+          <div className="kicker">Il tuo posto è qui</div>
+          <div className="qr"><QRCodeSVG value={joinUrl} size={308} bgColor="#ffffff" fgColor="#0B2528" level="M" /></div>
+          <p>Inquadra per entrare</p>
+          <b style={{ fontSize: 44 }}>CODICE · {session.joinCode}</b>
+        </aside>
+        <div className="bottom">
+          <div className="label" style={{ marginBottom: 20 }}>{players.length} GIOCATORI IN CASA · IN ATTESA DEL MASTER</div>
+          <div className="players">
+            {players.slice(0, 8).map(p => (
+              <div className="player" key={p.id}><LktPortrait url={ldAvatars[p.id]} name={p.nickname} /><b>{p.nickname}</b></div>
+            ))}
+          </div>
+          <button className="button" style={{ marginTop: 28, maxWidth: 560 }} onClick={() => void apiPost('init')} disabled={busy}>
+            {busy ? '⏳ Avvio…' : '🔒 Avvia Lockdown'}
+          </button>
+          {msg && <div style={{ color: '#fca5a5', fontSize: 28, marginTop: 12 }}>{msg}</div>}
+        </div>
+      </LktStage>
     );
   }
 
-  // Ruoli assegnati (fase 'setup'/'roles') → mostra i ruoli e AVVIA la prima stanza.
+  // Ruoli assegnati (book 07-tv/02): il cast è segreto, la TV mostra solo il conteggio.
   if (ls.phase === 'setup' || ls.phase === 'roles') {
+    const assigned = ls.players.filter(p => p.characterId).length;
+    const total = ls.players.length;
+    const pad = (n: number) => String(n).padStart(2, '0');
     return (
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-        className="flex w-full max-w-4xl flex-col items-center gap-6 text-center">
-        <div className="text-6xl">🔒</div>
-        <div className="text-display text-6xl font-black text-white" style={{ textShadow: `0 0 34px ${LOCK_GOLD}55` }}>
-          I RUOLI SONO ASSEGNATI
+      <LktStage scene="room" base={BASE}>
+        <div className="hero">
+          <div className="kicker">Il cast della serata</div>
+          <h1>Ognuno ha<br />il suo talento.</h1>
+          <p>Scopri il personaggio sul telefono.<br />Il tuo segreto resta con te.</p>
         </div>
-        <div className="text-xl text-white/50">Ogni giocatore vede il suo ruolo sul telefono. La spia è segreta 🤫</div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full">
-          {ls.players.map(p => {
-            const c = lockdownChar(p.characterId);
-            return (
-              <div key={p.id} className="flex items-center gap-3 rounded-2xl px-4 py-3"
-                style={{ background: 'rgba(255,255,255,0.05)', border: `1px solid ${LOCK_GOLD}33` }}>
-                <div className="text-3xl">{c.emoji}</div>
-                <div className="text-left min-w-0">
-                  <div className="text-lg font-black text-white truncate">{p.nickname}</div>
-                  <div className="text-sm font-bold" style={{ color: LOCK_GOLD }}>{c.name}</div>
-                </div>
-                <div className="ml-auto text-sm font-black text-white/70">{p.lockEuro}£</div>
-              </div>
-            );
-          })}
+        <div className="bottom panel row spread">
+          <span className="score">{pad(assigned)} / {pad(total)}</span>
+          <p>Personaggi assegnati</p>
+          <span className="pill">{total > 0 ? 'PRONTI AL REVEAL' : 'IN ATTESA DEI GIOCATORI'}</span>
         </div>
-        {ls.players.length === 0 && (
-          <div className="text-lg text-amber-300">In attesa che i giocatori entrino col QR…</div>
-        )}
-        {msg && <div className="text-lg text-red-400">{msg}</div>}
-        <div className="rounded-2xl px-10 py-5 text-2xl font-black text-white/80"
-          style={{ background: `${LOCK_GOLD}18`, border: `1px solid ${LOCK_GOLD}55` }}>
-          🎩 Il Master apre la prima stanza dal telefono
-        </div>
-      </motion.div>
+      </LktStage>
     );
   }
 
@@ -4366,31 +4523,39 @@ function LockdownBoard({ session, players }: { session: HomeSession; players: Ho
   // Concorrenti = tutti tranne il Master (il conduttore non è in classifica; la sua Cassa è a parte).
   const activePlayers = ls.players.filter(p => p.characterId !== 'master');
 
-  // ── Ended: winner + spy reveal ────────────────────────────────────────────────
+  // ── Fine serata (book 07-tv/10 vincono i giocatori · 11 vince il Master+Spia) ──
   if (ls.status === 'ended' || ls.phase === 'ended') {
     const winner = ls.players.find(p => p.id === ls.winnerId);
     const spy = ls.spyRevealed ? ls.players.find(p => p.id === ls.spyPlayerId) : null;
-    return (
-      <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }}
-        className="flex w-full max-w-xl flex-col items-center gap-5 text-center">
-        <div className="text-display text-5xl font-black text-white">🏁 FINE LOCKDOWN</div>
-        {winner ? (
-          <div className="flex flex-col items-center gap-2 rounded-3xl px-8 py-6 w-full"
-            style={{ background: `${LOCK_GOLD}18`, border: `2px solid ${LOCK_GOLD}55` }}>
-            <div className="text-sm uppercase tracking-widest" style={{ color: LOCK_GOLD }}>Vincitore</div>
-            <div className="text-4xl">{lockdownChar(winner.characterId).emoji}</div>
-            <div className="text-display text-4xl font-black text-white">{winner.nickname}</div>
-            <div className="text-display text-3xl font-black tabular-nums" style={{ color: LOCK_GOLD }}>{winner.lockEuro} Ⱡ</div>
+    const masterWon = winner?.characterId === 'master';
+    if (masterWon) {
+      return (
+        <LktStage scene="room" base={BASE}>
+          <div className="hero">
+            <div className="kicker">Fine della serata</div>
+            <h1>Il banco<br />ha un complice.</h1>
+            <div className="score gold">MASTER + SPIA</div>
+            <p>Cassa Master: {ls.masterBalance} L€<br />Soglia superata: più di 1500.</p>
           </div>
-        ) : (
-          <div className="text-2xl font-black text-white/60">Nessun vincitore</div>
-        )}
-        <div className="flex flex-col items-center gap-2 rounded-2xl px-6 py-4 w-full"
-          style={{ background: `${LOCK_PURPLE}14`, border: `1px solid ${LOCK_PURPLE}40` }}>
-          <div className="text-sm uppercase tracking-widest" style={{ color: LOCK_PURPLE }}>🕵️ La Spia era</div>
-          <div className="text-display text-3xl font-black text-white">{spy ? spy.nickname : '???'}</div>
+          <div className="bottom panel">
+            <p>{spy ? `${spy.nickname} era la spia. ` : ''}Questa sera la casa vince.</p>
+          </div>
+        </LktStage>
+      );
+    }
+    return (
+      <LktStage scene="room" base={BASE}>
+        <div className="hero">
+          <div className="kicker">Fine della serata / vincono i giocatori</div>
+          <h1>La casa<br />è vostra.</h1>
+          <div className="score gold">{winner ? `${winner.nickname.toUpperCase()} · ${winner.lockEuro} L€` : 'NESSUN VINCITORE'}</div>
+          <p>Prima nella classifica della serata.</p>
         </div>
-      </motion.div>
+        <div className="bottom panel row spread">
+          <p>Grazie per aver giocato.</p>
+          <span className="brand">IDEAeventi</span>
+        </div>
+      </LktStage>
     );
   }
 
@@ -4407,172 +4572,167 @@ function LockdownBoard({ session, players }: { session: HomeSession; players: Ho
     );
   }
 
-  // Sfida a GIUDIZIO (voto pubblico) vs OGGETTIVA (auto-risolta dall'app).
+  // ── Display TV per fase (book 07-tv): colpo di scena / accusa / risultato / stanza / sfida ──
   const subjective = room.subjective;
-  // ATTORE: nel SALONE il premio della coppia è raddoppiato.
-  const attoreDouble = ls.currentRoomId === 'salone'
-    && activePlayers.some(p => !p.eliminated && p.characterId === 'attore');
-  // DOTTORE: giocatore sedato per questa prova.
-  const sedatedId = ch?.sedatedPlayerId ?? null;
-  // Conteggio voti per giocatore votato: votes = { voterId → votedPlayerId }.
-  const voteCounts: Record<string, number> = {};
-  for (const votedId of Object.values(ls.votes ?? {})) {
-    if (votedId) voteCounts[votedId] = (voteCounts[votedId] ?? 0) + 1;
+  const roomIdx = ls.roomIndex ?? (ls.currentRoomId ? LKT_ORDER.indexOf(ls.currentRoomId) : 0);
+  const roomScene = ls.currentRoomId && ls.currentRoomId !== 'cucina'
+    ? `${BASE}lockdown/scene-${ls.currentRoomId}.jpg` : undefined;
+  const subCount = ch?.submissions ? Object.keys(ch.submissions as Record<string, unknown>).length : 0;
+  const endsAt = (ls as { endsAt?: string }).endsAt;
+  const pad2 = (n: number) => String(n).padStart(2, '0');
+
+  // VISTA PILOTATA DAL MASTER (telefono) — mappa stanze (book 03) o classifica (book 09).
+  if (ls.tvView === 'mappa') {
+    return (
+      <LktStage scene="house" base={BASE}>
+        <div style={{ marginTop: 50 }}>
+          <div className="kicker">Il percorso della serata</div>
+          <h1>Una casa.<br />Dieci possibilità.</h1>
+        </div>
+        <div className="bottom panel row spread">
+          <div>
+            <div className="kicker">Stanza corrente · {pad2(roomIdx + 1)} / 10</div>
+            <h2>{room.name}</h2>
+          </div>
+          <p>{LKT_PRIZE[ls.currentRoomId ?? ''] ?? '—'}</p>
+          <span className="pill">SI ENTRA IN {room.name}</span>
+        </div>
+      </LktStage>
+    );
+  }
+  if (ls.tvView === 'classifica') {
+    const rank = activePlayers.slice().sort((a, b) => (b.lockEuro ?? 0) - (a.lockEuro ?? 0)).slice(0, 6);
+    return (
+      <LktStage scene="room" base={BASE} sceneUrl={roomScene}>
+        <div style={{ marginTop: 40 }}>
+          <div className="kicker">Chi tiene il banco?</div>
+          <h1>LA CLASSIFICA</h1>
+        </div>
+        <div className="board panel" style={{ width: 1130 }}>
+          {rank.map((p, i) => (
+            <div className="entry" key={p.id}>
+              <span>{pad2(i + 1)}</span>
+              <LktPortrait url={ldAvatars[p.id]} name={p.nickname} />
+              <b>{p.nickname}</b>
+              <span className="value">{p.lockEuro ?? 0} L€</span>
+            </div>
+          ))}
+        </div>
+        <div className="panel" style={{ position: 'absolute', right: 80, top: 490, width: 530 }}>
+          <div className="kicker">Cassa Master</div>
+          <div className="score gold">{ls.masterBalance} L€</div>
+          <p>Obiettivo: superare {(ls as { masterWinAt?: number }).masterWinAt ?? 1500}</p>
+        </div>
+      </LktStage>
+    );
   }
 
+  // COLPO DI SCENA (book 07) — ha priorità: la carta DPCM in evidenza.
+  if (ls.dpcm) {
+    return (
+      <LktStage scene="room" base={BASE} sceneUrl={roomScene}>
+        <div style={{ position: 'absolute', left: 72, top: 270, maxWidth: 560 }}>
+          <div className="kicker">Annuncio della casa</div>
+          <h1>COLPO<br />DI SCENA</h1>
+          <p>Il Master legge la carta.</p>
+        </div>
+        <div className="card" style={{ position: 'absolute', right: 160, top: 155, margin: 0 }}>
+          <div className="kicker">DPCM · Colpi di scena</div>
+          <div className="cardseal">L</div>
+          <h2>{ls.dpcm.text}</h2>
+          <p>Il Master annuncia<br />il colpo di scena.</p>
+        </div>
+      </LktStage>
+    );
+  }
+
+  // ACCUSA RISOLTA (book 08) — reveal della spia autorizzato dal Master.
+  if (ls.spyRevealed) {
+    const spy = ls.players.find(p => p.id === ls.spyPlayerId);
+    return (
+      <LktStage scene="room" base={BASE} sceneUrl={roomScene}>
+        <div className="hero">
+          <div className="kicker">Accusa risolta · reveal autorizzato</div>
+          <h1>Il segreto<br />è venuto fuori.</h1>
+          <div className="score gold">{spy ? `${spy.nickname.toUpperCase()} · LA SPIA` : 'LA SPIA'}</div>
+          <p>Il Master comunica l’esito dell’accusa.</p>
+        </div>
+        <div className="bottom panel"><p>La fiducia costa cara.<br />La serata continua.</p></div>
+      </LktStage>
+    );
+  }
+
+  // RISULTATO (book 06) — la casa paga; nuovo saldo + cassa master.
+  if (ls.phase === 'result') {
+    const winner = activePlayers.slice().sort((a, b) => (b.lockEuro ?? 0) - (a.lockEuro ?? 0))[0];
+    const flashText = (ls as { lastFlash?: { text?: string } }).lastFlash?.text;
+    const delta = flashText && /^[+\-]/.test(flashText.trim()) ? flashText.trim() : null;
+    const noun = LKT_RESULT_NOUN[ls.currentRoomId ?? ''] ?? 'prove';
+    return (
+      <LktStage scene="room" base={BASE} sceneUrl={roomScene}>
+        <div className="hero">
+          <div className="kicker">La casa paga</div>
+          <h1>{winner ? `Brava, ${winner.nickname}.` : 'La casa paga.'}</h1>
+          {delta && <div className="score gold">{delta}</div>}
+          <p>{subCount > 0 ? `${subCount} ${noun} approvate dal Master.` : 'Il Master ha assegnato i premi.'}</p>
+        </div>
+        <div className="bottom panel row spread">
+          <div><div className="label">NUOVO SALDO</div><div className="score">{winner?.lockEuro ?? 0} L€</div></div>
+          <div><div className="label">CASSA MASTER</div><div className="score gold">{ls.masterBalance} L€</div></div>
+          <p>La serata continua.</p>
+        </div>
+      </LktStage>
+    );
+  }
+
+  // STANZA — INTRODUZIONE (book 04) — dopo il briefing, prima della sfida.
+  if (ls.phase === 'room_intro') {
+    const intro = LKT_ROOM_INTRO[ls.currentRoomId ?? ''] ?? {
+      tag: 'La porta si apre', desc: 'Le istruzioni sono sul telefono.', rule: 'Rispondete dal telefono.', pill: 'SI ENTRA',
+    };
+    return (
+      <LktStage scene="room" base={BASE} sceneUrl={roomScene}>
+        <div className="hero">
+          <div className="kicker">Stanza {pad2(roomIdx + 1)} / {intro.tag}</div>
+          <h1>{room.name}</h1>
+          <div className="ornament" />
+          <p dangerouslySetInnerHTML={{ __html: intro.desc }} />
+          <div className="rule">{intro.rule}</div>
+        </div>
+        <div className="bottom row spread">
+          <div className="panel"><div className="label">PREMIO</div><div className="score gold">{LKT_PRIZE[ls.currentRoomId ?? ''] ?? '—'}</div></div>
+          <span className="pill">{intro.pill}</span>
+        </div>
+      </LktStage>
+    );
+  }
+
+  // SFIDA IN CORSO (book 05) — titolo prova + timer + conteggio risposte ricevute.
+  const chTitle = ch?.ingredient ? String(ch.ingredient).toUpperCase()
+    : (ch?.words && ch.words.length ? ch.words.map(String).join(' · ').toUpperCase()
+    : (ch?.prompt ? String(ch.prompt) : room.name));
+  const action = LKT_CH_ACTION[ls.currentRoomId ?? ''] ?? { eyebrow: 'Si gioca', title: 'Rispondete dal telefono.', noun: 'RISPOSTE RICEVUTE' };
   return (
-    <div className="flex w-full max-w-4xl flex-col items-center gap-4">
-      {/* Header: room + CASSA */}
-      <div className="flex w-full items-stretch justify-between gap-4">
-        <div className="flex items-center gap-3 rounded-2xl px-5 py-3"
-          style={{ background: `${LOCK_PURPLE}16`, border: `1px solid ${LOCK_PURPLE}38` }}>
-          <span className="text-4xl">{room.emoji}</span>
-          <div className="text-left">
-            <div className="text-[11px] uppercase tracking-widest text-white/40">Stanza {ls.roomIndex + 1}</div>
-            <div className="text-display text-2xl font-black text-white">{room.name}</div>
-          </div>
+    <LktStage scene="room" base={BASE} sceneUrl={roomScene}>
+      <div className="row spread" style={{ marginTop: 50 }}>
+        <div>
+          <div className="kicker">{LKT_CH_KICKER[ls.currentRoomId ?? ''] ?? room.name}</div>
+          <h1>{chTitle}</h1>
         </div>
-        <div className="flex flex-col items-end justify-center rounded-2xl px-6 py-3"
-          style={{ background: `${LOCK_GOLD}16`, border: `1px solid ${LOCK_GOLD}45` }}>
-          <div className="text-[11px] uppercase tracking-widest" style={{ color: LOCK_GOLD }}>💰 Cassa Master</div>
-          <div className="text-display text-3xl font-black tabular-nums" style={{ color: LOCK_GOLD }}>{ls.masterBalance} Ⱡ</div>
-        </div>
+        <div className="panel center"><div className="label">TEMPO RIMASTO</div><LktTimer endsAt={endsAt} /></div>
       </div>
-
-      {/* Challenge prompt */}
-      {ch && (
-        <motion.div key={ls.roomIndex + ':' + (ch.prompt ?? '')} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-          className="flex w-full flex-col items-center gap-2 rounded-2xl px-6 py-4"
-          style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)' }}>
-          <div className="text-display text-2xl font-black text-white leading-snug">{ch.prompt}</div>
-          {ch.ingredient && <div className="text-lg font-black" style={{ color: LOCK_GOLD }}>🧂 {ch.ingredient}</div>}
-          {ch.imageUrl && (
-            <img src={ch.imageUrl} alt="" className="rounded-xl object-cover"
-              style={{ width: 'min(50vw, 320px)', height: 'min(34vh, 260px)' }}
-              onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-          )}
-          {ch.words && ch.words.length > 0 && (
-            <div className="flex flex-wrap justify-center gap-2">
-              {ch.words.map((w, i) => (
-                <span key={i} className="rounded-lg px-3 py-1 text-base font-bold"
-                  style={{ background: `${LOCK_PURPLE}22`, border: `1px solid ${LOCK_PURPLE}44`, color: '#fff' }}>{w}</span>
-              ))}
-            </div>
-          )}
-          {ch.options && ch.options.length > 0 && (
-            <div className="flex flex-wrap justify-center gap-2 mt-1">
-              {ch.options.map((o, i) => (
-                <span key={i} className="rounded-lg px-4 py-1.5 text-base font-bold"
-                  style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.16)', color: 'rgba(255,255,255,0.85)' }}>
-                  {String.fromCharCode(65 + i)}. {o}
-                </span>
-              ))}
-            </div>
-          )}
-        </motion.div>
-      )}
-
-      {/* ATTORE: premio raddoppiato nel SALONE */}
-      {attoreDouble && (
-        <div className="rounded-xl px-4 py-1.5 text-sm font-black"
-          style={{ background: `${LOCK_PURPLE}22`, border: `1px solid ${LOCK_PURPLE}66`, color: '#fff' }}>
-          🎭 Attore: premio ×2
+      <div className="bottom panel row spread">
+        <div>
+          <div className="kicker">{action.eyebrow}</div>
+          <h2>{action.title}</h2>
+          <p className="muted">I telefoni comandano. La casa ascolta.</p>
         </div>
-      )}
-
-      {/* Colpo di scena big */}
-      {ls.dpcm && (
-        <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-          className="w-full rounded-2xl px-6 py-5 text-center"
-          style={{ background: `${LOCK_PURPLE}20`, border: `2px solid ${LOCK_PURPLE}` }}>
-          <div className="text-sm uppercase tracking-widest" style={{ color: LOCK_PURPLE }}>📜 Colpo di scena</div>
-          <div className="text-display text-3xl font-black text-white mt-1 leading-snug">{ls.dpcm.text}</div>
-        </motion.div>
-      )}
-
-      {/* Last penalità flash */}
-      {ls.lastMulta && (
-        <div className="rounded-xl px-4 py-2 text-sm font-black"
-          style={{ background: 'rgba(248,113,113,0.14)', border: '1px solid rgba(248,113,113,0.4)', color: '#f87171' }}>
-          🚨 {ls.lastMulta.text}{ls.lastMulta.amount ? ` (−${ls.lastMulta.amount} Ⱡ)` : ''}
-        </div>
-      )}
-
-      {/* Players row + per-player controls */}
-      <div className="grid w-full grid-cols-2 gap-2 md:grid-cols-3">
-        {activePlayers.map(pl => {
-          const c = lockdownChar(pl.characterId);
-          // Il server salva le submission come MAPPA { [playerId]: {...} } (lockdown-engine),
-          // non come array: chiamare .find() su un oggetto rompe la stanza
-          // ("A?.submissions?.find is not a function"). Gestiamo entrambe le forme.
-          const subsRaw = ch?.submissions as LockdownSubmission[] | Record<string, LockdownSubmission> | undefined;
-          const sub = Array.isArray(subsRaw)
-            ? subsRaw.find(s => s.playerId === pl.id)
-            : subsRaw?.[pl.id];
-          const isWinner = ls.winnerId === pl.id;
-          const broke = pl.isBroke ?? pl.lockEuro <= 0;
-          const votes = voteCounts[pl.id] ?? 0;
-          const sedated = sedatedId === pl.id;
-          return (
-            <div key={pl.id} className="flex flex-col gap-1.5 rounded-2xl px-3 py-2.5"
-              style={{
-                background: 'rgba(255,255,255,0.06)',
-                border: isWinner ? `2px solid ${LOCK_GOLD}`
-                  : broke ? '1px solid rgba(248,113,113,0.5)' : '1px solid rgba(255,255,255,0.12)',
-              }}>
-              <div className="flex items-center gap-2">
-                <PlayerAvatar nickname={pl.nickname} avatarColor={pl.avatarColor} avatarUrl={ldAvatars[pl.id]} size={34} />
-
-                <div className="min-w-0 flex-1 text-left">
-                  <div className="truncate text-sm font-black text-white">{c.emoji} {pl.nickname}</div>
-                  <div className="text-[10px] uppercase tracking-wide text-white/40 truncate">{c.name}</div>
-                </div>
-                <div className="flex flex-col items-end shrink-0">
-                  <div className="text-display text-base font-black tabular-nums" style={{ color: broke ? '#f87171' : LOCK_GOLD }}>{pl.lockEuro} Ⱡ</div>
-                  {broke && (
-                    <span className="rounded-full px-1.5 text-[9px] font-black uppercase tracking-wide"
-                      style={{ background: 'rgba(248,113,113,0.2)', color: '#f87171' }}>🔴 in rosso</span>
-                  )}
-                </div>
-              </div>
-              {sedated && (
-                <div className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-black text-left"
-                  style={{ background: 'rgba(167,139,250,0.16)', border: '1px solid rgba(167,139,250,0.44)', color: LOCK_PURPLE }}>
-                  😴 sedato
-                </div>
-              )}
-              {sub && (
-                <div className="rounded-md px-2 py-1 text-[11px] text-left text-white/70 line-clamp-2"
-                  style={{ background: 'rgba(96,165,250,0.12)', border: '1px solid rgba(96,165,250,0.28)' }}>
-                  {sub.answerIndex !== undefined ? `Risposta ${String.fromCharCode(65 + sub.answerIndex)}` : sub.text}
-                </div>
-              )}
-              {subjective && votes > 0 && (
-                <div className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-black text-left"
-                  style={{ background: `${LOCK_PURPLE}1c`, border: `1px solid ${LOCK_PURPLE}44`, color: LOCK_PURPLE }}>
-                  🗳️ {votes} {votes === 1 ? 'voto' : 'voti'}
-                </div>
-              )}
-              {isWinner && (
-                <div className="rounded-md px-2 py-1 text-[11px] font-black text-left"
-                  style={{ background: `${LOCK_GOLD}22`, color: LOCK_GOLD }}>🏆 vincitore</div>
-              )}
-            </div>
-          );
-        })}
+        <div className="center"><div className="score gold">{subCount}</div><div className="label">{action.noun}</div></div>
       </div>
-
-      {/* La regìa è sul telefono del Master — la TV è solo display */}
-      <div className="flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3"
-        style={{ background: `${LOCK_GOLD}12`, border: `1px solid ${LOCK_GOLD}44` }}>
-        <span className="text-base font-black" style={{ color: LOCK_GOLD }}>🎩 Il Master comanda dal telefono</span>
-      </div>
-
-      {msg && <div className="text-xs text-red-400">{msg}</div>}
-      {players.length === 0 && <div className="text-xs text-white/30">Nessun giocatore collegato</div>}
-    </div>
+    </LktStage>
   );
 }
+
 
 // ── AudioPlayer (shared) ──────────────────────────────────────────────────────
 

@@ -81,6 +81,8 @@ export interface LockdownPlayerState {
   dottoreUsed?: boolean;
   /** FIGLIO DI PAPÀ: ha già incassato il bonus selfie (+500, 1 sola volta). */
   selfieBonusUsed?: boolean;
+  /** Movimenti Lock-Euro del giocatore (per il portafoglio, book 19-wallet). Ultimi in coda. */
+  ledger?: { label: string; amount: number }[];
 }
 
 export type LockdownPhase = "setup" | "roles" | "room_intro" | "challenge" | "result" | "dpcm" | "accuse" | "ended";
@@ -124,4 +126,6 @@ export interface LockdownState {
   votes: Record<string, string>;
   /** La spia ha già usato il suo sabotaggio segreto (dirotta parte di un premio al Master). */
   spyPowerUsed: boolean;
+  /** Vista imposta dal Master sulla TV (mappa stanze / classifica); null = schermata normale. */
+  tvView?: "mappa" | "classifica" | null;
 }

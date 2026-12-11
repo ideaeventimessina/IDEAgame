@@ -9,7 +9,7 @@
 ──────────────────────────────────────────────────────────────────────────── */
 
 import { Router, type IRouter, type Request, type Response } from "express";
-import { eq } from "drizzle-orm";
+import { eq, asc } from "drizzle-orm";
 import { db, homeSessionsTable, homePlayersTable } from "@workspace/db";
 import type { LockdownState, LockdownRoom, LockdownMulta } from "@workspace/db";
 import { emitToRoom } from "../socket";
@@ -45,7 +45,12 @@ async function getSession(id: string) {
 }
 
 async function getPlayers(sessionId: string) {
-  return db.select().from(homePlayersTable).where(eq(homePlayersTable.sessionId, sessionId));
+  // ORDINE DETERMINISTICO per data d'ingresso: il PRIMO entrato è il Master
+  // (createLockdownState designa roster[0]). Senza orderBy Postgres non garantisce
+  // l'ordine e il Master cambierebbe a ogni init.
+  return db.select().from(homePlayersTable)
+    .where(eq(homePlayersTable.sessionId, sessionId))
+    .orderBy(asc(homePlayersTable.createdAt), asc(homePlayersTable.id));
 }
 
 function getLockdownState(gameConfig: Record<string, unknown>): LockdownState | null {
@@ -304,6 +309,17 @@ router.post("/home/sessions/:id/lockdown/end", async (req: Request, res: Respons
   broadcastLockdown(id, ended);
   logger.info({ sessionId: id, winnerId: ended.winnerId }, "[LOCKDOWN] partita terminata");
   res.json({ state: redact(ended) });
+});
+
+/* ── POST /home/sessions/:id/lockdown/tv-view ──────────────────────────────────
+   Il Master pilota la TV dal telefono: mostra la MAPPA stanze o la CLASSIFICA,
+   oppure torna alla schermata di gioco (view = null). Solo display, nessun
+   effetto sulla logica di gioco. */
+router.post("/home/sessions/:id/lockdown/tv-view", async (req: Request, res: Response): Promise<void> => {
+  const id = String(req.params["id"]);
+  const { view } = req.body as { view?: "mappa" | "classifica" | null };
+  const tvView = view === "mappa" || view === "classifica" ? view : null;
+  await applyAndSave(id, s => ({ state: { ...s, tvView } }), res);
 });
 
 export default router;

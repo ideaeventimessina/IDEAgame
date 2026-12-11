@@ -188,8 +188,15 @@ export function applyAward(state: LockdownState, playerId: string, amount: numbe
   // Solo il denaro effettivamente tolto al giocatore va al Master (non di più).
   const removed = amount < 0 ? player.lockEuro - newBal : 0;
 
+  // Voce di portafoglio (book 19-wallet): etichetta la stanza corrente o Premio/Penalità.
+  const roomName = LOCKDOWN_CONTENT.rooms.find(r => r.id === state.currentRoomId)?.name
+    ?? (amount >= 0 ? "Premio" : "Penalità Master");
+  const entry = { label: roomName, amount };
+
   const players = state.players.map(p =>
-    p.id === playerId ? { ...p, lockEuro: newBal, isBroke: newBal === 0, eliminated: false } : p,
+    p.id === playerId
+      ? { ...p, lockEuro: newBal, isBroke: newBal === 0, eliminated: false, ledger: [...(p.ledger ?? []), entry].slice(-20) }
+      : p,
   );
   const masterBalance = state.masterBalance + removed;
 
