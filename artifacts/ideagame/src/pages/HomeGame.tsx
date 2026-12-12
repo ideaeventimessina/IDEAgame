@@ -4757,16 +4757,19 @@ function LockdownBoard({ session, players }: { session: HomeSession; players: Ho
   }
 
   // SFIDA IN CORSO (book 05) — titolo prova + timer + conteggio risposte ricevute.
-  const chTitle = ch?.ingredient ? String(ch.ingredient).toUpperCase()
+  let chTitle = ch?.ingredient ? String(ch.ingredient).toUpperCase()
     : (ch?.words && ch.words.length ? ch.words.map(String).join(' · ').toUpperCase()
     : (ch?.prompt ? String(ch.prompt) : room.name));
+  // "Una schermata, no scroll": alcune stanze hanno come prompt la descrizione lunga
+  // (es. cucina prima che il Cuoco scelga l'ingrediente): mai dumparla come titolone.
+  if (chTitle.length > 54) chTitle = room.name;
   const action = LKT_CH_ACTION[ls.currentRoomId ?? ''] ?? { eyebrow: 'Si gioca', title: 'Rispondete dal telefono.', noun: 'RISPOSTE RICEVUTE' };
   return (
     <LktStage scene="room" base={BASE} sceneUrl={roomScene}>
       <div className="row spread" style={{ marginTop: 50 }}>
-        <div>
+        <div style={{ minWidth: 0, flex: 1, paddingRight: 24 }}>
           <div className="kicker">{LKT_CH_KICKER[ls.currentRoomId ?? ''] ?? room.name}</div>
-          <h1>{chTitle}</h1>
+          <h1 style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{chTitle}</h1>
         </div>
         <div className="panel center"><div className="label">TEMPO RIMASTO</div><LktTimer endsAt={endsAt} /></div>
       </div>

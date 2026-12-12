@@ -34,8 +34,16 @@ function homeRoom(id: string) { return `home:${id}`; }
 /* ── Redazione della spia ──────────────────────────────────────────────────
    Non trapelare mai spyPlayerId ai client finché non è rivelata. */
 function redact(state: LockdownState): LockdownState {
-  if (state.spyRevealed) return state;
-  return { ...state, spyPlayerId: null };
+  // Spia: nascosta finché non è rivelata a fine partita.
+  let s = state.spyRevealed ? state : { ...state, spyPlayerId: null };
+  // Anti-cheat: la risposta corretta del quiz NON esce verso i client (i telefoni
+  // ricevono lo stesso stato e leggerebbero la soluzione). La risoluzione è lato
+  // server (resolveObjective usa lo stato salvato, non questo redatto).
+  if (s.currentChallenge && s.currentChallenge.correctIndex != null) {
+    const { correctIndex, ...safeChallenge } = s.currentChallenge;
+    s = { ...s, currentChallenge: safeChallenge as LockdownState["currentChallenge"] };
+  }
+  return s;
 }
 
 /* ── State helpers ─────────────────────────────────────────────────────────── */
