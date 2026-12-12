@@ -3245,6 +3245,8 @@ type LockdownPlayer = {
   selfieBonusUsed?: boolean;
   /** Movimenti Lock-Euro (book 19-wallet). */
   ledger?: { label: string; amount: number }[];
+  /** MERCATO: prezzo di vendita del personaggio; null/assente = non in vendita. */
+  salePrice?: number | null;
 };
 type LockdownChallenge = {
   prompt: string;
@@ -3286,6 +3288,8 @@ type LockdownState = {
   spyPowerUsed?: boolean;
   /** Svelato SOLO al telefono della spia (GET .../state?playerId=<id>); mai spyPlayerId. */
   youAreSpy?: boolean;
+  /** MERCATO DEI PERSONAGGI aperto dal Master. */
+  marketOpen?: boolean;
 };
 
 // ── Lockdown — tema telefono (palette oro/nero/petrolio, serif Baskerville) ─────
@@ -3512,6 +3516,21 @@ const LOCK_POWER: Record<string, { sym: string; obj: string; head: string; desc:
   master:         { sym: 'rombo doppio', obj: 'Carte',       head: 'Apri regia',                desc: 'Conduci, gestisci la cassa e le regole; giudichi CINEMA.',           dk: 'REGIA DELLA SERATA',              dv: 'Cassa · Regole · Giudizio Cinema',       cta: 'Apri regia' },
 };
 
+// MERCATO DEI PERSONAGGI — ritratto pittorico per ruolo (asset del pacchetto; fallback al cast scontornato)
+// e tagline breve FEDELE al potere reale (non al testo "placeholder" del mockup).
+const LK_MARKET_ART: Record<string, string> = {
+  cuoco: 'market/cuoco-hero.png', politico: 'market/politico.png', dottore: 'market/dottoressa.png',
+  attore: 'market/attore.png', cantante: 'market/cantante.png',
+};
+const lkMarketImg = (cid: string): string => `${LK_DESIGN}${LK_MARKET_ART[cid] ?? `cast/${cid}.png`}`;
+const LK_TAGLINE: Record<string, string> = {
+  cuoco: 'Può scoprire un ingrediente segreto.', prostituta: 'Può consultare Wikipedia al volo.',
+  maestra: 'Ha una risposta gratis.', politico: 'Può ribaltare una regola scritta.',
+  influencer: 'In ufficio usa il cellulare.', attore: 'In salone raddoppia il premio.',
+  cantante: 'Sceglie le parole del balcone.', figlio_di_papa: 'Parte ricco · +500 col selfie.',
+  dottore: 'Può sedare un giocatore.', cinefilo: 'Sposta gli avversari al tavolo.',
+};
+
 // ── Mattoncini UI condivisi (serif + oro) ──────────────────────────────────────
 function LkTimer({ endsAt }: { endsAt: string | null | undefined }) {
   const [left, setLeft] = useState<number | null>(null);
@@ -3570,6 +3589,9 @@ function LockdownController({ payload, player, session }: {
   const [accuseReview, setAccuseReview] = useState(false);   // book 17: "Rivedi l'accusa" → conferma
   const [powerOpen, setPowerOpen] = useState(false);         // book 18: schermata potere "Il tuo asso"
   const [walletOpen, setWalletOpen] = useState(false);       // book 19: portafoglio Lock-Euro
+  const [marketTab, setMarketTab] = useState<'vendi' | 'compra'>('vendi'); // mercato personaggi
+  const [sellPrice, setSellPrice] = useState(250);           // prezzo di vendita in composizione
+  const [buySel, setBuySel] = useState<string>('');          // venditore selezionato in acquisto
   const [voteSel, setVoteSel] = useState<string | null>(null); // book 16: selezione voto prima di confermare
   const [ansSel, setAnsSel] = useState<number | null>(null);    // book 05/14/15: selezione quiz prima di inviare
   const [recipes, setRecipes] = useState<string[]>(['', '', '']);
@@ -3929,6 +3951,87 @@ function LockdownController({ payload, player, session }: {
         </div>
         <div className="bbar">
           <button className="btn btn-gold" disabled={busy} onClick={() => setWalletOpen(false)}>Torna alla partita</button>
+        </div>
+      </>
+    ));
+  }
+
+  // ── MERCATO DEI PERSONAGGI (pacchetto mercato: vendi / compra) ─────────────────
+  if (ls.marketOpen) {
+    const cid = me?.characterId ?? 'cuoco';
+    const myName = `${LOCK_ART[cid] ? LOCK_ART[cid] + ' ' : ''}${(c.name || '').toUpperCase()}`;
+    const listed = me?.salePrice != null;
+    const forSale = others.filter(p => p.salePrice != null && (p.salePrice ?? 0) > 0);
+
+    if (marketTab === 'vendi') {
+      return renderShell(`${LK_DESIGN}market/villa.png`, (
+        <>
+          {hdr}
+          <div className="hero" style={{ alignItems: 'stretch', textAlign: 'center' }}>
+            <div className="kick" style={{ textAlign: 'center' }}>Il mercato è aperto</div>
+            <div className="h1" style={{ alignSelf: 'center', textAlign: 'center' }}>Vendi il tuo<br />personaggio.</div>
+          </div>
+          <div className="rolepic" style={{ backgroundImage: `url(${lkMarketImg(cid)})`, height: 186, WebkitMaskImage: 'radial-gradient(ellipse 72% 74% at 50% 46%, #000 58%, transparent 92%)', maskImage: 'radial-gradient(ellipse 72% 74% at 50% 46%, #000 58%, transparent 92%)' }} />
+          <div style={{ textAlign: 'center', width: '100%', margin: '2px 0 2px' }}>
+            <div className="ptitle" style={{ fontSize: 28 }}>{myName}</div>
+            <div className="lead" style={{ fontStyle: 'italic', opacity: .85, fontSize: 15 }}>{LK_TAGLINE[cid] ?? c.power}</div>
+          </div>
+          <div className="panel">
+            <div className="kick" style={{ textAlign: 'center' }}>Metti in vendita</div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
+              <button disabled={busy || listed} onClick={() => setSellPrice(p => Math.max(50, p - 10))}
+                style={{ width: 56, height: 56, flex: '0 0 auto', borderRadius: 12, border: `1.5px solid ${LOCK_GOLD}`, background: 'rgba(3,20,22,.5)', color: LOCK_GOLD_HI, fontSize: 30, lineHeight: 1, opacity: (busy || listed) ? 0.4 : 1 }}>−</button>
+              <div style={{ flex: 1, maxWidth: 220, textAlign: 'center', fontFamily: '"Baskerville Lockdown",Georgia,serif', fontSize: 38, fontWeight: 700, color: LOCK_GOLD_HI, border: `1.5px solid ${LOCK_GOLD}`, borderRadius: 12, padding: '6px 4px', whiteSpace: 'nowrap' }}>{listed ? me?.salePrice : sellPrice} L€</div>
+              <button disabled={busy || listed} onClick={() => setSellPrice(p => p + 10)}
+                style={{ width: 56, height: 56, flex: '0 0 auto', borderRadius: 12, border: `1.5px solid ${LOCK_GOLD}`, background: 'rgba(3,20,22,.5)', color: LOCK_GOLD_HI, fontSize: 30, lineHeight: 1, opacity: (busy || listed) ? 0.4 : 1 }}>+</button>
+            </div>
+          </div>
+          <div className="bbar">
+            {listed
+              ? <button className="btn btn-ghost" disabled={busy} onClick={() => { void post('list-character', { playerId: player.id, price: null }); }}>Ritira dal mercato</button>
+              : <button className="btn btn-gold" disabled={busy} onClick={() => { void post('list-character', { playerId: player.id, price: sellPrice }); }}>Mettilo sul mercato</button>}
+            <button className="btn btn-ghost" disabled={busy} style={{ marginTop: 8 }} onClick={() => setMarketTab('compra')}>Vedi chi è in vendita →</button>
+          </div>
+        </>
+      ));
+    }
+
+    // COMPRA — listino dei personaggi in vendita
+    const selPrice = forSale.find(p => p.id === buySel)?.salePrice ?? 0;
+    return renderShell(`${LK_DESIGN}market/villa.png`, (
+      <>
+        {hdr}
+        <div className="hero" style={{ alignItems: 'stretch', textAlign: 'center' }}>
+          <div className="kick">Scegli e compra</div>
+          <div className="h1">Chi vuoi<br />diventare?</div>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 9, width: '100%', flex: 1, minHeight: 0, overflowY: 'auto' }}>
+          {forSale.length === 0
+            ? <div className="lead" style={{ opacity: .7, textAlign: 'center', marginTop: 20 }}>Nessuno in vendita ancora.</div>
+            : forSale.map(p => {
+                const pc = lockdownChar(p.characterId);
+                const pcid = p.characterId ?? 'cuoco';
+                const sel = buySel === p.id;
+                const afford = myBalance >= (p.salePrice ?? 0);
+                return (
+                  <button key={p.id} disabled={busy} onClick={() => setBuySel(p.id)}
+                    style={{ display: 'grid', gridTemplateColumns: '60px 1fr auto', alignItems: 'center', gap: 10, textAlign: 'left',
+                      border: `1.5px solid ${sel ? LOCK_GOLD : 'rgba(226,189,119,.5)'}`, borderRadius: 14, padding: 7,
+                      background: sel ? 'rgba(226,189,119,.12)' : 'rgba(9,31,34,.6)', boxShadow: sel ? `0 0 14px ${LOCK_GOLD}55` : 'none', opacity: afford ? 1 : .55 }}>
+                    <img src={lkMarketImg(pcid)} alt="" style={{ width: 60, height: 60, objectFit: 'cover', objectPosition: 'center top', borderRadius: 10 }} />
+                    <span style={{ display: 'grid', gap: 2 }}>
+                      <strong style={{ fontFamily: '"Baskerville Lockdown",Georgia,serif', fontSize: 19, color: LOCK_CREAM }}>{`${LOCK_ART[pcid] ? LOCK_ART[pcid] + ' ' : ''}${(pc.name || '').toUpperCase()}`}</strong>
+                      <em style={{ fontSize: 12.5, color: 'rgba(230,221,198,.7)' }}>{LK_TAGLINE[pcid] ?? pc.power}</em>
+                    </span>
+                    <span style={{ fontWeight: 800, color: LOCK_GOLD_HI, fontSize: 18, paddingRight: 4 }}>{p.salePrice} L€</span>
+                  </button>
+                );
+              })}
+        </div>
+        <div className="bbar">
+          <button className="btn btn-gold" disabled={busy || !buySel || myBalance < selPrice}
+            onClick={() => { void Promise.resolve(post('buy-character', { buyerId: player.id, sellerId: buySel })).then(() => setBuySel('')); }}>Compra e scambia</button>
+          <button className="btn btn-ghost" disabled={busy} style={{ marginTop: 8 }} onClick={() => setMarketTab('vendi')}>← Metti in vendita il tuo</button>
         </div>
       </>
     ));

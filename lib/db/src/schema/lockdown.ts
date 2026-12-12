@@ -83,6 +83,8 @@ export interface LockdownPlayerState {
   selfieBonusUsed?: boolean;
   /** Movimenti Lock-Euro del giocatore (per il portafoglio, book 19-wallet). Ultimi in coda. */
   ledger?: { label: string; amount: number }[];
+  /** MERCATO: prezzo a cui il giocatore ha messo in vendita il proprio personaggio; null/assente = non in vendita. */
+  salePrice?: number | null;
 }
 
 export type LockdownPhase = "setup" | "roles" | "room_intro" | "challenge" | "result" | "dpcm" | "accuse" | "ended";
@@ -128,4 +130,6 @@ export interface LockdownState {
   spyPowerUsed: boolean;
   /** Vista imposta dal Master sulla TV (mappa stanze / classifica); null = schermata normale. */
   tvView?: "mappa" | "classifica" | null;
+  /** MERCATO DEI PERSONAGGI aperto dal Master: i giocatori possono vendere/comprare personaggi (scambio). */
+  marketOpen?: boolean;
 }

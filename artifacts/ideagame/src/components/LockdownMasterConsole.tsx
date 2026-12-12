@@ -62,6 +62,7 @@ interface ConsoleLS {
   currentRoomId: string | null;
   votes?: Record<string, string>;
   tvView?: 'mappa' | 'classifica' | null;
+  marketOpen?: boolean;
 }
 interface Props {
   ls: ConsoleLS;
@@ -158,6 +159,12 @@ export default function LockdownMasterConsole({ ls, busy, subjective, post }: Pr
         <button disabled={busy} onClick={() => void post('dpcm')} style={big(`${PURPLE}26`, CREAM)}>📜 Colpo di scena</button>
         <button disabled={busy} onClick={() => setAccuseOpen(o => !o)} style={secondary()}>🕵️ Accusa spia</button>
       </div>
+
+      {/* Mercato dei personaggi: apre/chiude; i concorrenti vendono e comprano dal telefono */}
+      <button disabled={busy} onClick={() => void post('market', { open: !ls.marketOpen })}
+        style={ls.marketOpen ? gold() : big('#2a1c3e', '#e9d9ff')}>
+        {ls.marketOpen ? '🔒 Chiudi il mercato' : '🛒 Apri il mercato dei personaggi'}
+      </button>
 
       {/* Pilota la TV: mappa / classifica / torna al gioco (solo display) */}
       <div style={kick}>Sulla TV</div>

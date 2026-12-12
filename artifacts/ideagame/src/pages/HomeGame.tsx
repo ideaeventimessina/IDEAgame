@@ -4178,6 +4178,8 @@ type LockdownPlayer = {
   eliminated: boolean;
   /** ANTI-ELIMINAZIONE: saldo a 0 → "in rosso", ma il giocatore continua a giocare e votare. */
   isBroke?: boolean;
+  /** MERCATO: prezzo di vendita del personaggio; null/assente = non in vendita. */
+  salePrice?: number | null;
 };
 type LockdownSubmission = {
   playerId: string;
@@ -4222,6 +4224,7 @@ type LockdownState = {
   spyPowerUsed?: boolean;
   /** Vista imposta dal Master sulla TV: 'mappa' | 'classifica' | null (schermata normale). */
   tvView?: 'mappa' | 'classifica' | null;
+  marketOpen?: boolean;
   endsAt?: string | null;
 };
 
@@ -4246,6 +4249,16 @@ const LOCKDOWN_CHARACTERS: Record<string, { name: string; emoji: string; power: 
 const lockdownChar = (id: string | null | undefined) =>
   (id ? LOCKDOWN_CHARACTERS[id] : undefined)
   ?? { name: id ? id.replace(/_/g, ' ').toUpperCase() : 'IN ATTESA', emoji: '🎭', power: '' };
+
+// MERCATO (TV): ritratto pittorico per ruolo + articolo del nome. Asset dal pacchetto mercato
+// (…-tv.png); per i ruoli senza arte dedicata si ripiega sul cast scontornato.
+const LKT_MARKET_TV: Record<string, string> = {
+  cuoco: 'cuoco-tv.png', politico: 'politico-tv.png', dottore: 'dottoressa-tv.png', attore: 'attore-tv.png', cantante: 'cantante.png',
+};
+const LKT_ART: Record<string, string> = {
+  cuoco: 'IL', figlio_di_papa: 'IL', attore: "L'", cantante: 'LA', dottore: 'LA', prostituta: 'LA',
+  politico: 'IL', influencer: "L'", maestra: 'LA', cinefilo: 'IL',
+};
 
 // subjective:true = sfida a GIUDIZIO (voto del pubblico); false = OGGETTIVA (auto-risolta dall'app).
 const LOCKDOWN_ROOMS: Record<string, { name: string; emoji: string; subjective: boolean }> = {
@@ -4492,6 +4505,42 @@ function LockdownBoard({ session, players }: { session: HomeSession; players: Ho
             {busy ? '⏳ Avvio…' : '🔒 Avvia Lockdown'}
           </button>
           {msg && <div style={{ color: '#fca5a5', fontSize: 28, marginTop: 12 }}>{msg}</div>}
+        </div>
+      </LktStage>
+    );
+  }
+
+  // MERCATO DEI PERSONAGGI (pacchetto mercato) — listino pubblico, pilotato dal Master.
+  // Ha priorità su qualunque fase: finché il Master lo tiene aperto, la TV mostra il listino.
+  if (ls.marketOpen) {
+    const lktMarketImg = (cid: string) => {
+      const tv = LKT_MARKET_TV[cid];
+      return tv ? `${BASE}lockdown/design/market/${tv}` : `${BASE}lockdown/design/cast/${cid}.png`;
+    };
+    const onSale = ls.players.filter(p => p.characterId !== 'master' && p.salePrice != null && (p.salePrice ?? 0) > 0).slice(0, 4);
+    return (
+      <LktStage scene="house" base={BASE}>
+        <div style={{ marginTop: 18, textAlign: 'center', width: '100%' }}>
+          <div className="kicker" style={{ justifyContent: 'center' }}>Mercato dei personaggi</div>
+          <h1 style={{ textAlign: 'center', maxWidth: 'none' }}>Tutto ha un prezzo.</h1>
+        </div>
+        <div style={{ position: 'absolute', inset: '34% 96px 150px', display: 'grid', gridTemplateColumns: `repeat(${Math.max(1, onSale.length)}, 1fr)`, gap: 24 }}>
+          {onSale.length === 0
+            ? <div style={{ gridColumn: '1 / -1', alignSelf: 'center', textAlign: 'center', fontSize: 44, color: LKT_MUTED }}>Mettete in vendita il vostro personaggio dal telefono.</div>
+            : onSale.map(p => {
+                const pcid = p.characterId ?? 'cuoco';
+                const pc = lockdownChar(pcid);
+                return (
+                  <div key={p.id} style={{ position: 'relative', overflow: 'hidden', borderRadius: 20, border: `1.5px solid ${LKT_GOLD}`, background: 'linear-gradient(135deg,#173331b3,#031416d9)', boxShadow: '0 5px 16px #0005' }}>
+                    <img src={lktMarketImg(pcid)} alt="" style={{ position: 'absolute', inset: '0 0 auto', width: '100%', height: '72%', objectFit: 'cover', objectPosition: 'center top', WebkitMaskImage: 'linear-gradient(#000 77%, transparent)', maskImage: 'linear-gradient(#000 77%, transparent)' }} />
+                    <h2 style={{ position: 'absolute', inset: '62% 0 auto', margin: 0, textAlign: 'center', fontFamily: 'Georgia, serif', fontSize: 40, color: LKT_CREAM, whiteSpace: 'nowrap' }}>{`${LKT_ART[pcid] ?? ''} ${pc.name}`.trim()}</h2>
+                    <div style={{ position: 'absolute', inset: '74% 0 auto', textAlign: 'center', color: LKT_GOLD, fontFamily: 'Georgia, serif', fontSize: 76, fontWeight: 700 }}>{p.salePrice} L€</div>
+                  </div>
+                );
+              })}
+        </div>
+        <div className="bottom" style={{ textAlign: 'center' }}>
+          <div className="label" style={{ fontStyle: 'italic', fontSize: 34 }}>Il Master decide quando si chiude</div>
         </div>
       </LktStage>
     );

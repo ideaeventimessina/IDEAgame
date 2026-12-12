@@ -18,6 +18,7 @@ import {
   drawDpcm, accuseSpy, checkWin,
   resolveObjective, castVote, resolveVotes, spySabotage,
   chooseIngredient, chooseWords, sedatePlayer, selfieBonus,
+  setMarket, listCharacter, buyCharacter,
   LOCKDOWN_CONTENT,
   type LockdownPlayerInput,
 } from "../lib/lockdown-engine";
@@ -320,6 +321,29 @@ router.post("/home/sessions/:id/lockdown/tv-view", async (req: Request, res: Res
   const { view } = req.body as { view?: "mappa" | "classifica" | null };
   const tvView = view === "mappa" || view === "classifica" ? view : null;
   await applyAndSave(id, s => ({ state: { ...s, tvView } }), res);
+});
+
+/* ── MERCATO DEI PERSONAGGI ────────────────────────────────────────────────────
+   Il Master apre/chiude il Mercato; i concorrenti vendono il proprio personaggio a
+   un prezzo e chi compra paga e si scambia il personaggio (identità + potere). */
+router.post("/home/sessions/:id/lockdown/market", async (req: Request, res: Response): Promise<void> => {
+  const id = String(req.params["id"]);
+  const { open } = req.body as { open?: boolean };
+  await applyAndSave(id, s => ({ state: setMarket(s, open === true) }), res);
+});
+
+router.post("/home/sessions/:id/lockdown/list-character", async (req: Request, res: Response): Promise<void> => {
+  const id = String(req.params["id"]);
+  const { playerId, price } = req.body as { playerId?: string; price?: number | null };
+  if (!playerId) { res.status(400).json({ error: "playerId mancante" }); return; }
+  await applyAndSave(id, s => ({ state: listCharacter(s, playerId, price ?? null) }), res);
+});
+
+router.post("/home/sessions/:id/lockdown/buy-character", async (req: Request, res: Response): Promise<void> => {
+  const id = String(req.params["id"]);
+  const { buyerId, sellerId } = req.body as { buyerId?: string; sellerId?: string };
+  if (!buyerId || !sellerId) { res.status(400).json({ error: "buyerId/sellerId mancante" }); return; }
+  await applyAndSave(id, s => ({ state: buyCharacter(s, buyerId, sellerId) }), res);
 });
 
 export default router;

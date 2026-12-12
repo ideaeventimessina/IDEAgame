@@ -535,3 +535,99 @@ export function checkWin(state: LockdownState): LockdownState {
 
   return state; // nessun vincitore ancora
 }
+
+/* ─── MERCATO DEI PERSONAGGI ──────────────────────────────────────────────────
+ * Il Master apre il Mercato; i concorrenti mettono in vendita il proprio personaggio
+ * a un prezzo. Chi compra PAGA il prezzo al venditore e i due si SCAMBIANO i personaggi
+ * (identità + potere + stato d'uso del potere, che viaggia col personaggio). Nessuno
+ * resta senza personaggio (anti-eliminazione). La spia resta spia, qualunque personaggio
+ * abbia. Fuori dal Mercato non si scambia nulla. */
+
+const MARKET_MIN_PRICE = 50;
+
+/** Apre/chiude il Mercato. Aprendolo e chiudendolo azzera tutte le vendite. */
+export function setMarket(state: LockdownState, open: boolean): LockdownState {
+  const players = state.players.map(p => ({ ...p, salePrice: null }));
+  return {
+    ...state,
+    players,
+    marketOpen: open,
+    lastFlash: { text: open ? "🛒 Il Mercato dei personaggi è aperto" : "🔒 Mercato chiuso", type: "market" },
+  };
+}
+
+/** Un concorrente mette in vendita il proprio personaggio a `price` (o lo ritira con price<=0/null). */
+export function listCharacter(state: LockdownState, playerId: string, price: number | null): LockdownState {
+  if (!state.marketOpen) return state;
+  const player = state.players.find(p => p.id === playerId);
+  if (!player || player.characterId === "master") return state;
+  const clean = price == null || price <= 0 ? null : Math.max(MARKET_MIN_PRICE, Math.round(price / 10) * 10);
+  const players = state.players.map(p => (p.id === playerId ? { ...p, salePrice: clean } : p));
+  return {
+    ...state,
+    players,
+    lastFlash: clean != null
+      ? { text: `🏷️ ${player.nickname} mette in vendita il personaggio (${clean} Lock-Euro)`, type: "market" }
+      : { text: `↩️ ${player.nickname} ritira il personaggio dal mercato`, type: "market" },
+  };
+}
+
+/** Il compratore acquista il personaggio in vendita del venditore: paga il prezzo e i due
+ *  si scambiano personaggio + stato d'uso dei poteri. */
+export function buyCharacter(state: LockdownState, buyerId: string, sellerId: string): LockdownState {
+  if (!state.marketOpen) return state;
+  if (buyerId === sellerId) return state;
+  const buyer = state.players.find(p => p.id === buyerId);
+  const seller = state.players.find(p => p.id === sellerId);
+  if (!buyer || !seller) return state;
+  if (buyer.characterId === "master" || seller.characterId === "master") return state;
+  const price = seller.salePrice ?? 0;
+  if (price <= 0) return state;                 // non in vendita
+  if (buyer.lockEuro < price) return state;     // soldi insufficienti (non va sotto 0)
+
+  const buyerChar = LOCKDOWN_CONTENT.characters.find(c => c.id === buyer.characterId);
+  const sellerChar = LOCKDOWN_CONTENT.characters.find(c => c.id === seller.characterId);
+
+  const players = state.players.map(p => {
+    if (p.id === buyerId) {
+      return {
+        ...p,
+        lockEuro: p.lockEuro - price,
+        isBroke: p.lockEuro - price <= 0,
+        eliminated: false,
+        // riceve il personaggio del venditore + il suo stato d'uso
+        characterId: seller.characterId,
+        characterUsed: seller.characterUsed,
+        dottoreUsed: seller.dottoreUsed,
+        selfieBonusUsed: seller.selfieBonusUsed,
+        salePrice: null,
+        ledger: [...(p.ledger ?? []), { label: `Compra ${sellerChar?.name ?? "personaggio"}`, amount: -price }].slice(-20),
+      };
+    }
+    if (p.id === sellerId) {
+      return {
+        ...p,
+        lockEuro: p.lockEuro + price,
+        isBroke: false,
+        eliminated: false,
+        // riceve il personaggio del compratore + il suo stato d'uso
+        characterId: buyer.characterId,
+        characterUsed: buyer.characterUsed,
+        dottoreUsed: buyer.dottoreUsed,
+        selfieBonusUsed: buyer.selfieBonusUsed,
+        salePrice: null,
+        ledger: [...(p.ledger ?? []), { label: `Vende ${sellerChar?.name ?? "personaggio"}`, amount: price }].slice(-20),
+      };
+    }
+    return p;
+  });
+
+  return {
+    ...state,
+    players,
+    lastFlash: {
+      text: `🔁 ${buyer.nickname} ora è ${sellerChar?.name ?? "?"}, ${seller.nickname} è ${buyerChar?.name ?? "?"}`,
+      type: "market",
+    },
+  };
+}
