@@ -2044,6 +2044,156 @@ export const LOCKDOWN_CONTENT: LockdownContent = {
           "Mar Ligure"
         ],
         "correctIndex": 0
+      },
+      {
+        "question": "In che anno iniziò la Prima Guerra Mondiale?",
+        "answers": ["1912", "1914", "1915", "1918"],
+        "correctIndex": 1
+      },
+      {
+        "question": "Qual è l'unico metallo liquido a temperatura ambiente?",
+        "answers": ["Piombo", "Zinco", "Mercurio", "Alluminio"],
+        "correctIndex": 2
+      },
+      {
+        "question": "Chi dipinse “La notte stellata”?",
+        "answers": ["Claude Monet", "Vincent van Gogh", "Paul Gauguin", "Paul Cézanne"],
+        "correctIndex": 1
+      },
+      {
+        "question": "Qual è l'osso più lungo del corpo umano?",
+        "answers": ["Femore", "Tibia", "Omero", "Perone"],
+        "correctIndex": 0
+      },
+      {
+        "question": "In quale Paese si trova Machu Picchu?",
+        "answers": ["Bolivia", "Cile", "Perù", "Ecuador"],
+        "correctIndex": 2
+      },
+      {
+        "question": "Qual è il simbolo chimico dell'oro?",
+        "answers": ["Ag", "Au", "Go", "Or"],
+        "correctIndex": 1
+      },
+      {
+        "question": "Chi scrisse “L'Odissea”?",
+        "answers": ["Virgilio", "Sofocle", "Omero", "Esiodo"],
+        "correctIndex": 2
+      },
+      {
+        "question": "Qual è il pianeta più vicino al Sole?",
+        "answers": ["Venere", "Mercurio", "Marte", "Terra"],
+        "correctIndex": 1
+      },
+      {
+        "question": "In quale anno crollò l'Impero Romano d'Occidente?",
+        "answers": ["410 d.C.", "476 d.C.", "395 d.C.", "500 d.C."],
+        "correctIndex": 1
+      },
+      {
+        "question": "Qual è la capitale dell'Australia?",
+        "answers": ["Sydney", "Melbourne", "Canberra", "Perth"],
+        "correctIndex": 2
+      },
+      {
+        "question": "Quante ossa ha in media il corpo umano adulto?",
+        "answers": ["198", "206", "215", "224"],
+        "correctIndex": 1
+      },
+      {
+        "question": "Chi scoprì la penicillina?",
+        "answers": ["Louis Pasteur", "Robert Koch", "Alexander Fleming", "Edward Jenner"],
+        "correctIndex": 2
+      },
+      {
+        "question": "Qual è l'oceano più grande del mondo?",
+        "answers": ["Atlantico", "Indiano", "Pacifico", "Artico"],
+        "correctIndex": 2
+      },
+      {
+        "question": "Chi era il dio greco del mare?",
+        "answers": ["Zeus", "Poseidone", "Ade", "Apollo"],
+        "correctIndex": 1
+      },
+      {
+        "question": "Qual è la valuta ufficiale della Svizzera?",
+        "answers": ["Euro", "Franco svizzero", "Corona", "Fiorino"],
+        "correctIndex": 1
+      },
+      {
+        "question": "In che anno affondò il Titanic?",
+        "answers": ["1905", "1912", "1918", "1920"],
+        "correctIndex": 1
+      },
+      {
+        "question": "Qual è il gas più abbondante nell'atmosfera terrestre?",
+        "answers": ["Ossigeno", "Anidride carbonica", "Azoto", "Idrogeno"],
+        "correctIndex": 2
+      },
+      {
+        "question": "Chi scrisse “Romeo e Giulietta”?",
+        "answers": ["Charles Dickens", "William Shakespeare", "Oscar Wilde", "Lord Byron"],
+        "correctIndex": 1
+      },
+      {
+        "question": "Qual è il lago più grande d'Italia?",
+        "answers": ["Lago Maggiore", "Lago di Como", "Lago di Garda", "Lago Trasimeno"],
+        "correctIndex": 2
+      },
+      {
+        "question": "Chi compose “Le quattro stagioni”?",
+        "answers": ["Mozart", "Antonio Vivaldi", "Johann Sebastian Bach", "Beethoven"],
+        "correctIndex": 1
+      },
+      {
+        "question": "Quale pianeta è noto come il “pianeta rosso”?",
+        "answers": ["Giove", "Venere", "Marte", "Saturno"],
+        "correctIndex": 2
+      },
+      {
+        "question": "Chi fu il primo uomo a camminare sulla Luna?",
+        "answers": ["Buzz Aldrin", "Yuri Gagarin", "Neil Armstrong", "Michael Collins"],
+        "correctIndex": 2
+      },
+      {
+        "question": "Qual è la capitale del Canada?",
+        "answers": ["Toronto", "Ottawa", "Montreal", "Vancouver"],
+        "correctIndex": 1
+      },
+      {
+        "question": "Quanti cromosomi ha in totale una cellula umana?",
+        "answers": ["23", "44", "46", "48"],
+        "correctIndex": 2
+      },
+      {
+        "question": "Chi scrisse “Il Principe”?",
+        "answers": ["Dante Alighieri", "Niccolò Machiavelli", "Francesco Petrarca", "Giovanni Boccaccio"],
+        "correctIndex": 1
+      },
+      {
+        "question": "In quale anno fu fondata l'ONU?",
+        "answers": ["1919", "1939", "1945", "1950"],
+        "correctIndex": 2
+      },
+      {
+        "question": "Qual è l'unità di misura dell'intensità di corrente elettrica?",
+        "answers": ["Volt", "Watt", "Ampere", "Ohm"],
+        "correctIndex": 2
+      },
+      {
+        "question": "Chi formulò la teoria dell'evoluzione delle specie?",
+        "answers": ["Gregor Mendel", "Charles Darwin", "Louis Pasteur", "Carl Linneo"],
+        "correctIndex": 1
+      },
+      {
+        "question": "Quale organo del corpo umano produce l'insulina?",
+        "answers": ["Fegato", "Pancreas", "Reni", "Milza"],
+        "correctIndex": 1
+      },
+      {
+        "question": "Quale elemento chimico ha simbolo “Fe”?",
+        "answers": ["Fosforo", "Ferro", "Fluoro", "Francio"],
+        "correctIndex": 1
       }
     ]
   }

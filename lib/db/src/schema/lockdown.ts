@@ -132,4 +132,7 @@ export interface LockdownState {
   tvView?: "mappa" | "classifica" | null;
   /** MERCATO DEI PERSONAGGI aperto dal Master: i giocatori possono vendere/comprare personaggi (scambio). */
   marketOpen?: boolean;
+  /** Anti-ripetizione: per ogni banca contenuti, gli identificatori già usciti nella serata.
+   *  Quando una banca si esaurisce, il ciclo riparte. Evita domande/sfide ripetute. */
+  usedContent?: Record<string, string[]>;
 }

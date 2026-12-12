@@ -33,7 +33,7 @@ function homeRoom(id: string) { return `home:${id}`; }
 
 /* ── Redazione della spia ──────────────────────────────────────────────────
    Non trapelare mai spyPlayerId ai client finché non è rivelata. */
-function redact(state: LockdownState): LockdownState {
+function redact(state: LockdownState, requesterId: string | null = null): LockdownState {
   // Spia: nascosta finché non è rivelata a fine partita.
   let s = state.spyRevealed ? state : { ...state, spyPlayerId: null };
   // Anti-cheat: la risposta corretta del quiz NON esce verso i client (i telefoni
@@ -42,6 +42,20 @@ function redact(state: LockdownState): LockdownState {
   if (s.currentChallenge && s.currentChallenge.correctIndex != null) {
     const { correctIndex, ...safeChallenge } = s.currentChallenge;
     s = { ...s, currentChallenge: safeChallenge as LockdownState["currentChallenge"] };
+  }
+  // Anti-cheat: la soluzione testuale (challenge.answer) è segreta. In salone (mimo)
+  // SOLO l'attore che mima la deve vedere; in studio (oggetto da indovinare) nessuno.
+  // Resta tutta lato server per la risoluzione: qui la togliamo a chi non deve vederla.
+  if (s.currentChallenge && typeof s.currentChallenge.answer === "string" && s.currentChallenge.answer) {
+    let canSee = false;
+    if (state.currentRoomId === "salone") {
+      const attore = state.players.find(p => !p.eliminated && p.characterId === "attore");
+      canSee = !!attore && !!requesterId && attore.id === requesterId;
+    }
+    if (!canSee) {
+      const { answer, ...safeChallenge } = s.currentChallenge;
+      s = { ...s, currentChallenge: safeChallenge as LockdownState["currentChallenge"] };
+    }
   }
   return s;
 }
@@ -116,7 +130,7 @@ router.get("/home/sessions/:id/lockdown/state", async (req: Request, res: Respon
 
   const playerId = req.query["playerId"] != null ? String(req.query["playerId"]) : null;
   const youAreSpy = playerId != null && state.spyPlayerId != null && playerId === state.spyPlayerId;
-  res.json({ state: redact(state), youAreSpy });
+  res.json({ state: redact(state, playerId), youAreSpy });
 });
 
 /* ── POST /home/sessions/:id/lockdown/init ─────────────────────────────────── */

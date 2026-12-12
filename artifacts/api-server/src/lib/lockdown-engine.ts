@@ -27,10 +27,32 @@ function shuffled<T>(arr: T[]): T[] { return [...arr].sort(() => Math.random() -
 function pickOne<T>(arr: T[]): T | undefined { return arr.length ? arr[Math.floor(Math.random() * arr.length)] : undefined; }
 function pickN<T>(arr: T[], n: number): T[] { return shuffled(arr).slice(0, n); }
 
+/** Identificatore stabile di un item di banca (per l'anti-ripetizione). */
+function contentKey(item: unknown): string {
+  if (typeof item === "string") return item;
+  if (item && typeof item === "object") {
+    const o = item as Record<string, unknown>;
+    return String(o["question"] ?? o["answer"] ?? o["image"] ?? JSON.stringify(item));
+  }
+  return String(item);
+}
+
+/** Estrae un item EVITANDO quelli già usciti nella serata (used[bank]).
+ *  Quando la banca è esaurita, azzera il ciclo e riparte. Registra la scelta in used. */
+function pickFresh<T>(arr: T[], bank: string, used: Record<string, string[]>): T | undefined {
+  if (!arr.length) return undefined;
+  const seen = used[bank] ?? (used[bank] = []);
+  let pool = arr.filter(x => !seen.includes(contentKey(x)));
+  if (!pool.length) { seen.length = 0; pool = arr; }
+  const pick = pool[Math.floor(Math.random() * pool.length)]!;
+  seen.push(contentKey(pick));
+  return pick;
+}
+
 type QuizBankEntry = { question: string; answers: string[]; correctIndex: number };
 
 /** Costruisce la sfida corrente a partire dal tipo/banco della stanza. */
-function buildChallenge(room: LockdownRoom): NonNullable<LockdownState["currentChallenge"]> {
+function buildChallenge(room: LockdownRoom, used: Record<string, string[]>): NonNullable<LockdownState["currentChallenge"]> {
   const b: LockdownContent["banks"] = LOCKDOWN_CONTENT.banks;
   const base = { prompt: room.description, submissions: {} as Record<string, unknown> };
 
@@ -39,32 +61,32 @@ function buildChallenge(room: LockdownRoom): NonNullable<LockdownState["currentC
     case "adult_quiz": {
       const bankName = room.deckKey ?? (room.type === "adult_quiz" ? "sesso" : "culturaGenerale");
       const bank = ((b as Record<string, unknown>)[bankName] as QuizBankEntry[] | undefined) ?? b.culturaGenerale;
-      const q = pickOne(bank);
+      const q = pickFresh(bank, bankName, used);
       return q
         ? { ...base, prompt: q.question, options: q.answers, correctIndex: q.correctIndex }
         : (base as NonNullable<LockdownState["currentChallenge"]>);
     }
     case "recipes": {
-      const ing = pickOne(b.ingredienti);
+      const ing = pickFresh(b.ingredienti, "ingredienti", used);
       return { ...base, ingredient: ing ?? "" };
     }
     case "charades": {
-      const film = pickOne(b.film);
+      const film = pickFresh(b.film, "film", used);
       return { ...base, answer: film ?? "" };
     }
     case "song_word": {
-      const word = pickOne(b.paroleCanzoni);
+      const word = pickFresh(b.paroleCanzoni, "paroleCanzoni", used);
       return { ...base, words: word ? [word] : [] };
     }
     case "story": {
-      return { ...base, words: pickN(b.creaStoria, 3) };
+      return { ...base, words: [0, 1, 2].map(() => pickFresh(b.creaStoria, "creaStoria", used)).filter((w): w is string => !!w) };
     }
     case "objects": {
-      const o = pickOne(b.oggettiStudio);
+      const o = pickFresh(b.oggettiStudio, "oggettiStudio", used);
       return o ? { ...base, imageUrl: o.image, answer: o.answer } : (base as NonNullable<LockdownState["currentChallenge"]>);
     }
     case "lies": {
-      const q = pickOne(b.bugie);
+      const q = pickFresh(b.bugie, "bugie", used);
       return { ...base, prompt: q ?? room.description };
     }
     case "dice_bet":
@@ -140,7 +162,9 @@ export function enterRoom(state: LockdownState): LockdownState {
     // Stanze finite → risolvi la vittoria.
     return checkWin({ ...state, phase: "result" });
   }
-  const challenge = buildChallenge(room);
+  // Anti-ripetizione: parti dalla memoria delle sfide già uscite (copia, poi la rimetti nello stato).
+  const used: Record<string, string[]> = JSON.parse(JSON.stringify(state.usedContent ?? {}));
+  const challenge = buildChallenge(room, used);
 
   // ── Poteri di personaggio che cambiano la SFIDA all'ingresso della stanza ──
   // CUOCO: in CUCINA sceglie lui l'ingrediente → si attende la sua scelta.
@@ -167,6 +191,7 @@ export function enterRoom(state: LockdownState): LockdownState {
     roomIndex: nextIndex,
     currentRoomId: room.id,
     currentChallenge: challenge,
+    usedContent: used,
     dpcm: null,
     lastMulta: null,
     phase: "room_intro",

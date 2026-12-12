@@ -3618,7 +3618,16 @@ function LockdownController({ payload, player, session }: {
   }, [session.id, BASE, player.id]);
 
   useEffect(() => {
-    return on<{ state: LockdownState }>('home:lockdown_update', ({ state }) => setLs(state));
+    return on<{ state: LockdownState }>('home:lockdown_update', ({ state }) => setLs(prev => {
+      // Il broadcast socket è redatto per tutti (niente challenge.answer). Se il poll
+      // per-giocatore aveva già dato la soluzione per QUESTA stessa sfida (es. l'attore
+      // che mima in salone), la conserviamo: evita lo sfarfallio del titolo sul telefono.
+      const pc = prev?.currentChallenge, nc = state.currentChallenge;
+      if (prev && pc?.answer && nc && !nc.answer && prev.currentRoomId === state.currentRoomId && pc.prompt === nc.prompt) {
+        return { ...state, currentChallenge: { ...nc, answer: pc.answer } };
+      }
+      return state;
+    }));
   }, [on]);
 
   // Reset stato locale di risposta quando cambia sfida/fase.

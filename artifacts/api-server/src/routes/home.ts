@@ -3185,6 +3185,10 @@ router.post("/home/sessions/:id/select-game", async (req, res): Promise<void> =>
         avatarColor: (p as Record<string, unknown>)["avatarColor"] as string ?? "#F5B642",
       })),
     );
+    // Anti-ripetizione tra repliche nella stessa serata: porta avanti le sfide già
+    // uscite nelle partite Lockdown precedenti di questa sessione.
+    const prevUsed = ((cfg as Record<string, unknown>)["lockdownState"] as { usedContent?: Record<string, string[]> } | undefined)?.usedContent;
+    if (prevUsed) lockdownState.usedContent = prevUsed;
     const lockdownPayload: RoundPayload = { mode: "home-lockdown", gameSlug: "lockdown" } as RoundPayload;
     const lockdownCfg = { ...cfg, phase: "playing", gamesPlayed, lockdownState };
     const [lockdownUpdated] = await db.update(homeSessionsTable).set({
