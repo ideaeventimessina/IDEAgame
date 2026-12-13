@@ -62,9 +62,14 @@ function buildChallenge(room: LockdownRoom, used: Record<string, string[]>): Non
       const bankName = room.deckKey ?? (room.type === "adult_quiz" ? "sesso" : "culturaGenerale");
       const bank = ((b as Record<string, unknown>)[bankName] as QuizBankEntry[] | undefined) ?? b.culturaGenerale;
       const q = pickFresh(bank, bankName, used);
+      // 10 SFUMATURE: pesca anche la POSIZIONE pegno che la coppia perdente dovrà simulare.
+      const pen = room.type === "adult_quiz"
+        ? pickFresh(b.posizioni, "posizioni", used)
+        : undefined;
+      const penitenza = pen ? { label: pen.label, image: pen.image } : undefined;
       return q
-        ? { ...base, prompt: q.question, options: q.answers, correctIndex: q.correctIndex }
-        : (base as NonNullable<LockdownState["currentChallenge"]>);
+        ? { ...base, prompt: q.question, options: q.answers, correctIndex: q.correctIndex, ...(penitenza ? { penitenza } : {}) }
+        : ({ ...base, ...(penitenza ? { penitenza } : {}) } as NonNullable<LockdownState["currentChallenge"]>);
     }
     case "recipes": {
       const ing = pickFresh(b.ingredienti, "ingredienti", used);
@@ -90,6 +95,7 @@ function buildChallenge(room: LockdownRoom, used: Record<string, string[]>): Non
       return { ...base, prompt: q ?? room.description };
     }
     case "dice_bet":
+      return { ...base, rolls: [], rollCount: 0 };
     default:
       return base as NonNullable<LockdownState["currentChallenge"]>;
   }
@@ -346,6 +352,51 @@ export function resolveObjective(state: LockdownState): LockdownState {
     lastFlash: { text: `✅ Sfida risolta: ${winners} risposte esatte (+${room.prize} a testa)`, type: "result" },
   };
   return checkWin(next);
+}
+
+/* ─── PALESTRA: lancio dei dadi (pari/dispari) ──────────────────────────────
+   Ogni concorrente punta pari o dispari con una posta (via /answer: text + bet).
+   Il Master lancia 2 dadi: se la parità della somma coincide con la puntata il
+   giocatore vince (la casa copre: +posta); se sbaglia la posta va alla cassa del
+   Master. Si gioca al massimo su 3 lanci; dopo il terzo la stanza va a risultato.
+   Le puntate si azzerano a ogni lancio, così si può ripuntare per il lancio dopo. */
+export function rollDice(state: LockdownState): LockdownState {
+  const room = LOCKDOWN_CONTENT.rooms.find(r => r.id === state.currentRoomId);
+  if (!room || room.type !== "dice_bet") return state;
+  const challenge = state.currentChallenge;
+  if (!challenge) return state;
+  const rollCount = typeof challenge.rollCount === "number" ? challenge.rollCount : 0;
+  if (rollCount >= 3) return state; // già fatti i 3 lanci
+
+  const d1 = 1 + Math.floor(Math.random() * 6);
+  const d2 = 1 + Math.floor(Math.random() * 6);
+  const sum = d1 + d2;
+  const parity: "pari" | "dispari" = sum % 2 === 0 ? "pari" : "dispari";
+
+  const submissions = (challenge["submissions"] as Record<string, { text?: string; bet?: number }> | undefined) ?? {};
+  let next = state;
+  let vinti = 0, persi = 0;
+  for (const p of state.players) {
+    if (p.characterId === "master") continue;
+    const sub = submissions[p.id];
+    if (!sub || (sub.text !== "pari" && sub.text !== "dispari")) continue;
+    const stake = Math.max(0, Math.min(Math.floor(sub.bet ?? 0), p.lockEuro));
+    if (stake <= 0) continue;
+    if (sub.text === parity) { next = applyAward(next, p.id, stake); vinti++; }      // casa copre
+    else { next = applyAward(next, p.id, -stake); persi++; }                          // posta alla cassa
+  }
+
+  const rolls = [...(challenge.rolls ?? []), { d1, d2, sum, parity }];
+  const newCount = rollCount + 1;
+  const done = newCount >= 3;
+  next = {
+    ...next,
+    currentChallenge: { ...next.currentChallenge!, rolls, rollCount: newCount, submissions: {} },
+    phase: done ? "result" : state.phase,
+    endsAt: null,
+    lastFlash: { text: `🎲 ${d1}+${d2}=${sum} → ${parity.toUpperCase()} · ${vinti} vincono, ${persi} perdono${done ? " · fine dadi" : ` · lancio ${newCount}/3`}`, type: "result" },
+  };
+  return done ? checkWin(next) : next;
 }
 
 /* ─── Voto del pubblico (sfide a GIUDIZIO) ──────────────────────────────────

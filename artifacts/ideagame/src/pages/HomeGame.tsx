@@ -4202,6 +4202,8 @@ type LockdownChallenge = {
   wordOptions?: string[];
   /** DOTTORE: giocatore sedato per questa prova. */
   sedatedPlayerId?: string;
+  /** 10 SFUMATURE: posizione pegno (immagine + nome). */
+  penitenza?: { label: string; image: string };
   [key: string]: unknown;
 };
 type LockdownState = {
@@ -4624,8 +4626,10 @@ function LockdownBoard({ session, players }: { session: HomeSession; players: Ho
   // ── Display TV per fase (book 07-tv): colpo di scena / accusa / risultato / stanza / sfida ──
   const subjective = room.subjective;
   const roomIdx = ls.roomIndex ?? (ls.currentRoomId ? LKT_ORDER.indexOf(ls.currentRoomId) : 0);
-  const roomScene = ls.currentRoomId && ls.currentRoomId !== 'cucina'
-    ? `${BASE}lockdown/scene-${ls.currentRoomId}.jpg` : undefined;
+  const roomScene = ls.currentRoomId === 'dieci_sfumature'
+    ? `${BASE}lockdown/sfumature/scene_camera.jpg`
+    : (ls.currentRoomId && ls.currentRoomId !== 'cucina'
+      ? `${BASE}lockdown/scene-${ls.currentRoomId}.jpg` : undefined);
   const subCount = ch?.submissions ? Object.keys(ch.submissions as Record<string, unknown>).length : 0;
   const endsAt = (ls as { endsAt?: string }).endsAt;
   const pad2 = (n: number) => String(n).padStart(2, '0');
@@ -4779,7 +4783,30 @@ function LockdownBoard({ session, players }: { session: HomeSession; players: Ho
           <h2>{action.title}</h2>
           <p className="muted">I telefoni comandano. La casa ascolta.</p>
         </div>
-        <div className="center"><div className="score gold">{subCount}</div><div className="label">{action.noun}</div></div>
+        {ls.currentRoomId === 'palestra' ? (() => {
+          const rolls = (ch?.rolls ?? []) as { d1: number; d2: number; sum: number; parity: string }[];
+          const last = rolls.length ? rolls[rolls.length - 1] : null;
+          return (
+            <div className="center">
+              {last ? (
+                <>
+                  <div className="score gold" style={{ letterSpacing: 2 }}>🎲 {last.d1} · {last.d2}</div>
+                  <div className="label">{last.sum} → {last.parity.toUpperCase()} · LANCIO {rolls.length}/3</div>
+                </>
+              ) : (
+                <><div className="score gold">—</div><div className="label">IN ATTESA DEL LANCIO</div></>
+              )}
+            </div>
+          );
+        })() : ls.currentRoomId === 'dieci_sfumature' && ch?.penitenza ? (
+          <div className="center" style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <img src={`${BASE}${String(ch.penitenza.image).replace(/^\//, '')}`} alt={ch.penitenza.label}
+              style={{ width: 150, height: 84, objectFit: 'cover', borderRadius: 10, boxShadow: 'inset 0 0 0 1px rgba(201,151,47,.5)' }} />
+            <div><div className="label">Pegno · chi perde simula</div><div className="score gold" style={{ fontSize: 26 }}>{ch.penitenza.label}</div></div>
+          </div>
+        ) : (
+          <div className="center"><div className="score gold">{subCount}</div><div className="label">{action.noun}</div></div>
+        )}
       </div>
     </LktStage>
   );

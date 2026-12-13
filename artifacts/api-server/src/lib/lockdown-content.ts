@@ -89,7 +89,7 @@ export const LOCKDOWN_CONTENT: LockdownContent = {
       "prize": 40,
       "penalty": 80,
       "timeLimit": 40,
-      "description": "Scrivi più ricette possibili con l'ingrediente principale scelto. 40 Lock-Euro per ricetta valida; sotto le 4 ricette paghi 80 al Master.",
+      "description": "Scrivi più ricette che puoi con l'ingrediente scelto. Il pubblico vota le migliori: chi vince incassa i 40 Lock-Euro della stanza. Le penalità le assegna il Master.",
       "deckKey": "ingredienti",
       "subjective": true
     },
@@ -102,7 +102,7 @@ export const LOCKDOWN_CONTENT: LockdownContent = {
       "prize": 200,
       "penalty": 100,
       "timeLimit": 60,
-      "description": "Gara di coppia (vietato ai minori): la coppia che risponde giusto incassa il premio della stanza. La coppia più povera paga la penalità al Master o simula la posizione pescata.",
+      "description": "Gara piccante a coppie (vietato ai minori): chi risponde giusto incassa i 200 Lock-Euro. Pegni e penalità li decide il Master.",
       "deckKey": "sesso",
       "subjective": false
     },
@@ -115,7 +115,7 @@ export const LOCKDOWN_CONTENT: LockdownContent = {
       "prize": 200,
       "penalty": 100,
       "timeLimit": 30,
-      "description": "Quiz di letteratura a coppie con 4 risposte. Prima squadra a 5 risposte esatte vince 200 Lock-Euro; chi ne indovina meno di 3 paga 100.",
+      "description": "Quiz di letteratura a risposta multipla: chi risponde giusto incassa i 200 Lock-Euro. Le penalità le decide il Master.",
       "deckKey": "letteratura",
       "subjective": false
     },
@@ -128,7 +128,7 @@ export const LOCKDOWN_CONTENT: LockdownContent = {
       "prize": 0,
       "penalty": 0,
       "timeLimit": 20,
-      "description": "Scommetti pari o dispari sul lancio dei dadi: il Master copre col doppio. Se esce pari incassi puntata più copertura, se dispari va tutto alla cassa. 3 lanci.",
+      "description": "Punta pari o dispari con una posta. Il Master lancia i dadi, fino a 3 lanci: se indovini la parità la casa copre e raddoppi la posta, se sbagli la posta va alla cassa del Master.",
       "subjective": true
     },
     {
@@ -140,7 +140,7 @@ export const LOCKDOWN_CONTENT: LockdownContent = {
       "prize": 300,
       "penalty": 150,
       "timeLimit": 30,
-      "description": "Indovina l'oggetto mostrato aiutandoti con la lista. Prima squadra a 5 oggetti vince 300 Lock-Euro; chi ne indovina meno di 3 paga 150.",
+      "description": "Indovina l'oggetto mostrato sulla TV: chi risponde giusto incassa i 300 Lock-Euro. Le penalità le decide il Master.",
       "deckKey": "oggettiStudio",
       "subjective": false
     },
@@ -153,7 +153,7 @@ export const LOCKDOWN_CONTENT: LockdownContent = {
       "prize": 300,
       "penalty": 150,
       "timeLimit": 300,
-      "description": "In 5 minuti inventa una storia credibile con titolo usando almeno 10 delle 20 parole. Il Master premia la storia migliore con 300 Lock-Euro; chi usa meno parole paga 150.",
+      "description": "Inventa una storia con titolo usando le parole estratte. Il pubblico vota la migliore: chi vince incassa i 300 Lock-Euro. Le penalità le decide il Master.",
       "deckKey": "creaStoria",
       "subjective": true
     },
@@ -166,7 +166,7 @@ export const LOCKDOWN_CONTENT: LockdownContent = {
       "prize": 200,
       "penalty": 100,
       "timeLimit": 10,
-      "description": "Canticchia in 5 secondi una canzone che contenga almeno 1 delle 5 parole estratte. L'ultimo rimasto vince 200 Lock-Euro; chi esce al primo giro paga 100.",
+      "description": "Canta al volo una canzone che contenga una delle parole estratte. Il pubblico vota: chi vince incassa i 200 Lock-Euro. Le penalità le decide il Master.",
       "deckKey": "paroleCanzoni",
       "subjective": true
     },
@@ -179,7 +179,7 @@ export const LOCKDOWN_CONTENT: LockdownContent = {
       "prize": 200,
       "penalty": 100,
       "timeLimit": 60,
-      "description": "Mima al tuo compagno il titolo del film in 1 minuto, senza suoni. 200 Lock-Euro per titolo indovinato (400 con l'Attore); passando il turno si danno 100 al Master.",
+      "description": "Mima al gruppo il titolo del film, senza parole. Il pubblico vota: chi vince incassa i 200 Lock-Euro (400 se in gioco c'è l'Attore). Le penalità le decide il Master.",
       "deckKey": "film",
       "subjective": true
     },
@@ -192,7 +192,7 @@ export const LOCKDOWN_CONTENT: LockdownContent = {
       "prize": 200,
       "penalty": 100,
       "timeLimit": 60,
-      "description": "Domande serrate a cui rispondere solo con bugie: ogni errore è un punto. Vince chi ha meno punti la puntata da 200; chi sbaglia più di 2 volte paga 100 al Master.",
+      "description": "Rispondi solo con bugie alle domande serrate. Il pubblico vota chi se la cava meglio: chi vince incassa i 200 Lock-Euro. Le penalità le decide il Master.",
       "deckKey": "bugie",
       "subjective": true
     },
@@ -205,7 +205,7 @@ export const LOCKDOWN_CONTENT: LockdownContent = {
       "prize": 300,
       "penalty": 150,
       "timeLimit": 30,
-      "description": "Due squadre in catena con un solo telefono: la risposta di gruppo più veloce e giusta segna. Prima squadra a 3 risposte esatte porta in cassa 300 Lock-Euro; chi perde paga 150.",
+      "description": "Quiz di cultura generale a risposta multipla: chi risponde giusto incassa i 300 Lock-Euro. Le penalità le decide il Master.",
       "deckKey": "culturaGenerale",
       "subjective": false
     }
@@ -2195,6 +2195,28 @@ export const LOCKDOWN_CONTENT: LockdownContent = {
         "answers": ["Fosforo", "Ferro", "Fluoro", "Francio"],
         "correctIndex": 1
       }
+    ],
+    "posizioni": [
+      { "id": "ballo_lento", "label": "Ballo lento", "image": "/lockdown/sfumature/ballo_lento.jpg" },
+      { "id": "tango_dip", "label": "Inclinazione tango", "image": "/lockdown/sfumature/tango_dip.jpg" },
+      { "id": "schiena_schiena", "label": "Schiena a schiena", "image": "/lockdown/sfumature/schiena_schiena.jpg" },
+      { "id": "in_grembo", "label": "In grembo", "image": "/lockdown/sfumature/in_grembo.jpg" },
+      { "id": "fronte_fronte", "label": "Fronte a fronte", "image": "/lockdown/sfumature/fronte_fronte.jpg" },
+      { "id": "piggyback", "label": "Sulle spalle", "image": "/lockdown/sfumature/piggyback.jpg" },
+      { "id": "in_braccio", "label": "In braccio", "image": "/lockdown/sfumature/in_braccio.jpg" },
+      { "id": "mano_fianco", "label": "Mano sul fianco", "image": "/lockdown/sfumature/mano_fianco.jpg" },
+      { "id": "sussurro", "label": "Sussurro", "image": "/lockdown/sfumature/sussurro.jpg" },
+      { "id": "fragola", "label": "La fragola", "image": "/lockdown/sfumature/fragola.jpg" },
+      { "id": "benda", "label": "La benda", "image": "/lockdown/sfumature/benda.jpg" },
+      { "id": "selfie", "label": "Selfie di coppia", "image": "/lockdown/sfumature/selfie.jpg" },
+      { "id": "bordo_letto", "label": "Sul bordo del letto", "image": "/lockdown/sfumature/bordo_letto.jpg" },
+      { "id": "coccole", "label": "Coccole sul letto", "image": "/lockdown/sfumature/coccole.jpg" },
+      { "id": "abbraccio_dietro", "label": "Abbraccio da dietro", "image": "/lockdown/sfumature/abbraccio_dietro.jpg" },
+      { "id": "bacio_guancia", "label": "Bacio sulla guancia", "image": "/lockdown/sfumature/bacio_guancia.jpg" },
+      { "id": "baciamano", "label": "Baciamano", "image": "/lockdown/sfumature/baciamano.jpg" },
+      { "id": "guancia_guancia", "label": "Guancia a guancia", "image": "/lockdown/sfumature/guancia_guancia.jpg" },
+      { "id": "sui_gomiti", "label": "Sui gomiti", "image": "/lockdown/sfumature/sui_gomiti.jpg" },
+      { "id": "brindisi", "label": "Brindisi", "image": "/lockdown/sfumature/brindisi.jpg" }
     ]
   }
 };

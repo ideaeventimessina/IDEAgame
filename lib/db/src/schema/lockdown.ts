@@ -62,6 +62,8 @@ export interface LockdownContent {
     creaStoria: string[];   // parole per inventare la storia
     sesso: { question: string; answers: string[]; correctIndex: number }[];
     culturaGenerale: { question: string; answers: string[]; correctIndex: number }[];
+    /** 10 SFUMATURE: mazzo delle posizioni di coppia (pegno della coppia perdente). */
+    posizioni: { id: string; label: string; image: string }[];
   };
 }
 
@@ -114,6 +116,12 @@ export interface LockdownState {
     wordOptions?: string[];
     /** DOTTORE: giocatore sedato per QUESTA prova (non può vincere/rispondere). */
     sedatedPlayerId?: string;
+    /** PALESTRA (dadi): esiti dei lanci già fatti (max 3). */
+    rolls?: { d1: number; d2: number; sum: number; parity: "pari" | "dispari" }[];
+    /** PALESTRA: quanti lanci sono stati fatti (0..3). */
+    rollCount?: number;
+    /** 10 SFUMATURE: posizione di coppia pescata come pegno (la simula la coppia perdente). */
+    penitenza?: { label: string; image: string };
     [key: string]: unknown;
   } | null;
   dpcm: LockdownDpcm | null;

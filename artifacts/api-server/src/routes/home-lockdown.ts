@@ -16,7 +16,7 @@ import { emitToRoom } from "../socket";
 import {
   createLockdownState, enterRoom, applyAward, applyMulta,
   drawDpcm, accuseSpy, checkWin,
-  resolveObjective, castVote, resolveVotes, spySabotage,
+  resolveObjective, rollDice, castVote, resolveVotes, spySabotage,
   chooseIngredient, chooseWords, sedatePlayer, selfieBonus,
   setMarket, listCharacter, buyCharacter,
   LOCKDOWN_CONTENT,
@@ -225,15 +225,24 @@ router.post("/home/sessions/:id/lockdown/multa", async (req: Request, res: Respo
 /* ── POST /home/sessions/:id/lockdown/answer ───────────────────────────────── */
 router.post("/home/sessions/:id/lockdown/answer", async (req: Request, res: Response): Promise<void> => {
   const id = String(req.params["id"]);
-  const { playerId, answerIndex, text } = req.body as { playerId?: string; answerIndex?: number; text?: string };
+  const { playerId, answerIndex, text, bet } = req.body as { playerId?: string; answerIndex?: number; text?: string; bet?: number };
   if (!playerId) { res.status(400).json({ error: "playerId richiesto" }); return; }
   await applyAndSave(id, s => {
     if (!s.currentChallenge) return { state: s, error: "Nessuna sfida attiva" };
     if (s.currentChallenge.sedatedPlayerId === playerId) return { state: s, error: "😴 Sei stato sedato per questa prova" };
     const submissions = { ...((s.currentChallenge["submissions"] as Record<string, unknown> | undefined) ?? {}) };
-    submissions[playerId] = { answerIndex, text, ts: Date.now() };
+    // bet: posta della PALESTRA (pari/dispari). Numero finito >= 0, altrimenti 0.
+    const safeBet = typeof bet === "number" && Number.isFinite(bet) && bet > 0 ? Math.floor(bet) : 0;
+    submissions[playerId] = { answerIndex, text, bet: safeBet, ts: Date.now() };
     return { state: { ...s, currentChallenge: { ...s.currentChallenge, submissions } } };
   }, res);
+});
+
+/* ── POST /home/sessions/:id/lockdown/roll-dice ─────────────────────────────
+   PALESTRA: il Master lancia i dadi; risolve le puntate pari/dispari del lancio. */
+router.post("/home/sessions/:id/lockdown/roll-dice", async (req: Request, res: Response): Promise<void> => {
+  const id = String(req.params["id"]);
+  await applyAndSave(id, s => ({ state: rollDice(s) }), res);
 });
 
 /* ── POST /home/sessions/:id/lockdown/accuse ───────────────────────────────── */

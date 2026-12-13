@@ -3262,6 +3262,8 @@ type LockdownChallenge = {
   wordOptions?: string[];
   /** DOTTORE: giocatore sedato per questa prova. */
   sedatedPlayerId?: string;
+  /** 10 SFUMATURE: posizione pegno (immagine + nome). */
+  penitenza?: { label: string; image: string };
   [key: string]: unknown;
 };
 type LockdownState = {
@@ -3410,7 +3412,7 @@ const LOCK_SCENES: Record<string, string> = {
   gabinetto: 'scene-gabinetto.jpg',
   palestra: 'scene-palestra.jpg',
   ufficio: 'scene-ufficio.jpg',
-  dieci_sfumature: '',
+  dieci_sfumature: 'sfumature/scene_camera.jpg',
 };
 
 // subjective:true = sfida a GIUDIZIO (voto del pubblico); false = OGGETTIVA (l'app conosce la risposta).
@@ -3631,7 +3633,7 @@ function LockdownController({ payload, player, session }: {
   }, [on]);
 
   // Reset stato locale di risposta quando cambia sfida/fase.
-  const chKey = ls ? `${ls.roomIndex}:${ls.phase}:${ls.currentChallenge?.prompt ?? ''}` : '';
+  const chKey = ls ? `${ls.roomIndex}:${ls.phase}:${ls.currentChallenge?.prompt ?? ''}:${ls.currentChallenge?.rollCount ?? 0}` : '';
   useEffect(() => {
     setSent(false); setText(''); setWordSel([]); setDottoreOpen(false);
     setAccuseOpen(false); setAccuseSel(null); setRecipes(['', '', '']); setDiceBet(null); setTitleHold(false);
@@ -4208,6 +4210,18 @@ function LockdownController({ payload, player, session }: {
       {roomId !== 'studio' && ch.prompt && (promptInBox
         ? <div className="panel"><div className="sub" style={{ fontSize: 16, color: '#f3ead2', fontWeight: 700 }}>{ch.prompt}</div></div>
         : <div className="lead" style={{ fontSize: 16, color: '#f3ead2' }}>{ch.prompt}</div>)}
+      {/* 10 SFUMATURE — la posizione pegno che la coppia perdente dovrà simulare.
+          Card compatta (fascia bassa) per non far scrollare la schermata con le risposte. */}
+      {roomId === 'dieci_sfumature' && ch.penitenza && (
+        <div className="panel" style={{ padding: 8, display: 'flex', alignItems: 'center', gap: 10 }}>
+          <img src={ch.penitenza.image} alt={ch.penitenza.label}
+            style={{ width: 92, height: 60, objectFit: 'cover', borderRadius: 10, flex: '0 0 auto', boxShadow: 'inset 0 0 0 1px rgba(201,151,47,.4)' }} />
+          <div style={{ minWidth: 0 }}>
+            <div className="kick" style={{ margin: 0 }}>Pegno · chi perde simula</div>
+            <div className="sub" style={{ fontSize: 16, color: '#E2BD77', fontWeight: 700 }}>{ch.penitenza.label}</div>
+          </div>
+        </div>
+      )}
       {sent ? (
         <div className="flash" style={{ background: 'rgba(28,106,94,.3)', boxShadow: `inset 0 0 0 1.5px ${LOCK_TEAL}`, color: '#d5fff6' }}>✅ Risposta inviata!</div>
       ) : answerIsGrid ? (

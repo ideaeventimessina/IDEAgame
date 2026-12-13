@@ -60,6 +60,7 @@ interface ConsoleLS {
   players: ConsolePlayer[];
   masterBalance: number;
   currentRoomId: string | null;
+  currentChallenge?: { rollCount?: number;[k: string]: unknown } | null;
   votes?: Record<string, string>;
   tvView?: 'mappa' | 'classifica' | null;
   marketOpen?: boolean;
@@ -147,7 +148,11 @@ export default function LockdownMasterConsole({ ls, busy, subjective, post }: Pr
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         <button disabled={busy} onClick={() => void post('next-room')} style={secondary()}>▶︎ Prossima stanza</button>
         <button disabled={busy} onClick={() => void post('start-challenge')} style={gold()}>⚡ Via alla sfida</button>
-        {subjective ? (
+        {ls.currentRoomId === 'palestra' ? (
+          <button disabled={busy || (ls.currentChallenge?.rollCount ?? 0) >= 3} onClick={() => void post('roll-dice')} style={big('#1c6a5e', '#d5fff6')}>
+            🎲 Lancia i dadi ({ls.currentChallenge?.rollCount ?? 0}/3)
+          </button>
+        ) : subjective ? (
           <button disabled={busy || totalVotes === 0} onClick={() => void post('resolve-votes')} style={big('#1c6a5e', '#d5fff6')}>
             ✅ Assegna dai voti{totalVotes > 0 ? ` (${totalVotes})` : ''}
           </button>
