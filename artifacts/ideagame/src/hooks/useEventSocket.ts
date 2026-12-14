@@ -22,6 +22,10 @@ export function getSocket(): Socket {
   return _socket;
 }
 
+/** Per la pausa delle schede nascoste: agiscono solo se il collegamento esiste già. */
+export function scollegaSocket(): void { _socket?.disconnect(); }
+export function ricollegaSocket(): void { _socket?.connect(); }
+
 // Track which rooms we are currently subscribed to so we can re-join on reconnect
 const _rooms = new Set<string>();
 
