@@ -63,7 +63,7 @@ export const GIOCHI_ORBITA: GiocoOrbita[] = [
     perche: 'Video a schermo + sensore sul telefono, overlay stile Guitar Hero: è un numero da TV.' },
   { slug: 'lockdown', nome: 'Lockdown', famiglia: 'tv', colore: '#818CF8', stato: 'attivo',
     perche: 'Deduzione sociale: la villa e gli indizi vivono sul grande schermo, i ruoli sul telefono.' },
-  { slug: 'karaoke', nome: 'Karaoke', famiglia: 'tv', colore: '#FF2EA6', stato: 'attivo',
+  { slug: 'karaoke-battle', nome: 'Karaoke', famiglia: 'tv', colore: '#FF2EA6', stato: 'attivo',
     perche: 'Diventa sezione a sé ("palco elettrico"): testo che scorre in TV, microfono sul telefono.' },
   { slug: 'nomi-cose-citta', nome: 'Nomi Cose Città', famiglia: 'tv', colore: '#F97316', stato: 'in-arrivo',
     perche: 'Import: tabellone condiviso in TV, risposte dal telefono (multi-device QR/SSE).' },
@@ -90,7 +90,7 @@ export const GIOCHI_ORBITA: GiocoOrbita[] = [
 /** Icona (emoji) per ogni gioco. Fonte unica: la usano la home in orbita e la pagina host. */
 export const ICONE_GIOCHI: Record<string, string> = {
   'serata-live': '🎉', quizzone: '❓', saramusica: '🎵', 'sfida-ballo': '💃',
-  lockdown: '🔒', karaoke: '🎤', 'nomi-cose-citta': '✏️', 'gioco-coppie': '💞',
+  lockdown: '🔒', 'karaoke-battle': '🎤', 'nomi-cose-citta': '✏️', 'gioco-coppie': '💞',
   'parola-alle-spalle': '🗣️', 'adult-only': '🔥', biliardo: '🎱',
   'sport-arena': '⚽', 'casino-tavoli': '🎰', burraco: '🃏',
 };
