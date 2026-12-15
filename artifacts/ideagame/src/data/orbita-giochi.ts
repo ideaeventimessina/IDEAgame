@@ -1,0 +1,106 @@
+/* Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M */
+
+/* Tassonomia dei giochi IDEAgame per la NUOVA HOME ("home-orbita").
+   Jonny al centro, i giochi in orbita, divisi in 3 famiglie: APP / TV / TOUCHSCREEN.
+   Questo file è la FONTE UNICA della lista: la scena 3D e le future card leggono da qui.
+   NON è la lista di avvio partita (quella resta in HomeGame/HomeSetupPage): qui descriviamo
+   l'identità e l'appartenenza di ciascun gioco per il nuovo volto della home. */
+
+/** Le tre famiglie della nuova home.
+ *  - app:   il TELEFONO è il gioco (il contenuto vive sullo schermo di ciascun giocatore).
+ *  - tv:    il GRANDE SCHERMO è il palco/tabellone; il telefono è buzzer/controller.
+ *  - touch: UN SOLO dispositivo a sfioramento (monitor 80"/tavolo interattivo);
+ *           il telefono, se c'è, è solo una postazione di puntata. */
+export type FamigliaGioco = 'app' | 'tv' | 'touch';
+
+export type StatoGioco = 'attivo' | 'in-arrivo';
+
+export interface GiocoOrbita {
+  /** slug canonico già usato nel motore (dove esiste). */
+  slug: string;
+  /** nome mostrato. */
+  nome: string;
+  /** famiglia di appartenenza nella nuova home. */
+  famiglia: FamigliaGioco;
+  /** colore-accento del nodo in orbita (hex). */
+  colore: string;
+  /** già nel repo o in import. */
+  stato: StatoGioco;
+  /** rotta esistente, se raggiungibile oggi (solo informativa per la home). */
+  rotta?: string;
+  /** una riga di motivazione della famiglia. */
+  perche: string;
+}
+
+/** Metadati delle tre famiglie: etichetta, tagline e tinta della fascia orbitale. */
+export const FAMIGLIE: Record<FamigliaGioco, { etichetta: string; tagline: string; tinta: string }> = {
+  app: {
+    etichetta: 'Giochi APP',
+    tagline: 'Il telefono è il gioco',
+    tinta: '#8B9CFF', // periwinkle
+  },
+  tv: {
+    etichetta: 'Giochi TV',
+    tagline: 'Il grande schermo è il palco',
+    tinta: '#5EEAD4', // menta aurora
+  },
+  touch: {
+    etichetta: 'Giochi TOUCHSCREEN',
+    tagline: 'Un tavolo, si gioca col dito',
+    tinta: '#FFB37A', // ambra corallo
+  },
+};
+
+export const GIOCHI_ORBITA: GiocoOrbita[] = [
+  // ── Famiglia TV: lo spettacolo accade sul maxi-schermo ────────────────────────
+  { slug: 'serata-live', nome: 'Serata Live', famiglia: 'tv', colore: '#34D399', stato: 'attivo', rotta: '/home',
+    perche: 'Ex "Percorso a Risate": contenitore-show di gruppo, sfide e reazioni sul grande schermo.' },
+  { slug: 'quizzone', nome: 'Quizzone', famiglia: 'tv', colore: '#F5B642', stato: 'attivo',
+    perche: 'Domande sul maxi-schermo, buzzer sul telefono: la tensione è collettiva, sta in TV.' },
+  { slug: 'saramusica', nome: 'SaraMusica', famiglia: 'tv', colore: '#60A5FA', stato: 'attivo',
+    perche: 'Indovina la canzone: audio e tabellone sono un momento da palco condiviso.' },
+  { slug: 'sfida-ballo', nome: 'Sfida di Ballo', famiglia: 'tv', colore: '#A78BFA', stato: 'attivo',
+    perche: 'Video a schermo + sensore sul telefono, overlay stile Guitar Hero: è un numero da TV.' },
+  { slug: 'lockdown', nome: 'Lockdown', famiglia: 'tv', colore: '#818CF8', stato: 'attivo',
+    perche: 'Deduzione sociale: la villa e gli indizi vivono sul grande schermo, i ruoli sul telefono.' },
+  { slug: 'karaoke', nome: 'Karaoke', famiglia: 'tv', colore: '#FF2EA6', stato: 'attivo',
+    perche: 'Diventa sezione a sé ("palco elettrico"): testo che scorre in TV, microfono sul telefono.' },
+  { slug: 'nomi-cose-citta', nome: 'Nomi Cose Città', famiglia: 'tv', colore: '#F97316', stato: 'in-arrivo',
+    perche: 'Import: tabellone condiviso in TV, risposte dal telefono (multi-device QR/SSE).' },
+
+  // ── Famiglia APP: il telefono di ciascuno È il gioco ──────────────────────────
+  { slug: 'gioco-coppie', nome: 'Gioco delle Coppie', famiglia: 'app', colore: '#F472B6', stato: 'attivo',
+    perche: 'Memory card da scoprire sul proprio telefono: l\'azione è privata, in mano.' },
+  { slug: 'parola-alle-spalle', nome: 'Parola alle Spalle', famiglia: 'app', colore: '#22D3EE', stato: 'attivo',
+    perche: 'La parola appare sui telefoni degli altri: il gioco passa di schermo in schermo.' },
+  { slug: 'adult-only', nome: 'Adult Only', famiglia: 'app', colore: '#F87171', stato: 'attivo',
+    perche: 'Sfide osé 18+: contenuto riservato e personale, vive sul telefono, mai in TV.' },
+
+  // ── Famiglia TOUCHSCREEN: un solo dispositivo a sfioramento (80"/tavolo) ───────
+  { slug: 'biliardo', nome: 'Biliardo Club', famiglia: 'touch', colore: '#2DD4BF', stato: 'in-arrivo',
+    perche: 'Flagship: tavolo 3D su monitor 80", stecca dal telefono. Esperienza da sala, single-device.' },
+  { slug: 'sport-arena', nome: 'Sport Arena', famiglia: 'touch', colore: '#FACC15', stato: 'in-arrivo',
+    perche: 'Hub di 6 sport (padel/calcio/basket/nuoto/equitazione/ostacoli): single-device touch.' },
+  { slug: 'casino-tavoli', nome: 'Casinò · Tavoli', famiglia: 'touch', colore: '#4ADE80', stato: 'attivo', rotta: '/gestione/casino',
+    perche: 'Roulette/blackjack/7½/cavalli sugli 80": si tocca il tavolo, si punta dal telefono.' },
+  { slug: 'burraco', nome: 'Burraco', famiglia: 'touch', colore: '#38BDF8', stato: 'attivo', rotta: '/gestione/burraco',
+    perche: 'Gestionale tornei (regia + TV tavoli): postazione a sfioramento, estende il Gestione esistente.' },
+];
+
+/** Icona (emoji) per ogni gioco. Fonte unica: la usano la home in orbita e la pagina host. */
+export const ICONE_GIOCHI: Record<string, string> = {
+  'serata-live': '🎉', quizzone: '❓', saramusica: '🎵', 'sfida-ballo': '💃',
+  lockdown: '🔒', karaoke: '🎤', 'nomi-cose-citta': '✏️', 'gioco-coppie': '💞',
+  'parola-alle-spalle': '🗣️', 'adult-only': '🔥', biliardo: '🎱',
+  'sport-arena': '⚽', 'casino-tavoli': '🎰', burraco: '🃏',
+};
+
+/** Raggruppa i giochi per famiglia mantenendo l'ordine di dichiarazione. */
+export function giochiPerFamiglia(f: FamigliaGioco): GiocoOrbita[] {
+  return GIOCHI_ORBITA.filter((g) => g.famiglia === f);
+}
+
+/** Trova un gioco per slug. */
+export function giocoPerSlug(slug: string): GiocoOrbita | undefined {
+  return GIOCHI_ORBITA.find((g) => g.slug === slug);
+}

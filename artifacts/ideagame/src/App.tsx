@@ -35,6 +35,8 @@ import ProjectorStandby from "@/pages/ProjectorStandby";
 // ── Lazy imports: heavy pages loaded on demand ────────────────────────────────
 // Home Mode (the PS4 critical path)
 const HomeGame       = lazy(() => import("@/pages/HomeGame"));
+const HomeOrbita     = lazy(() => import("@/pages/HomeOrbita"));
+const GameHostPage   = lazy(() => import("@/pages/GameHostPage"));
 const HomeJoin       = lazy(() => import("@/pages/HomeJoin"));
 const UpgradeLive    = lazy(() => import("@/pages/UpgradeLive"));
 const HomeSetupPage  = lazy(() => import("@/pages/HomeSetupPage"));
@@ -189,6 +191,10 @@ function Router() {
         <Route path="/home-lobby/:code" component={HomeLobbyPage} />
         <Route path="/join/:code" component={JoinPage} />
         <Route path="/home" component={HomeGame} />
+        {/* NUOVA HOME (fondamenta, 2026-12-15): Jonny al centro + giochi in orbita.
+            Costruita ACCANTO alla home attuale, non la sostituisce. ART: docs/ART-home-orbita.md */}
+        <Route path="/home-orbita" component={HomeOrbita} />
+        <Route path="/host/:slug" component={GameHostPage} />
         <Route path="/home/join" component={HomeJoin} />
         <Route path="/gestione" component={GestioneHome} />
         <Route path="/gestione/burraco" component={GestioneBurraco} />

@@ -1,0 +1,16 @@
+{
+  "_autore": "Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M",
+  "name": "@workspace/pool-physics",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Motore fisico del biliardo (port 1:1 del Godot), TypeScript puro e deterministico.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test test/*.test.ts"
+  },
+  "author": "Andrea Gentile (C.f GNTNDR88S28F158M)"
+}

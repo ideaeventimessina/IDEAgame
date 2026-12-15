@@ -13,6 +13,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, Users, Loader2 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { ScreenFit } from '@/components/ScreenFit';
+import { giocoPerSlug } from '@/data/orbita-giochi';
 
 const BASE = (import.meta.env.BASE_URL as string) ?? '/';
 function pub(path: string) {
@@ -78,7 +79,7 @@ const LKD = {
 };
 
 // ── Background — SceneBg, con variante Lockdown (deco + sagoma villa) ──────────
-function SceneBg({ pulse, lkd = false }: { pulse: boolean; lkd?: boolean }) {
+function SceneBg({ pulse, lkd = false, tint = '#F5B642' }: { pulse: boolean; lkd?: boolean; tint?: string }) {
   if (lkd) {
     return (
       <div className="absolute inset-0 overflow-hidden pointer-events-none" style={{ zIndex: 0 }}>
@@ -131,36 +132,42 @@ function SceneBg({ pulse, lkd = false }: { pulse: boolean; lkd?: boolean }) {
   }
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none" style={{ zIndex: 0 }}>
+      {/* Fondale cosmico del planetario (identità della nuova home) */}
       <div className="absolute inset-0" style={{
-        background: 'radial-gradient(ellipse 130% 90% at 50% 100%,rgba(245,182,66,0.2) 0%,rgba(60,20,120,0.55) 30%,#030010 70%)',
+        background: `#070A1A url(${pub('/home-orbita-bg.png')}) center / cover no-repeat`,
+        opacity: 0.62,
+      }}/>
+      {/* Velo scuro + alone della TINTA del gioco dal basso */}
+      <div className="absolute inset-0" style={{
+        background: `radial-gradient(ellipse 130% 95% at 50% 100%, ${tint}33 0%, rgba(7,10,26,0.5) 40%, rgba(7,10,26,0.9) 80%)`,
         transition: 'opacity 0.4s',
       }}/>
-      {/* Cinematic light beams */}
+      {/* Fasci di luce nella tinta del gioco */}
       <div className="absolute" style={{
         left: '-8%', top: 0, width: '40%', height: '80%',
-        background: 'conic-gradient(from -6deg at 20% 0%,transparent 0deg,rgba(245,182,66,0.08) 16deg,transparent 32deg)',
+        background: `conic-gradient(from -6deg at 20% 0%,transparent 0deg,${tint}14 16deg,transparent 32deg)`,
         filter: 'blur(2px)',
       }}/>
       <div className="absolute" style={{
         right: '-8%', top: 0, width: '40%', height: '80%',
-        background: 'conic-gradient(from 6deg at 80% 0%,transparent 0deg,rgba(245,182,66,0.08) 16deg,transparent 32deg)',
+        background: `conic-gradient(from 6deg at 80% 0%,transparent 0deg,${tint}14 16deg,transparent 32deg)`,
         filter: 'blur(2px)',
       }}/>
       {/* Audience silhouette bar */}
       <svg className="absolute bottom-0 left-0 right-0 w-full" viewBox="0 0 1280 120"
-        preserveAspectRatio="none" style={{ height: 100, opacity: 0.45 }}>
+        preserveAspectRatio="none" style={{ height: 100, opacity: 0.4 }}>
         {Array.from({ length: 44 }).map((_, i) => {
           const x = i * (1280 / 44);
           const h = 40 + Math.sin(i * 1.5) * 16 + (i % 3) * 10;
-          return <ellipse key={i} cx={x + 14} cy={118 - h / 2} rx={8} ry={h / 2} fill="rgba(0,0,0,0.5)"/>;
+          return <ellipse key={i} cx={x + 14} cy={118 - h / 2} rx={8} ry={h / 2} fill="rgba(0,0,0,0.55)"/>;
         })}
       </svg>
-      {/* Stage floor glow line */}
+      {/* Linea a terra nella tinta del gioco */}
       <div className="absolute bottom-0 left-0 right-0" style={{
         height: 3,
-        background: 'linear-gradient(90deg,transparent,rgba(245,182,66,0.5),rgba(168,85,247,0.4),rgba(245,182,66,0.5),transparent)',
+        background: `linear-gradient(90deg,transparent,${tint}88,${tint},${tint}88,transparent)`,
       }}/>
-      {/* Join pulse overlay */}
+      {/* Join pulse overlay (tinta del gioco) */}
       <AnimatePresence>
         {pulse && (
           <motion.div
@@ -170,7 +177,7 @@ function SceneBg({ pulse, lkd = false }: { pulse: boolean; lkd?: boolean }) {
             exit={{ opacity: 0 }}
             transition={{ duration: 1.2, ease: 'easeOut' }}
             className="absolute inset-0"
-            style={{ background: 'radial-gradient(ellipse 60% 60% at 50% 50%,rgba(168,85,247,0.4),transparent)', pointerEvents: 'none' }}
+            style={{ background: `radial-gradient(ellipse 60% 60% at 50% 50%,${tint}66,transparent)`, pointerEvents: 'none' }}
           />
         )}
       </AnimatePresence>
@@ -340,6 +347,10 @@ export default function HomeLobbyPage() {
   const cfgMode = String(session.gameConfig?.mode ?? '');
   const isLkd = /lockdown/i.test(cfgMode) || selectedGames.some(g => /lockdown/i.test(g));
 
+  // ── Tinta del gioco in corso: la lobby cosmica si colora del gioco (nuova identità).
+  //    Più giochi (Serata Live) → oro del brand. Lockdown ha già il suo tema completo.
+  const tint = (selectedGames.length === 1 ? giocoPerSlug(selectedGames[0])?.colore : undefined) ?? '#F5B642';
+
   return (
     <div className="fixed inset-0 overflow-hidden"
       style={{ background: isLkd ? LKD.bg : '#030010',
@@ -351,7 +362,7 @@ export default function HomeLobbyPage() {
           @font-face{font-family:"Baskerville Lockdown";font-weight:700;src:url(${pub('/casino/libre-baskerville-latin-700-normal.woff2')}) format("woff2");font-display:swap}
         `}</style>
       )}
-      <SceneBg pulse={joinPulse} lkd={isLkd}/>
+      <SceneBg pulse={joinPulse} lkd={isLkd} tint={tint}/>
 
       {/* ── TOP BAR — minimal, non-distracting ─────────────────────────────── */}
       <div className="relative z-10 flex items-center justify-between"
