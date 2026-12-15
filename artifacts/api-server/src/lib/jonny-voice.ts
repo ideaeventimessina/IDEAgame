@@ -43,7 +43,7 @@ export const JONNY_SCRIPTS: Record<string, string> = {
   "gioco-coppie":
     "Gioco delle Coppie! Gira le carte e trova le coppie uguali prima degli altri. Occhio e memoria: chi ne trova di più conquista i punti.",
   "percorso-a-risate":
-    "Percorso a Risate! Prove, mimi e sfide assurde da fare tutti insieme. Ridere è garantito, la figuraccia pure. Pronti a mettervi in gioco?",
+    "Serata Live! Prove, mimi e sfide assurde da fare tutti insieme. Ridere è garantito, la figuraccia pure. Pronti a mettervi in gioco?",
   "adult-only":
     "Adult, solo per adulti coraggiosi! Sfide piccanti e domande senza filtri. Se ve la sentite, alzate la posta. Diciotto più, mi raccomando!",
   "karaoke-battle":

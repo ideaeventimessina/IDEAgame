@@ -275,7 +275,7 @@ function shuffleArr<T>(arr: T[]): T[] {
 
 // ─── DB Content Loaders (one per game) ────────────────────────────────────────
 
-/** 1. Percorso a Risate — carica step dal DB */
+/** 1. Serata Live — carica step dal DB */
 async function loadPercorsoRounds(): Promise<RoundPayload[]> {
   const [set] = await db.select().from(laughingPathSetsTable)
     .orderBy(desc(laughingPathSetsTable.createdAt)).limit(1);
@@ -3598,7 +3598,7 @@ export async function applyHomeResume(sessionId: string): Promise<boolean> {
   if (duel && duel["votingEndsAt"]) rp["duel"] = { ...duel, votingEndsAt: shift(duel["votingEndsAt"]) };
   delete rp["paused"]; delete rp["pausedAt"];
   await db.update(homeSessionsTable).set({ roundPayload: rp }).where(eq(homeSessionsTable.id, sessionId));
-  // Percorso a Risate: lo stato vive in gameConfig.risateState con timestamp propri.
+  // Serata Live: lo stato vive in gameConfig.risateState con timestamp propri.
   if (String(rp["mode"] ?? "") === "home-percorso") {
     const cfg = { ...((s.gameConfig ?? {}) as Record<string, unknown>) };
     const risate = cfg["risateState"] as Record<string, unknown> | undefined;

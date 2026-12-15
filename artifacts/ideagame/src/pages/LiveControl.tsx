@@ -237,7 +237,7 @@ export default function LiveControl() {
   const [coppieBusy, setCoppieBusy] = useState(false);
   const [coppieMsg, setCoppieMsg] = useState('');
 
-  // Percorso a Risate state
+  // Serata Live state
   const [percorsoSets, setPercorsoSets] = useState<PercorsoPathSet[]>([]);
   const [selectedPercorsoSetId, setSelectedPercorsoSetId] = useState('');
   const [percorsoState, setPercorsoState] = useState<PercorsoStateLC | null>(null);
@@ -2124,7 +2124,7 @@ export default function LiveControl() {
                       className="rounded-xl border border-border bg-background px-3 py-2 text-sm">
                       <option value="quizzone">Quizzone</option>
                       <option value="gioco-coppie">Gioco delle Coppie</option>
-                      <option value="percorso-a-risate">Percorso a Risate</option>
+                      <option value="percorso-a-risate">Serata Live</option>
                       <option value="adult-only">Adult Only</option>
                       <option value="sfida-ballo">Sfida di Ballo</option>
                       <option value="parola-alle-spalle">Parola alle Spalle</option>
@@ -2528,12 +2528,12 @@ export default function LiveControl() {
           </div>
         )}
 
-        {/* ─── Percorso a Risate panel ───────────────────────────────── */}
+        {/* ─── Serata Live panel ───────────────────────────────── */}
         {session?.gameSlug === 'percorso-a-risate' && (
           <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
             <div className="flex items-center gap-2">
               <span className="text-lg">🎭</span>
-              <div className="text-xs uppercase tracking-widest text-muted-foreground">Percorso a Risate</div>
+              <div className="text-xs uppercase tracking-widest text-muted-foreground">Serata Live</div>
               <a href={`${BASE}percorso-risate?s=${session.id}&e=${selectedEventId}`} target="_blank" rel="noopener noreferrer"
                 className="ml-auto flex items-center gap-1 text-xs text-primary hover:underline">
                 <ExternalLink className="h-3 w-3" /> Proiettore

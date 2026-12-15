@@ -33,7 +33,7 @@ async function apiFetch(path: string, opts?: RequestInit) {
 }
 
 const SLUG_LABELS: Record<string, string> = {
-  'percorso-a-risate': 'Percorso a Risate',
+  'percorso-a-risate': 'Serata Live',
   'gioco-coppie': 'Gioco delle Coppie',
   'quizzone': 'Quizzone',
   'adult-only': 'Adult Only',

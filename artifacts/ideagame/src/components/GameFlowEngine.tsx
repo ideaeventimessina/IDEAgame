@@ -47,7 +47,7 @@ export interface FlowPayload {
 export const FLOW_GAME_UI: Record<string, { color: string; glow: string; emoji: string; name: string }> = {
   'sfida-ballo':        { color: '#A78BFA', glow: '#C4B5FD', emoji: '💃', name: 'Sfida di Ballo' },
   'adult-only':         { color: '#F87171', glow: '#FCA5A5', emoji: '🔞', name: 'Adult Only' },
-  'percorso-a-risate':  { color: '#34D399', glow: '#6EE7B7', emoji: '😂', name: 'Percorso a Risate' },
+  'percorso-a-risate':  { color: '#34D399', glow: '#6EE7B7', emoji: '😂', name: 'Serata Live' },
   'karaoke-battle':     { color: '#FB923C', glow: '#FDBA74', emoji: '🎤', name: 'Karaoke Battle' },
   'freestyle-battle':   { color: '#22D3EE', glow: '#67E8F9', emoji: '🎧', name: 'Freestyle Battle' },
   'parola-alle-spalle': { color: '#22D3EE', glow: '#67E8F9', emoji: '💬', name: 'Parola alle Spalle' },

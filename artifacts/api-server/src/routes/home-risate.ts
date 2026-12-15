@@ -1,6 +1,6 @@
 /* Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M */
 
-/* ─── Home mode — Percorso a Risate: Missioni Improvvise v2 ─────────────────
+/* ─── Home mode — Serata Live: Missioni Improvvise v2 ─────────────────
    All endpoints are public (no requireAuth) because home sessions don't use
    tenant auth.  State lives in homeSessionsTable.gameConfig.risateState.
 ──────────────────────────────────────────────────────────────────────────── */

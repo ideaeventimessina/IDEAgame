@@ -47,7 +47,7 @@ const GAMES = [
   },
   {
     id: 'percorso-risate',
-    label: 'Percorso a Risate',
+    label: 'Serata Live',
     emoji: '⚡',
     route: '/admin/giochi/percorso-risate',
     desc: 'Set di sfide: mimo, ballo, veloce…',

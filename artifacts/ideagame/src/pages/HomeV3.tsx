@@ -15,7 +15,7 @@ interface Player { id: number; name: string; initials: string; score: number; de
 
 /* ─── mock data ──────────────────────────────────────────────── */
 const GAMES: Game[] = [
-  { slug: 'percorso',  label: 'Percorso a Risate', short: 'PERCORSO',  abbr: 'PR', color: '#7C3AED', glow: '#A855F7', desc: 'Sfide di gruppo a tappe epiche' },
+  { slug: 'percorso',  label: 'Serata Live', short: 'PERCORSO',  abbr: 'PR', color: '#7C3AED', glow: '#A855F7', desc: 'Sfide di gruppo a tappe epiche' },
   { slug: 'coppie',    label: 'Coppie',             short: 'COPPIE',    abbr: 'CO', color: '#DB2777', glow: '#F472B6', desc: 'Memory visivo per coppie' },
   { slug: 'quizzone',  label: 'Quizzone',           short: 'QUIZZONE',  abbr: 'QZ', color: '#D97706', glow: '#FBBF24', desc: 'Quiz a risposta rapida' },
   { slug: 'adult',     label: 'Adult Only',         short: 'ADULT',     abbr: '18', color: '#DC2626', glow: '#F87171', desc: 'Solo per adulti, 18+' },

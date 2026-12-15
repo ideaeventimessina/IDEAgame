@@ -23,7 +23,7 @@ const router: IRouter = Router();
 const _advanceLocks = new Set<string>();
 
 const BASE_PLAYLIST: EveningGame[] = [
-  { slug: "percorso-a-risate", label: "Percorso a Risate", emoji: "🎭", sessionId: null, status: "pending" },
+  { slug: "percorso-a-risate", label: "Serata Live", emoji: "🎭", sessionId: null, status: "pending" },
   { slug: "gioco-coppie",      label: "Gioco delle Coppie", emoji: "🃏", sessionId: null, status: "pending" },
   { slug: "quizzone",          label: "Quizzone",           emoji: "❓", sessionId: null, status: "pending" },
 ];

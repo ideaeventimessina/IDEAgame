@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 // ── Dati ────────────────────────────────────────────────────────────────────
 
 const MONDI = [
-  { num: '01', name: 'Percorso a Risate',   desc: 'Sfide esilaranti, prove assurde, risate infinite',     color: '#F5B642', dark: '#7a5200' },
+  { num: '01', name: 'Serata Live',   desc: 'Sfide esilaranti, prove assurde, risate infinite',     color: '#F5B642', dark: '#7a5200' },
   { num: '02', name: 'Gioco delle Coppie',  desc: 'Memoria, intesa e complicità tra squadre',              color: '#FF69B4', dark: '#8a1050' },
   { num: '03', name: 'Quizzone',            desc: 'Domande, nervi e chi sa di più trionfa',               color: '#60A5FA', dark: '#1040a0' },
   { num: '04', name: 'SaraMusica',          desc: 'Indovina il titolo prima che lo facciano gli altri',   color: '#34D399', dark: '#0a6040' },

@@ -63,7 +63,7 @@ interface HomePlayer {
 const AVATAR_COLORS = ['#F5B642','#FF69B4','#60A5FA','#A78BFA','#34D399','#F87171','#F472B6','#FB923C','#22D3EE','#4ADE80'];
 
 const GAME_INFO: Record<string, { name: string; emoji: string; color: string; icon: React.ReactNode }> = {
-  'percorso-a-risate':  { name:'Percorso a Risate',   emoji:'😂', color:'#34D399', icon:<Laugh className="h-5 w-5"/> },
+  'percorso-a-risate':  { name:'Serata Live',   emoji:'😂', color:'#34D399', icon:<Laugh className="h-5 w-5"/> },
   'gioco-coppie':       { name:'Gioco delle Coppie',  emoji:'💞', color:'#F472B6', icon:<Zap className="h-5 w-5"/> },
   'quizzone':           { name:'Quizzone',             emoji:'⭐', color:'#F5B642', icon:<Star className="h-5 w-5"/> },
   'saramusica':         { name:'SaraMusica',           emoji:'🎵', color:'#60A5FA', icon:<Music className="h-5 w-5"/> },

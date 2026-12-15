@@ -7,7 +7,7 @@ const SLUG_LABEL: Record<string, string> = {
   hub:               'Lobby / Selezione Giochi',
   quizzone:          'Quizzone',
   'gioco-coppie':    'Gioco delle Coppie',
-  'percorso-a-risate': 'Percorso a Risate',
+  'percorso-a-risate': 'Serata Live',
   'sfida-ballo':     'Sfida di Ballo',
   'saramusica':      'Saramusica',
   'adult-only':      'Adult Only',

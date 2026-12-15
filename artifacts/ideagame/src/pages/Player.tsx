@@ -886,7 +886,7 @@ export default function Player() {
 
 // ─── Between Games Screen ──────────────────────────────────────────────────────
 const GAME_NAMES: Record<string, string> = {
-  'percorso-a-risate': 'Percorso a Risate',
+  'percorso-a-risate': 'Serata Live',
   'gioco-coppie': 'Gioco delle Coppie',
   'adult-only': 'Adult Only',
   'sfida-ballo': 'Sfida di Ballo',

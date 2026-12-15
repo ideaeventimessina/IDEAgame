@@ -355,7 +355,7 @@ export default function PercorsoRisate() {
 
   /* ─── Render ──────────────────────────────────────────────────────────── */
   return (
-    <AdminLayout title="Percorso a Risate">
+    <AdminLayout title="Serata Live">
 
       {/* ── Step editor modal ─────────────────────────────────────────── */}
       <AnimatePresence>
@@ -463,7 +463,7 @@ export default function PercorsoRisate() {
       </AnimatePresence>
 
       <div className="mb-6">
-        <JonnyGenerateBanner gameSlug="percorso-a-risate" gameLabel="Percorso a Risate" />
+        <JonnyGenerateBanner gameSlug="percorso-a-risate" gameLabel="Serata Live" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[340px_1fr]">

@@ -1,6 +1,6 @@
 /* Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M */
 
-/* Scritture contemporanee nei giochi Home (Percorso a Risate, Karaoke).
+/* Scritture contemporanee nei giochi Home (Serata Live, Karaoke).
    Un "database" in memoria con la stessa semantica del backend vero:
    - VECCHIO modo (com'era prima): leggi game_config → attesa → riscrivi tutto;
    - NUOVO modo: mutaStatoHome (lock di riga + scrittura della sola chiave).

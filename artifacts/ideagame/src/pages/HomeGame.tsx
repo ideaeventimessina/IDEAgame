@@ -74,7 +74,7 @@ type TabooAlarmEvent = { playerId: string; nickname: string; round: number; time
 const ALL_GAMES = [
   {
     slug: 'percorso-a-risate',
-    name: 'Percorso a Risate',
+    name: 'Serata Live',
     icon: <Laugh className="h-7 w-7" />,
     emoji: '😂',
     color: '#34D399',
@@ -3615,7 +3615,7 @@ function PercorsoBoard({ sessionId, payload, onReveal, players, onScore }: {
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
         className="flex flex-col items-center gap-6 text-center">
         <div className="text-6xl">🎭</div>
-        <div className="text-display text-4xl font-black text-white">Percorso a Risate</div>
+        <div className="text-display text-4xl font-black text-white">Serata Live</div>
         <div className="text-sm text-white/45">10 Missioni Improvvise • tutti sul telefono</div>
         {msg && <div className="text-xs text-red-400">{msg}</div>}
         <button onClick={() => void initRisate()} disabled={busy}
@@ -3713,7 +3713,7 @@ function PercorsoBoard({ sessionId, payload, onReveal, players, onScore }: {
           className="flex flex-col items-center gap-6 w-full">
           <div style={{ fontSize: 104, lineHeight: 1 }}>🎭</div>
           <div className="text-display font-black text-white" style={{ fontSize: 60, lineHeight: 1.02, textShadow: `0 0 40px ${PERCORSO_ACCENT}55` }}>
-            Percorso a Risate
+            Serata Live
           </div>
           <div className="text-white/70 max-w-4xl leading-snug" style={{ fontSize: 26 }}>
             10 missioni improvvise: mimo, sfide, scioglilingua, dichiarazioni assurde.

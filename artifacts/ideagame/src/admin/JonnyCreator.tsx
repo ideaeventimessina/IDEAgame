@@ -36,7 +36,7 @@ interface Generation {
 }
 
 const GAMES = [
-  { slug: 'percorso-a-risate',  label: 'Percorso a Risate',  emoji: '🏃' },
+  { slug: 'percorso-a-risate',  label: 'Serata Live',  emoji: '🏃' },
   { slug: 'quizzone',           label: 'Quizzone',           emoji: '🧠' },
   { slug: 'gioco-delle-coppie', label: 'Gioco delle Coppie', emoji: '💑' },
   { slug: 'adult-only',         label: 'Adult Only',         emoji: '🔞' },

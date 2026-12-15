@@ -7,7 +7,7 @@ import type {
 
 export const GAMES: Game[] = [
   {
-    id: 'g1', slug: 'percorso-a-risate', name: 'Percorso a Risate',
+    id: 'g1', slug: 'percorso-a-risate', name: 'Serata Live',
     tagline: 'Il grande percorso a sfide su schermo gigante.',
     accentColor: '#F5B642', icon: 'route', enabled: true,
     settings: { rounds: 6, timeLimit: 45, scoringWeight: 1 }

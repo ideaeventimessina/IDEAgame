@@ -59,7 +59,7 @@ const GAME_ORDER: { slug: string; label: string; emoji: string; color: string; s
     ],
   },
   {
-    slug: 'percorso-risate', label: 'Percorso a Risate', emoji: '⚡', color: '#F59E0B',
+    slug: 'percorso-risate', label: 'Serata Live', emoji: '⚡', color: '#F59E0B',
     slots: [
       { key: 'red_alarm',        label: 'Red alarm sound',           type: 'youtube', icon: '🚨', hint: 'URL YouTube — allarme rosso sfida' },
       { key: 'laugh_track',      label: 'Laugh track',               type: 'youtube', icon: '😂', hint: 'URL YouTube — risate pubblico' },

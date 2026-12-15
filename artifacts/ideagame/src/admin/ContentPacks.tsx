@@ -51,7 +51,7 @@ const GAME_SLUGS = [
   { value: "parola-alle-spalle", label: "💬 Parola alle Spalle" },
   { value: "quizzone",          label: "🎯 Quizzone" },
   { value: "gioco-coppie",      label: "🃏 Gioco delle Coppie" },
-  { value: "percorso-a-risate", label: "🎭 Percorso a Risate" },
+  { value: "percorso-a-risate", label: "🎭 Serata Live" },
   { value: "adult-only",        label: "🔥 Adult Only" },
   { value: "karaoke-battle",    label: "🎤 Karaoke Battle" },
   { value: "sfida-ballo",       label: "💃 Sfida di Ballo" },

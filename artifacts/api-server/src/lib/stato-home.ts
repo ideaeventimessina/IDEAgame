@@ -1,7 +1,7 @@
 /* Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M */
 
 /* ─── Stato dei giochi Home: mutazioni SERIALIZZATE ────────────────────────────
-   Percorso a Risate e Karaoke tenevano il loro stato dentro game_config e lo
+   Serata Live e Karaoke tenevano il loro stato dentro game_config e lo
    aggiornavano così: leggi la sessione → calcola → riscrivi TUTTO game_config.
    Due richieste sovrapposte (due voti, un voto e il timer, tanti tocchi su
    /react) leggevano la stessa copia e l'ultima a scrivere cancellava l'altra:

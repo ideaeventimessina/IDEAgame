@@ -1,6 +1,6 @@
 /* Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M */
 
-/* Percorso a Risate: chi entra a missioni già iniziate prende i punti delle
+/* Serata Live: chi entra a missioni già iniziate prende i punti delle
    missioni successive.  pnpm --filter @workspace/api-server test */
 
 import { test } from "node:test";

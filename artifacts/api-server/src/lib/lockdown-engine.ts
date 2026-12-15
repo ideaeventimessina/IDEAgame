@@ -4,7 +4,7 @@
    Pure logic over LockdownState: no DB, no Express. The home-mode route
    (home-lockdown.ts) imports this and only differs in WHERE it stores/emits
    the state (home_sessions.gameConfig.lockdownState), exactly like the
-   Percorso a Risate engine.  Every function returns a NEW state (immutable).
+   Serata Live engine.  Every function returns a NEW state (immutable).
 ──────────────────────────────────────────────────────────────────────────── */
 
 import type {

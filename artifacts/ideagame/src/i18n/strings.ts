@@ -53,7 +53,7 @@ export const STRINGS: Record<Locale, Record<string, string>> = {
     'admin.system': 'Sistema',
     'admin.card_sets': 'Deck di gioco',
     'admin.quiz_packs': 'Quiz AI',
-    'admin.percorso_risate': 'Percorso a Risate',
+    'admin.percorso_risate': 'Serata Live',
     'admin.adult_only': 'Adult Only 🔞',
     'admin.sfida_ballo': 'Sfida di Ballo 💃',
     'admin.parola_alle_spalle': 'Parola alle Spalle 🙈',

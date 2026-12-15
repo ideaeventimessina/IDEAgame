@@ -32,7 +32,7 @@ const MOCK_PLAYERS: MockPlayer[] = [
 ];
 
 const GAMES: Game[] = [
-  { slug: 'percorso-a-risate', label: 'Percorso a Risate', emoji: '🎲', desc: 'Sfide di gruppo a tappe', color: '#7C3AED', img: '/challenges/sfida.png' },
+  { slug: 'percorso-a-risate', label: 'Serata Live', emoji: '🎲', desc: 'Sfide di gruppo a tappe', color: '#7C3AED', img: '/challenges/sfida.png' },
   { slug: 'gioco-coppie',      label: 'Gioco delle Coppie', emoji: '🃏', desc: 'Memory di coppia visivo',  color: '#DB2777', img: '/challenges/coppia.png' },
   { slug: 'quizzone',          label: 'Quizzone',           emoji: '❓', desc: 'Quiz a risposta rapida',   color: '#D97706', img: '/challenges/domanda.png' },
   { slug: 'adult-only',        label: 'Adult Only',         emoji: '🔥', desc: 'Solo per adulti 18+',      color: '#DC2626', img: '/challenges/reazione.png' },

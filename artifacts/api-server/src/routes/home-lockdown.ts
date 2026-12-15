@@ -3,7 +3,7 @@
 /* ─── Home mode — Lockdown BoardGame v1 (Master + Lock-Euro) ─────────────────
    Tutti gli endpoint sono pubblici (niente requireAuth): le sessioni home non
    usano l'auth tenant.  Lo stato vive in homeSessionsTable.gameConfig.lockdownState,
-   esattamente come RisateState per il Percorso a Risate.
+   esattamente come RisateState per il Serata Live.
    La SPIA non viene MAI mandata ai client finché spyRevealed non è true:
    ogni payload emesso/risposto passa da redact().
 ──────────────────────────────────────────────────────────────────────────── */

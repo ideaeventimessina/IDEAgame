@@ -38,7 +38,7 @@ const GAMES: Record<string, { label: string; emoji: string; color: string; desc:
     themes: ['Cinema', 'Animali', 'Cibo italiano', 'Sport', 'Celebrity', 'Oggetti casa', 'Professioni', 'Custom'],
   },
   'percorso-risate': {
-    label: 'Percorso a Risate',
+    label: 'Serata Live',
     emoji: '⚡',
     color: '#F59E0B',
     desc: 'Set di sfide: mimo, ballo, veloce…',

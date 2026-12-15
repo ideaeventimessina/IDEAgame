@@ -48,7 +48,7 @@ function promptFor(req: GenerateRequest): string {
     case "parola-alle-spalle":
       return `Gioco italiano "Parola alle Spalle". Genera ${count} schede a tema "${themeName}", difficoltà ${diffLabel}.\nOgni item: {"word":"PAROLA","category":"Categoria","tabooWords":["p1","p2","p3","p4","p5"]}\nSolo JSON array valido.`;
     case "percorso-risate":
-      return `Game show italiano "Percorso a Risate". Genera ${count} sfide a tema "${themeName}", difficoltà ${diffLabel}.\nTipi: sfida, domanda, mimo, ballo, veloce, coppia, reazione, fantasia.\nOgni item: {"type":"sfida","text":"...","points":100,"timeLimit":60}\nSolo JSON array valido.`;
+      return `Game show italiano "Serata Live". Genera ${count} sfide a tema "${themeName}", difficoltà ${diffLabel}.\nTipi: sfida, domanda, mimo, ballo, veloce, coppia, reazione, fantasia.\nOgni item: {"type":"sfida","text":"...","points":100,"timeLimit":60}\nSolo JSON array valido.`;
     case "karaoke-battle":
       return `DJ karaoke italiano. Genera ${count} canzoni a tema "${themeName}", difficoltà ${diffLabel}.\nOgni item: {"title":"Titolo","artist":"Artista","year":2005,"genre":"pop","youtubeSearch":"artista titolo karaoke"}\nSolo JSON array valido.`;
     case "card-sets":

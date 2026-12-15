@@ -18,7 +18,7 @@ interface Player { id:number; name:string; score:number; delta:number; }
 /* ─── data ───────────────────────────────────────── */
 const GAMES: Game[] = [
   { slug:'freestyle', label:'Freestyle Battle',   short:'FREESTYLE', color:'#E6A800', glow:'#FFD040', desc:'Creatività senza limiti — ogni risposta vale',       players:'2-20', diff:'Facile' },
-  { slug:'percorso',  label:'Percorso a Risate',  short:'PERCORSO',  color:'#7C3AED', glow:'#A855F7', desc:'Sfide a tappe — supera ogni livello del percorso',   players:'4-20', diff:'Media'  },
+  { slug:'percorso',  label:'Serata Live',  short:'PERCORSO',  color:'#7C3AED', glow:'#A855F7', desc:'Sfide a tappe — supera ogni livello del percorso',   players:'4-20', diff:'Media'  },
   { slug:'coppie',    label:'Gioco delle Coppie', short:'COPPIE',    color:'#CC2244', glow:'#F472B6', desc:'Memory visivo per squadre — trova la coppia giusta', players:'4-16', diff:'Media'  },
   { slug:'quizzone',  label:'Quizzone',           short:'QUIZZONE',  color:'#E87E04', glow:'#FBBF24', desc:'Quiz rapido — chi risponde prima vince il punto',    players:'2-20', diff:'Media'  },
   { slug:'adult',     label:'Adult Only 🔥',      short:'ADULT',     color:'#CC3300', glow:'#F97316', desc:'Sfide piccanti — solo per adulti 18+',               players:'4-16', diff:'Alta'   },

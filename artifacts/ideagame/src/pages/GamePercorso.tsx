@@ -402,7 +402,7 @@ export default function GamePercorso() {
               <img src="/logo.png" alt="" className="h-4 w-4 object-contain" />
             </button>
             <div>
-              <div className="text-xs uppercase tracking-[0.3em]" style={{ color: `${T.accent}88` }}>Percorso a Risate</div>
+              <div className="text-xs uppercase tracking-[0.3em]" style={{ color: `${T.accent}88` }}>Serata Live</div>
               <div className="text-sm font-black text-white/80">{state.setName}</div>
             </div>
           </div>

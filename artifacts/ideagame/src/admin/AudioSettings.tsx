@@ -77,7 +77,7 @@ const MUSIC_SLOTS: { key: keyof MusicPaths; label: string; icon: string; fallbac
   { key: 'lobby',              label: 'Lobby / Home (sottofondo principale)', icon: '🏠', fallback: '/audio/jonny-world/global/lobby_loop.mp3' },
   { key: 'quizzone',           label: 'Quizzone',                             icon: '❓', fallback: '/audio/jonny-world/quizzone/round_loop.mp3' },
   { key: 'sfida-ballo',        label: 'Sfida di Ballo',                       icon: '💃', fallback: '/audio/jonny-world/sfida-ballo/round_loop.mp3' },
-  { key: 'percorso-a-risate',  label: 'Percorso a Risate (generale)',         icon: '⚡', fallback: '/audio/jonny-world/percorso-a-risate/round_loop.mp3' },
+  { key: 'percorso-a-risate',  label: 'Serata Live (generale)',         icon: '⚡', fallback: '/audio/jonny-world/percorso-a-risate/round_loop.mp3' },
   { key: 'gioco-coppie',       label: 'Gioco delle Coppie',                   icon: '🃏', fallback: '/audio/jonny-world/gioco-coppie/tension_loop.mp3' },
   { key: 'adult-only',         label: 'Adult Only (18+)',                      icon: '🔞', fallback: '' },
   { key: 'karaoke-battle',     label: 'Karaoke Battle',                       icon: '🎤', fallback: '' },
@@ -449,13 +449,13 @@ export default function AudioSettingsPage() {
           </div>
         </section>
 
-        {/* ── Percorso a Risate — sfide ─────────────────────────────────────── */}
+        {/* ── Serata Live — sfide ─────────────────────────────────────── */}
         <section className="space-y-4">
           <div className="flex items-center gap-3">
             <span className="text-xl">⚡</span>
             <div>
               <div className="font-black uppercase tracking-widest text-sm" style={{ color: '#F5B642' }}>
-                Percorso a Risate — per tipo di sfida
+                Serata Live — per tipo di sfida
               </div>
               <div className="text-xs text-muted-foreground mt-0.5">
                 Musica personalizzata per ogni tipo di sfida. Lascia vuoto per usare il sottofondo generale del Percorso.

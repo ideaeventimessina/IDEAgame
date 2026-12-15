@@ -66,7 +66,7 @@ const GAME_LABELS: Record<string, string> = {
   quizzone: 'Quizzone',
   'gioco-coppie': 'Gioco delle Coppie',
   'gioco-delle-coppie': 'Gioco delle Coppie',
-  'percorso-a-risate': 'Percorso a Risate',
+  'percorso-a-risate': 'Serata Live',
   'adult-only': 'Adult Only',
   'sfida-ballo': 'Sfida di Ballo',
   'parola-alle-spalle': 'Parola alle Spalle',

@@ -43,7 +43,7 @@ const MOODS: { key: string; emoji: string; label: string }[] = [
 
 const GAMES: { slug: string; label: string }[] = [
   { slug: 'global',             label: '🌐 Globale (tutti i giochi)' },
-  { slug: 'percorso-a-risate',  label: '😂 Percorso a Risate' },
+  { slug: 'percorso-a-risate',  label: '😂 Serata Live' },
   { slug: 'gioco-coppie',       label: '👫 Gioco delle Coppie' },
   { slug: 'quizzone',           label: '🧠 Quizzone' },
   { slug: 'adult-only',         label: '🔞 Adult Only' },

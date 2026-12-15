@@ -34,7 +34,7 @@ async function main() {
 
   // Games
   await db.insert(gamesTable).values([
-    { slug: "percorso-a-risate", name: "Percorso a Risate", tagline: "A laughing obstacle course on the big screen.", accentColor: "#F5B642", icon: "route", settings: { rounds: 6, timeLimit: 45, scoringWeight: 1 } },
+    { slug: "percorso-a-risate", name: "Serata Live", tagline: "A laughing obstacle course on the big screen.", accentColor: "#F5B642", icon: "route", settings: { rounds: 6, timeLimit: 45, scoringWeight: 1 } },
     { slug: "gioco-delle-coppie", name: "Gioco delle Coppie", tagline: "How well do you really know each other?", accentColor: "#E84A8E", icon: "heart", settings: { rounds: 5, timeLimit: 30, scoringWeight: 1 } },
     { slug: "quizzone", name: "Quizzone", tagline: "The flagship trivia showdown.", accentColor: "#5BC0EB", icon: "brain", settings: { rounds: 10, timeLimit: 25, scoringWeight: 1.2 } },
     { slug: "saramusica", name: "SaraMusica", tagline: "Name the tune. Win the room.", accentColor: "#9B5DE5", icon: "music", settings: { rounds: 8, timeLimit: 20, scoringWeight: 1.1 } },
