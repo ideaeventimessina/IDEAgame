@@ -7715,6 +7715,11 @@ function CoppieBoard({ payload, onNext, sessionId, players }: { payload: Record<
 
 const KK = '#FB923C';
 const KK2 = '#ea580c';
+// Identità "palco elettrico" (schermate SENZA video: coda, voto, premi).
+const K_MAG = '#FF2EA6';   // neon magenta
+const K_CYAN = '#27E7FF';  // neon ciano
+const K_GOLD = '#F5C877';  // spot oro
+const K_PALCO_BG = `${(import.meta.env.BASE_URL as string) ?? '/'}karaoke/palco-bg.png`.replace(/([^:])\/\//g, '$1/');
 const apiFetch = (path: string, body?: unknown) =>
   fetch(`${(import.meta.env.BASE_URL as string) ?? '/'}api${path}`.replace(/\/\//g,'/'),
     { method: body !== undefined ? 'POST' : 'GET', credentials: 'include',
@@ -8042,92 +8047,95 @@ function KaraokeLiveBoard({ sessionId, state, players }: {
   if (s.karaokePhase === 'queue_open') {
     const nextSinger = waitingQueue[0];
     return (
-      <div className="flex flex-col h-full gap-5 p-6">
+      <div className="relative w-full overflow-hidden" style={{ aspectRatio: '16 / 9', background: `#0E0618 url(${K_PALCO_BG}) center/cover no-repeat`, fontFamily: "'Outfit',system-ui,sans-serif" }}>
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(14,6,24,0.55) 0%, rgba(14,6,24,0.80) 100%)' }} />
         {barraMista}
-        <div className="flex items-center justify-between shrink-0">
-          <div>
-            <div className="text-xs font-black uppercase tracking-widest" style={{ color: KK }}>🎤 Karaoke Live</div>
-            <div className="text-display text-3xl font-black text-white mt-1">Coda aperta</div>
-          </div>
-          <div className="flex items-center gap-4">
-            <div className="rounded-2xl px-4 py-3 text-center" style={{ background: `${KK}15`, border: `1px solid ${KK}35` }}>
-              <div className="text-xs text-white/40 mb-1">Tempo sessione</div>
-              <div className="text-display text-2xl font-black tabular-nums" style={{ color: KK }}>{formatCountdown(remaining)}</div>
+        <div className="relative z-10 flex flex-col h-full gap-4 p-7">
+          <div className="flex items-center justify-between shrink-0">
+            <div>
+              <div className="text-xs font-black uppercase tracking-[0.2em]" style={{ color: K_CYAN }}>🎤 Karaoke Live</div>
+              <div className="text-display text-4xl font-black text-white mt-1" style={{ textShadow: `0 0 30px ${K_MAG}66` }}>Coda aperta</div>
             </div>
-            <div className="rounded-2xl px-4 py-3 text-center" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)' }}>
-              <div className="text-xs text-white/40 mb-1">In coda</div>
-              <div className="text-display text-2xl font-black text-white">{waitingQueue.length}</div>
-            </div>
-          </div>
-        </div>
-
-        {nextSinger ? (
-          <div className="rounded-3xl p-5" style={{ background: `${KK}15`, border: `2px solid ${KK}55` }}>
-            <div className="text-xs font-black uppercase tracking-widest mb-2" style={{ color: `${KK}aa` }}>Prossimo cantante</div>
-            <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-full flex items-center justify-center text-xl font-black text-black"
-                style={{ background: nextSinger.avatarColor }}>
-                {nextSinger.nickname[0]?.toUpperCase()}
+            <div className="flex items-center gap-3">
+              <div className="rounded-2xl px-5 py-3 text-center" style={{ background: 'rgba(6,10,22,0.55)', border: `1px solid ${K_CYAN}55`, backdropFilter: 'blur(6px)' }}>
+                <div className="text-[11px] text-white/45 mb-1 tracking-widest">TEMPO</div>
+                <div className="text-display text-2xl font-black tabular-nums" style={{ color: K_CYAN }}>{formatCountdown(remaining)}</div>
               </div>
-              <div>
-                <div className="text-display text-2xl font-black text-white">{nextSinger.nickname}</div>
-                <div className="text-sm text-white/55">{nextSinger.title}</div>
+              <div className="rounded-2xl px-5 py-3 text-center" style={{ background: 'rgba(6,10,22,0.55)', border: `1px solid ${K_MAG}55`, backdropFilter: 'blur(6px)' }}>
+                <div className="text-[11px] text-white/45 mb-1 tracking-widest">IN CODA</div>
+                <div className="text-display text-2xl font-black" style={{ color: K_MAG }}>{waitingQueue.length}</div>
               </div>
-              <button onClick={() => void post('/karaoke/start-next')}
-                className="ml-auto flex items-center gap-2 rounded-2xl px-6 py-3 font-black text-black"
-                style={{ background: `linear-gradient(135deg,${KK},${KK2})`, boxShadow: `0 0 30px ${KK}55` }}>
-                <Play className="h-5 w-5"/> Inizia
-              </button>
             </div>
           </div>
-        ) : (
-          <div className="rounded-3xl p-8 text-center" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)' }}>
-            <div className="text-4xl mb-3">📱</div>
-            <div className="text-xl font-bold text-white/60">Dai giocatori, cercate e prenotate il vostro brano!</div>
-          </div>
-        )}
 
-        {waitingQueue.length > 0 && (
-          <div className="flex-1 overflow-hidden rounded-2xl border border-white/10" style={{ background: 'rgba(255,255,255,0.03)' }}>
-            <div className="p-3 border-b border-white/08">
-              <div className="text-xs font-black uppercase tracking-widest text-white/35">Coda ({waitingQueue.length})</div>
+          {nextSinger ? (
+            <div className="rounded-3xl p-5" style={{ background: `linear-gradient(135deg, rgba(255,46,166,0.18), rgba(39,231,255,0.08))`, border: `2px solid ${K_MAG}`, boxShadow: `0 0 40px ${K_MAG}33` }}>
+              <div className="text-xs font-black uppercase tracking-[0.18em] mb-2" style={{ color: `${K_MAG}dd` }}>★ Prossimo sul palco</div>
+              <div className="flex items-center gap-4">
+                <div className="h-14 w-14 rounded-full flex items-center justify-center text-2xl font-black text-black"
+                  style={{ background: nextSinger.avatarColor, boxShadow: `0 0 24px ${nextSinger.avatarColor}` }}>
+                  {nextSinger.nickname[0]?.toUpperCase()}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-display text-2xl font-black text-white truncate">{nextSinger.nickname}</div>
+                  <div className="text-sm text-white/60 truncate">🎤 {nextSinger.title}</div>
+                </div>
+                <button onClick={() => void post('/karaoke/start-next')}
+                  className="ml-auto flex items-center gap-2 rounded-2xl px-7 py-3.5 font-black text-black"
+                  style={{ background: `linear-gradient(135deg,${K_MAG},${K_CYAN})`, boxShadow: `0 0 30px ${K_MAG}66` }}>
+                  <Play className="h-5 w-5"/> Inizia
+                </button>
+              </div>
             </div>
-            <div className="overflow-y-auto max-h-48 divide-y divide-white/05">
-              {waitingQueue.map((item, i) => (
-                <div key={item.id} className="flex items-center gap-3 px-4 py-3">
-                  <span className="text-xs text-white/25 w-5">{i + 1}</span>
-                  <div className="h-8 w-8 rounded-full flex items-center justify-center text-sm font-black text-black"
-                    style={{ background: item.avatarColor }}>{item.nickname[0]?.toUpperCase()}</div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-bold text-white truncate">{item.nickname}</div>
-                    <div className="text-xs text-white/40 truncate">{item.title}</div>
-                  </div>
-                  {item.estimatedStartAt && (
-                    <div className="text-xs text-white/30 shrink-0">
-                      ~{new Date(item.estimatedStartAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}
+          ) : (
+            <div className="rounded-3xl p-8 text-center" style={{ background: 'rgba(6,10,22,0.5)', border: `1px solid ${K_CYAN}33` }}>
+              <div className="text-5xl mb-3">📱</div>
+              <div className="text-xl font-bold text-white/70">Dai telefoni, cercate e prenotate il vostro brano!</div>
+            </div>
+          )}
+
+          {waitingQueue.length > 0 && (
+            <div className="flex-1 overflow-hidden rounded-2xl" style={{ background: 'rgba(6,10,22,0.45)', border: '1px solid rgba(255,255,255,0.1)' }}>
+              <div className="p-3 border-b border-white/10">
+                <div className="text-xs font-black uppercase tracking-[0.18em] text-white/45">Coda · {waitingQueue.length}</div>
+              </div>
+              <div className="overflow-y-auto max-h-44 divide-y divide-white/5">
+                {waitingQueue.map((item, i) => (
+                  <div key={item.id} className="flex items-center gap-3 px-4 py-2.5">
+                    <span className="text-xs w-5" style={{ color: i === 0 ? K_MAG : 'rgba(255,255,255,0.25)' }}>{i + 1}</span>
+                    <div className="h-8 w-8 rounded-full flex items-center justify-center text-sm font-black text-black"
+                      style={{ background: item.avatarColor }}>{item.nickname[0]?.toUpperCase()}</div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-bold text-white truncate">{item.nickname}</div>
+                      <div className="text-xs text-white/45 truncate">{item.title}</div>
                     </div>
-                  )}
-                </div>
-              ))}
+                    {item.estimatedStartAt && (
+                      <div className="text-xs text-white/35 shrink-0">
+                        ~{new Date(item.estimatedStartAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {sortedResults.length > 0 && (
-          <div className="shrink-0">
-            <div className="text-xs font-black uppercase tracking-widest text-white/30 mb-2">Classifica live</div>
-            <div className="flex gap-2 flex-wrap">
-              {sortedResults.slice(0, 5).map((r, i) => (
-                <div key={r.queueItemId} className="rounded-xl px-3 py-2 flex items-center gap-2"
-                  style={{ background: `${KK}12`, border: `1px solid ${KK}30` }}>
-                  <span className="text-xs text-white/30">{i + 1}.</span>
-                  <span className="text-sm font-bold text-white">{r.nickname}</span>
-                  <span className="text-sm font-black tabular-nums" style={{ color: KK }}>{r.score}</span>
-                </div>
-              ))}
+          {sortedResults.length > 0 && (
+            <div className="shrink-0">
+              <div className="text-xs font-black uppercase tracking-[0.18em] text-white/40 mb-2">🏆 Classifica live</div>
+              <div className="flex gap-2 flex-wrap">
+                {sortedResults.slice(0, 5).map((r, i) => (
+                  <div key={r.queueItemId} className="rounded-xl px-3 py-2 flex items-center gap-2"
+                    style={{ background: 'rgba(6,10,22,0.5)', border: `1px solid ${i === 0 ? K_MAG : K_CYAN}44` }}>
+                    <span className="text-xs text-white/35">{i + 1}.</span>
+                    <span className="text-sm font-bold text-white">{r.nickname}</span>
+                    <span className="text-sm font-black tabular-nums" style={{ color: i === 0 ? K_MAG : K_CYAN }}>{r.score}</span>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     );
   }
