@@ -147,12 +147,30 @@ test("bonus velocità condiviso a parità di tempo", () => {
 
 /* ───────────────────────── Dizionario / verdetto ──────────────────────── */
 
-test("verdettoLocale: nome in elenco → ok, fuori elenco → null (chiedi AI)", () => {
-  const diz: Dizionari = { nomi: new Set(["marco"]), citta: new Set(["roma"]) };
+test("verdettoLocale: giudice interno locale e DEFINITIVO (niente AI)", () => {
+  const diz: Dizionari = {
+    nomi: new Set(["marco"]),
+    citta: new Set(["roma"]),
+    vocabolario: new Set(["tavolo", "cane", "correre", "correndo", "correva"]),
+    liste: { animali: new Set(["cane", "gatto"]), marche: new Set(["ferrari"]) },
+    listeSenzaSpazi: { animali: new Set(), marche: new Set() },
+    prestiti: new Set(["computer", "jeans"]),
+  };
+  // nomi/città in elenco → ok, fuori elenco → no (niente più null/AI)
   assert.equal(verdettoLocale("nomi", "Marco", diz), "ok");
   assert.equal(verdettoLocale("citta", "Roma", diz), "ok");
-  assert.equal(verdettoLocale("nomi", "Zbigniew", diz), null);
-  assert.equal(verdettoLocale("cose", "tavolo", diz), null); // categoria AI
+  assert.equal(verdettoLocale("nomi", "Zbigniew", diz), "no");
+  // categorie con elenco curato: dentro → ok, inventata → no
+  assert.equal(verdettoLocale("animali", "Cane", diz), "ok");
+  assert.equal(verdettoLocale("marche", "Ferrari", diz), "ok");
+  assert.equal(verdettoLocale("animali", "xyzzy", diz), "no");
+  // cose: parola vera del vocabolario → ok; verbo → no; animale tra le cose → no
+  assert.equal(verdettoLocale("cose", "tavolo", diz), "ok");
+  assert.equal(verdettoLocale("cose", "correre", diz), "no"); // è un verbo
+  assert.equal(verdettoLocale("cose", "cane", diz), "no"); // è un animale
+  // cose: prestito d'uso comune → ok anche se non nel vocabolario
+  assert.equal(verdettoLocale("cose", "computer", diz), "ok");
+  assert.equal(verdettoLocale("cose", "sgrunf", diz), "no"); // inventata
   assert.equal(verdettoLocale("nomi", "", diz), "no"); // vuota
 });
 

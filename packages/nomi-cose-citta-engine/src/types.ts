@@ -99,4 +99,18 @@ export interface Dizionari {
   citta: Set<string>;
   /** Vocabolario italiano (forme normalizzate); facoltativo. */
   vocabolario?: Set<string>;
+  /**
+   * Elenchi curati per le altre categorie (animali, frutta, mestieri, corpo,
+   * colori, sport, emozioni, abbigliamento, marche). È l'"addestramento" del
+   * giudice interno: con questi il verdetto è locale e definitivo, senza AI.
+   */
+  liste?: Partial<Record<CategoriaId, Set<string>>>;
+  /** Forma "senza spazi" di ogni elenco (es. «cocacola» per «coca cola»). */
+  listeSenzaSpazi?: Partial<Record<CategoriaId, Set<string>>>;
+  /**
+   * Prestiti: parole straniere d'uso comune e nomi di prodotti noti usati come
+   * nomi comuni (bar, computer, jeans, lego, scotch). Valgono come "cose" anche
+   * se non sono nel vocabolario italiano.
+   */
+  prestiti?: Set<string>;
 }

@@ -1,7 +1,6 @@
 /* Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M */
 
 import type { CategoriaId, Dizionari, VerdettoLocale } from "./types";
-import { CATEGORIE } from "./dati";
 
 /* Normalizzazione identica allo standalone (public/index.html, funzione `norm`):
    minuscolo, via accenti, solo lettere/cifre/spazi, spazi compressi. */
@@ -15,10 +14,28 @@ export function norm(w: string): string {
     .trim();
 }
 
+/* Articoli in testa da ignorare per i doppioni e il confronto in elenco
+   («L'Aquila» e «Aquila» sono la stessa risposta). Fedele allo standalone. */
+const ARTICOLO = /^(l|la|le|il|lo|li|i|gli|los|las|el|al) (?=.{3,})/;
+/** Forma canonica: normalizzata, senza l'articolo iniziale. */
+function canon(n: string): string {
+  return n.replace(ARTICOLO, "");
+}
+
+/** Articoli e preposizioni: una risposta non può essere fatta solo di questi. */
+const SMALL = new Set(
+  "a,ad,al,allo,alla,ai,agli,alle,con,d,da,dal,dalla,dei,del,della,delle,dello,di,e,ed,i,il,in,l,la,le,lo,nel,nella,per,su,sul,sulla,un,una,uno".split(
+    ",",
+  ),
+);
+
+/** Categorie che NON sono "cose": servono a bocciare un animale/mestiere/emozione
+    scritto nella categoria Cose. */
+const NON_COSE: CategoriaId[] = ["animali", "mestieri", "emozioni"];
+
 /* Decoder del vocabolario compresso (public/vocabolario.json → campo `d`).
    Ogni token: la prima cifra è quanti caratteri tenere dalla parola precedente,
-   il resto è il suffisso nuovo. Delta-encoding a prefisso condiviso (0-9).
-   Fedele al decoder dello standalone. */
+   il resto è il suffisso nuovo. Delta-encoding a prefisso condiviso (0-9). */
 export function decodeVocabolario(d: string): Set<string> {
   const set = new Set<string>();
   let prev = "";
@@ -53,34 +70,130 @@ export function costruisciElenco(parole: Iterable<string>): Set<string> {
   return set;
 }
 
+/** Possibili singolari di una parola al plurale (fedele allo standalone `forms`). */
+function forme(t: string): string[] {
+  const o = [t];
+  const b = t.slice(0, -1);
+  const b2 = t.slice(0, -2);
+  if (/hi$/.test(t)) o.push(b2 + "o", b2 + "a");
+  if (/he$/.test(t)) o.push(b2 + "a");
+  if (/i$/.test(t)) o.push(b + "o", b + "e", b + "a", b + "io");
+  if (/e$/.test(t)) o.push(b + "a", b + "ia");
+  return o;
+}
+
+/** Un token (o una sua forma singolare) è nell'insieme? */
+function tokIn(set: Set<string>, t: string): boolean {
+  return forme(t).some((f) => set.has(f));
+}
+
+/** Troppo corta o fatta solo di articoli/preposizioni → non vale. */
+function tooShort(n: string): boolean {
+  const ts = n.split(" ").filter(Boolean);
+  return ts.join("").length < 2 || ts.every((t) => SMALL.has(t));
+}
+
+/** L'elenco (e la sua forma senza spazi) di una categoria. */
+function elencoDi(
+  categoria: CategoriaId,
+  diz: Dizionari,
+): { set?: Set<string>; sq?: Set<string> } {
+  if (categoria === "nomi") return { set: diz.nomi };
+  if (categoria === "citta") return { set: diz.citta };
+  return { set: diz.liste?.[categoria], sq: diz.listeSenzaSpazi?.[categoria] };
+}
+
+/** La parola (normalizzata) è nell'elenco della categoria? Fedele a `inList`. */
+function inElenco(categoria: CategoriaId, n: string, diz: Dizionari): boolean {
+  const { set, sq } = elencoDi(categoria, diz);
+  if (!set) return false;
+  if (set.has(n)) return true;
+  const c = canon(n);
+  if (c !== n && set.has(c)) return true;
+  const q = senzaSpazi(n);
+  if (q !== n && q.length > 3 && (set.has(q) || (sq ? sq.has(q) : false))) return true;
+  // nomi propri, città e marche: serve la voce esatta, niente forme singolari
+  if (categoria === "nomi" || categoria === "citta" || categoria === "marche") return false;
+  return n.indexOf(" ") < 0 && tokIn(set, n);
+}
+
+/** La parola è nel vocabolario italiano? null se il vocabolario non è caricato. */
+function inVoc(n: string, diz: Dizionari): boolean | null {
+  if (diz.prestiti?.has(n)) return true;
+  if (!diz.vocabolario) return null;
+  const voc = diz.vocabolario;
+  const ts = n.split(" ").filter(Boolean);
+  return (
+    ts.length > 0 &&
+    ts.every(
+      (t) => SMALL.has(t) || (diz.prestiti?.has(t) ?? false) || (t.length > 1 && tokIn(voc, t)),
+    )
+  );
+}
+
+/** Un infinito è un verbo se nel vocabolario esistono anche gerundio e imperfetto. */
+function isVerbo(n: string, diz: Dizionari): boolean {
+  if (!diz.vocabolario || n.indexOf(" ") >= 0) return false;
+  const m = /^(.{2,})(are|ere|ire)$/.exec(n);
+  if (!m) return false;
+  const st = m[1]!;
+  const are = m[2] === "are";
+  const voc = diz.vocabolario;
+  return (
+    voc.has(st + (are ? "ando" : "endo")) &&
+    voc.has(st + (are ? "ava" : m[2] === "ere" ? "eva" : "iva"))
+  );
+}
+
 /**
- * Verdetto LOCALE di una voce, senza rete.
- *  - categorie con elenco (nomi, città): se la parola c'è → "ok", altrimenti null
- *    (lo standalone lascia comunque decidere l'AI per nomi/città rari);
- *  - altre categorie: null (le decide l'AI), salvo che il vocabolario non la
- *    conosca: resta null perché la categoria la deve comunque valutare l'AI.
- * Restituisce "ok" | "no" | null (null = incerto, va chiesto all'AI).
+ * Verdetto LOCALE e DEFINITIVO di una voce, senza rete e senza AI.
+ * È il "giudice interno addestrato": elenchi curati per categoria + vocabolario
+ * italiano + prestiti, con controllo di verbi e categoria incrociata per le Cose.
+ * Fedele a `localVerdict` + `fallbackVerdict` dello standalone (senza Claude).
+ * Restituisce sempre "ok" oppure "no" (mai null).
  */
 export function verdettoLocale(
   categoria: CategoriaId,
   parola: string,
-  dizionari: Dizionari,
+  diz: Dizionari,
 ): VerdettoLocale {
   const n = norm(parola);
-  if (!n) return "no";
-  const cat = CATEGORIE[categoria];
-  if (cat.modo === "elenco") {
-    const elenco = categoria === "nomi" ? dizionari.nomi : dizionari.citta;
-    if (elenco.has(n) || elenco.has(senzaSpazi(n))) return "ok";
-    return null; // non in elenco: rarità → la decide l'AI
+  if (!n || tooShort(n)) return "no";
+
+  // 1) nell'elenco della categoria (tranne "cose", che non ha elenco finito) → ok
+  if (categoria !== "cose" && inElenco(categoria, n, diz)) return "ok";
+
+  // 2) fallback locale (al posto dell'AI)
+  if (categoria === "cose") {
+    const v = inVoc(n, diz);
+    if (v === null) return "ok"; // vocabolario non caricato: indulgente come lo standalone
+    const eUnNome = diz.nomi.has(n) && !(diz.vocabolario?.has(n) ?? false);
+    const vale = v && !isVerbo(n, diz) && !NON_COSE.some((k) => inElenco(k, n, diz)) && !eUnNome;
+    return vale ? "ok" : "no";
   }
-  // categorie AI: il verdetto locale non è mai definitivo
-  return null;
+  // nomi/città/altre categorie non in elenco → bocciata (niente AI)
+  return "no";
 }
 
-/** La parola è nel vocabolario italiano? (segnale `nel_vocabolario` per l'AI). */
-export function nelVocabolario(parola: string, dizionari: Dizionari): boolean {
-  if (!dizionari.vocabolario) return false;
+/** La parola è nel vocabolario italiano? (compatibilità: segnale per l'AI). */
+export function nelVocabolario(parola: string, diz: Dizionari): boolean {
+  if (!diz.vocabolario) return false;
   const n = norm(parola);
-  return dizionari.vocabolario.has(n) || dizionari.vocabolario.has(senzaSpazi(n));
+  return diz.vocabolario.has(n) || diz.vocabolario.has(senzaSpazi(n));
+}
+
+/** Quante parole dell'elenco di una categoria iniziano con `lettera`
+    (per decidere se la categoria è giocabile). undefined = non oscurare. */
+export function conteggioPerLettera(
+  categoria: CategoriaId,
+  lettera: string,
+  diz: Dizionari,
+): number | undefined {
+  if (categoria === "cose") return undefined; // le cose si giocano sempre
+  const { set } = elencoDi(categoria, diz);
+  if (!set) return undefined;
+  const ch = norm(lettera).charAt(0);
+  let n = 0;
+  for (const w of set) if (w.charAt(0) === ch) n++;
+  return n;
 }

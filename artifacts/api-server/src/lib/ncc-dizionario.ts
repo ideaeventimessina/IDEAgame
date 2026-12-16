@@ -10,8 +10,27 @@
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { costruisciElenco, decodeVocabolario, type Dizionari } from "@workspace/nomi-cose-citta-engine";
+import {
+  costruisciElenco,
+  decodeVocabolario,
+  norm,
+  type CategoriaId,
+  type Dizionari,
+} from "@workspace/nomi-cose-citta-engine";
 import { logger } from "./logger.js";
+
+/** Categorie con elenco curato (oltre a nomi/città, che stanno in elenchi.json). */
+const CATEGORIE_CON_LISTA: CategoriaId[] = [
+  "animali",
+  "frutta",
+  "mestieri",
+  "corpo",
+  "colori",
+  "sport",
+  "emozioni",
+  "abbigliamento",
+  "marche",
+];
 
 const qui = dirname(fileURLToPath(import.meta.url));
 
@@ -50,8 +69,37 @@ export function dizionari(): Dizionari {
   if (cache) return cache;
 
   const elenchi = leggiJson<{ nomi?: string[]; citta?: string[] }>("elenchi.json") ?? {};
-  const nomi = costruisciElenco(elenchi.nomi ?? []);
+  const cat =
+    leggiJson<Record<string, string[]>>("categorie.json") ?? ({} as Record<string, string[]>);
+
+  // nomi + nomi extra (stranieri d'uso comune, iniziali rare)
+  const nomi = costruisciElenco([...(elenchi.nomi ?? []), ...(cat._nomiExtra ?? [])]);
   const citta = costruisciElenco(elenchi.citta ?? []);
+
+  // elenchi curati per le altre categorie: forma normalizzata + forma senza spazi
+  const liste: Partial<Record<CategoriaId, Set<string>>> = {};
+  const listeSenzaSpazi: Partial<Record<CategoriaId, Set<string>>> = {};
+  for (const c of CATEGORIE_CON_LISTA) {
+    const parole = cat[c] ?? [];
+    if (!parole.length) continue;
+    const set = new Set<string>();
+    const sq = new Set<string>();
+    for (const p of parole) {
+      const n = norm(p);
+      if (!n) continue;
+      set.add(n);
+      if (n.indexOf(" ") >= 0) sq.add(n.replace(/ /g, ""));
+    }
+    liste[c] = set;
+    listeSenzaSpazi[c] = sq;
+  }
+
+  // prestiti (parole straniere d'uso comune / prodotti usati come nomi comuni)
+  const prestiti = new Set<string>();
+  for (const p of cat._prestiti ?? []) {
+    const n = norm(p);
+    if (n) prestiti.add(n);
+  }
 
   let vocabolario: Set<string> | undefined;
   const voc = leggiJson<{ d?: string }>("vocabolario.json");
@@ -64,10 +112,16 @@ export function dizionari(): Dizionari {
   }
 
   logger.info(
-    { nomi: nomi.size, citta: citta.size, vocabolario: vocabolario?.size ?? 0 },
+    {
+      nomi: nomi.size,
+      citta: citta.size,
+      vocabolario: vocabolario?.size ?? 0,
+      liste: Object.fromEntries(CATEGORIE_CON_LISTA.map((c) => [c, liste[c]?.size ?? 0])),
+      prestiti: prestiti.size,
+    },
     "[NCC] dizionari caricati",
   );
-  cache = { nomi, citta, vocabolario };
+  cache = { nomi, citta, vocabolario, liste, listeSenzaSpazi, prestiti };
   return cache;
 }
 

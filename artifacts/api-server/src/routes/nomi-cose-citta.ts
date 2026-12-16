@@ -205,18 +205,17 @@ router.post("/nomi-cose-citta/giudica", async (req, res) => {
 
   const diz = dizionari();
 
-  // 1) giudizio locale; raccogli le incerte per l'AI
-  const esito: (boolean | null)[] = voci.map((v) => {
-    const r = verdettoLocale(v.c, v.p, diz);
-    return r === "ok" ? true : r === "no" ? false : null;
-  });
+  // Giudice INTERNO (locale e definitivo): elenchi curati per categoria +
+  // vocabolario italiano + prestiti. NESSUNA chiamata AI → zero costo a partita.
+  // È una scelta di Andrea: il gioco usa il giudice addestrato, non paga l'AI.
+  const esito: boolean[] = voci.map((v) => verdettoLocale(v.c, v.p, diz) === "ok");
+  let fonte: "locale" | "ai" = "locale";
 
-  const incerteIdx: number[] = [];
-  const incertePayload = voci
-    .map((v, i) => ({ v, i }))
-    .filter(({ i }) => esito[i] === null)
-    .map(({ v, i }) => {
-      incerteIdx.push(i);
+  // Giudice AI OPZIONALE, spento di default. Si accende solo con
+  // NCC_GIUDICE_AI=1 (allora rivaluta TUTTE le voci con gpt-4o-mini). Tenuto
+  // per chi vuole la massima precisione sulle "cose", ma costa per partita.
+  if (process.env.NCC_GIUDICE_AI === "1") {
+    const payload = voci.map((v) => {
       const cat = CATEGORIE[v.c];
       return {
         categoria: cat.etichetta + " (" + cat.definizione + ")",
@@ -224,25 +223,16 @@ router.post("/nomi-cose-citta/giudica", async (req, res) => {
         nel_vocabolario: nelVocabolario(v.p, diz),
       };
     });
-
-  // 2) AI sul residuo; fallback al vocabolario se l'AI non risponde
-  let fonte: "locale" | "ai" | "vocabolario" = "locale";
-  if (incerteIdx.length > 0) {
-    const aiRes = await giudicaConAI(lettera, incertePayload);
+    const aiRes = await giudicaConAI(lettera, payload);
     if (aiRes) {
       fonte = "ai";
-      incerteIdx.forEach((idx, k) => {
-        esito[idx] = aiRes[k] === true;
-      });
-    } else {
-      fonte = "vocabolario";
-      incerteIdx.forEach((idx) => {
-        esito[idx] = nelVocabolario(voci[idx]!.p, diz);
+      aiRes.forEach((r, i) => {
+        esito[i] = r === true;
       });
     }
   }
 
-  res.json({ ok: esito.map((x) => x === true), fonte });
+  res.json({ ok: esito, fonte });
 });
 
 /* ────────────────────────── scheletro sessione ──────────────────────────
