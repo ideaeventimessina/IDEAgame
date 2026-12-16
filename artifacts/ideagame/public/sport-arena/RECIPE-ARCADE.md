@@ -67,8 +67,28 @@ Import richiesto (gia' self-hostato, niente CDN):
 - Niente emoji come contenuto.
 - La **logica di gioco/fisica non si tocca**: qui cambia solo il look (luci, materiali, cielo, HUD).
 
+## 7. Bloom (il "pop" da Switch Sports) — ora disponibile
+I moduli postprocessing sono stati vendorizzati (three r160, `vendor/three/jsm/postprocessing/`
++ `shaders/`). Catena: RenderPass -> UnrealBloom -> OutputPass (il tone-map ACES passa qui).
+```js
+import { EffectComposer } from '/sport-arena/vendor/three/jsm/postprocessing/EffectComposer.js';
+import { RenderPass }     from '/sport-arena/vendor/three/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from '/sport-arena/vendor/three/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass }      from '/sport-arena/vendor/three/jsm/postprocessing/OutputPass.js';
+// dopo scena+camera+renderer:
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scena, camera));
+// forza BASSA e soglia ALTA: in pieno giorno brilla solo linee/cielo/lucido, non slava
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.32, 0.5, 0.9);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+composer.setSize(innerWidth, innerHeight);
+// nel loop: composer.render()  (al posto di renderer.render)
+// nel resize: composer.setSize(innerWidth, innerHeight)
+```
+
 ## Stato
-- `calcio`: convertito e verificato a schermo (start + gameplay, nessun errore console).
-- Da fare: `padel`, `basket`, `nuoto`, `equitazione`, `ostacoli` con la stessa ricetta.
-- Nota postprocessing: il bloom NON e' incluso perche' `vendor/three/jsm/postprocessing`
-  non e' self-hostato. Se Andrea lo vuole, va prima aggiunto il modulo ai vendor.
+- `calcio`: convertito + **bloom cablato**, verificato a schermo (start + gameplay, nessun errore console).
+- Da fare con la STESSA ricetta (incluso bloom §7): `padel`, `basket`, `nuoto`, `equitazione`, `ostacoli`.
+- Texture AI (erba/superfici fotoreali, stile VLG): disponibili se si vuole più ricchezza di
+  superficie, ma per l'arcade pulito le texture procedurali crisp sono spesso preferibili.

@@ -133,6 +133,10 @@ canvas{display:block;touch-action:none}
 import * as THREE from 'three';
 import { GLTFLoader } from '/sport-arena/vendor/three/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from '/sport-arena/vendor/three/jsm/environments/RoomEnvironment.js';
+import { EffectComposer } from '/sport-arena/vendor/three/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from '/sport-arena/vendor/three/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from '/sport-arena/vendor/three/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from '/sport-arena/vendor/three/jsm/postprocessing/OutputPass.js';
 
 /* ==================== costanti ==================== */
 const G = 18;
@@ -186,6 +190,17 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 scena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scena.environmentIntensity = 0.55;
 pmrem.dispose();
+
+/* Bloom arcade: un alone gentile solo sui punti più luminosi (linee bianche,
+   cielo, lucido del pallone) per il "pop" da Switch Sports. Soglia alta e forza
+   bassa: in pieno giorno deve dare brillantezza, non slavare il campo.
+   Catena: RenderPass → UnrealBloom → OutputPass (tone-map ACES in uscita). */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scena, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.32, 0.5, 0.9);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+composer.setSize(innerWidth, innerHeight);
 
 /* Luce di cielo/terreno: riempie le ombre di azzurro in alto e di verde erba
    in basso, niente nero. Giornata limpida. */
@@ -744,12 +759,13 @@ function loop(ora){
   camera.position.set(baseCamPos.x + S.camX + Xe(-1, 1) * shk * 0.4, baseCamPos.y + Xe(-1, 1) * shk * 0.3, baseCamPos.z);
   camera.lookAt(centroSguardo.x + S.camX * 0.4, centroSguardo.y, centroSguardo.z);
 
-  renderer.render(scena, camera);
+  composer.render();
 }
 requestAnimationFrame(loop);
 
 addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
+  composer.setSize(innerWidth, innerHeight);
   impostaCamera();
 });
 
