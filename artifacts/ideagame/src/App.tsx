@@ -37,6 +37,7 @@ import ProjectorStandby from "@/pages/ProjectorStandby";
 const HomeGame       = lazy(() => import("@/pages/HomeGame"));
 const HomeOrbita     = lazy(() => import("@/pages/HomeOrbita"));
 const SportArena     = lazy(() => import("@/pages/SportArena"));
+const Vlg            = lazy(() => import("@/pages/Vlg"));
 const GameHostPage   = lazy(() => import("@/pages/GameHostPage"));
 const KaraokePalcoTV = lazy(() => import("@/sezioni/karaoke/KaraokePalcoTV"));
 const BiliardoTavolo = lazy(() => import("@/pages/BiliardoTavolo"));
@@ -204,6 +205,10 @@ function Router() {
             I giochi Three.js sono incapsulati as-is (iframe su /sport-arena/giochi/<id>/),
             three self-hostato offline, classifiche su /api/sport-arena/*. */}
         <Route path="/sport-arena" component={SportArena} />
+        {/* VLG — Verso La Gloria (import dal repo "vlg", 2026-12-16): calcio 4v4 3D
+            in modalità OSPITE offline (home + partita vs CPU). Motore e sim portati
+            in src/pages/vlg/ (sim pura + Three.js), CSS circoscritto sotto .vlg-stage. */}
+        <Route path="/vlg" component={Vlg} />
         <Route path="/host/:slug" component={GameHostPage} />
         <Route path="/karaoke-palco" component={KaraokePalcoTV} />
         {/* ANTEPRIMA tavolo 3D biliardo flagship (fisica+regole reali, moviola 360). */}

@@ -26,13 +26,14 @@ const ORDINE_FAMIGLIE: FamigliaGioco[] = ['app', 'tv', 'touch'];
 /** Anelli in coordinate-mondo (camera ortografica: x∈[-aspect,aspect], y∈[-1,1], y in su).
  *  Centrati sul podio (in basso al centro). Tarati per sovrapporsi agli anelli DIPINTI. */
 const ANELLI: Record<FamigliaGioco, { cx: number; cy: number; rx: number; ry: number; vel: number }> = {
-  app:   { cx: 0, cy: -0.10, rx: 0.98, ry: 0.27, vel:  0.22 },
-  tv:    { cx: 0, cy: -0.15, rx: 1.40, ry: 0.40, vel: -0.15 },
-  touch: { cx: 0, cy: -0.20, rx: 1.80, ry: 0.54, vel:  0.11 },
+  app:   { cx: 0, cy: -0.10, rx: 0.98, ry: 0.27, vel:  0.30 },
+  tv:    { cx: 0, cy: -0.15, rx: 1.40, ry: 0.40, vel: -0.20 },
+  touch: { cx: 0, cy: -0.20, rx: 1.80, ry: 0.54, vel:  0.14 },
 };
 
 interface Nodo {
   orb: THREE.Mesh;
+  bloom: THREE.Sprite;
   halo: THREE.Sprite;
   glint: THREE.Sprite;
   icona: THREE.Sprite;
@@ -40,16 +41,25 @@ interface Nodo {
   famiglia: FamigliaGioco;
   angolo: number;
   base: number;
+  /** istante (s) in cui la bolla finisce di entrare in scena (micro-animazione d'ingresso). */
+  nasce: number;
+  /** sfasamento del leggero ondeggio verticale, così non respirano tutte all'unisono. */
+  fase: number;
+  grow: number;
   lancia?: string;
 }
 
 function glowTextura(hex: string): THREE.CanvasTexture {
-  const s = 128;
+  // Falloff morbido e lungo → letto come "bloom" additivo quando scalato largo.
+  const s = 256;
   const c = document.createElement('canvas');
   c.width = s; c.height = s;
   const ctx = c.getContext('2d')!;
   const g = ctx.createRadialGradient(s / 2, s / 2, 2, s / 2, s / 2, s / 2);
-  g.addColorStop(0, hex + 'ee'); g.addColorStop(0.5, hex + '66'); g.addColorStop(1, hex + '00');
+  g.addColorStop(0, hex + 'ff');
+  g.addColorStop(0.22, hex + 'cc');
+  g.addColorStop(0.55, hex + '44');
+  g.addColorStop(1, hex + '00');
   ctx.fillStyle = g; ctx.fillRect(0, 0, s, s);
   const t = new THREE.CanvasTexture(c); t.needsUpdate = true; return t;
 }
@@ -107,10 +117,34 @@ export default function HomeOrbita() {
     renderer.domElement.style.display = 'block';
 
     // luci per le bolle 3D lucide
-    scene.add(new THREE.AmbientLight(0xaab4e0, 1.05));
-    const key = new THREE.DirectionalLight(0xffffff, 1.2);
+    scene.add(new THREE.AmbientLight(0xaab4e0, 0.9));
+    const key = new THREE.DirectionalLight(0xffffff, 1.35);
     key.position.set(1.5, 2.5, 4);
     scene.add(key);
+    // controluce freddo → bordo lucido sul lato opposto (effetto vetro)
+    const rim = new THREE.DirectionalLight(0x9fc0ff, 0.6);
+    rim.position.set(-2, -1, 2);
+    scene.add(rim);
+
+    // Ambiente riflesso (PMREM da un gradiente dipinto): dà alle sfere metalliche
+    // riflessi veri → lettura "vetro/cristallo". Non viene usato come sfondo (resta la pittura).
+    const envCanvas = document.createElement('canvas');
+    envCanvas.width = 256; envCanvas.height = 128;
+    const ectx = envCanvas.getContext('2d')!;
+    const eg = ectx.createLinearGradient(0, 0, 0, 128);
+    eg.addColorStop(0, '#39407e'); eg.addColorStop(0.5, '#171d47'); eg.addColorStop(1, '#05060f');
+    ectx.fillStyle = eg; ectx.fillRect(0, 0, 256, 128);
+    const spot = ectx.createRadialGradient(78, 28, 2, 78, 28, 70);
+    spot.addColorStop(0, 'rgba(255,246,224,0.95)'); spot.addColorStop(1, 'rgba(255,246,224,0)');
+    ectx.fillStyle = spot; ectx.fillRect(0, 0, 256, 128);
+    const envSrc = new THREE.CanvasTexture(envCanvas);
+    envSrc.mapping = THREE.EquirectangularReflectionMapping;
+    envSrc.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envRT = pmrem.fromEquirectangular(envSrc);
+    scene.environment = envRT.texture;
+    envSrc.dispose();
+    pmrem.dispose();
 
     // ── Nodi = bolle 3D che viaggiano sugli anelli ───────────────────────────────
     const nodi: Nodo[] = [];
@@ -121,12 +155,23 @@ export default function HomeOrbita() {
         const col = new THREE.Color(gioco.colore);
         const base = 0.082;
 
+        // vetro lucido: molto metallico + liscio, con riflessi dall'ambiente PMREM.
         const orbMat = new THREE.MeshStandardMaterial({
-          color: col, emissive: col, emissiveIntensity: 0.6, metalness: 0.55, roughness: 0.1,
+          color: col, emissive: col, emissiveIntensity: 0.7,
+          metalness: 0.82, roughness: 0.14, envMapIntensity: 1.35,
         });
         const orb = new THREE.Mesh(new THREE.SphereGeometry(base, 32, 32), orbMat);
         orb.userData.idx = nodi.length;
         scene.add(orb);
+
+        // alone largo e morbido = sanguinamento di luce colorato (bloom) sotto l'alone vivo.
+        const bloom = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: glowTextura(gioco.colore), transparent: true, depthWrite: false,
+          depthTest: false, blending: THREE.AdditiveBlending, opacity: 0.55,
+        }));
+        bloom.scale.set(base * 8.5, base * 8.5, 1);
+        bloom.renderOrder = 0;
+        scene.add(bloom);
 
         const halo = new THREE.Sprite(new THREE.SpriteMaterial({
           map: glowTextura(gioco.colore), transparent: true, depthWrite: false,
@@ -147,7 +192,7 @@ export default function HomeOrbita() {
         // riflesso "vetro" in alto a sinistra → bolla lucida
         const glint = new THREE.Sprite(new THREE.SpriteMaterial({
           map: glowTextura('#ffffff'), transparent: true, depthWrite: false,
-          depthTest: false, blending: THREE.AdditiveBlending, opacity: 0.85,
+          depthTest: false, blending: THREE.AdditiveBlending, opacity: 0.95,
         }));
         glint.scale.set(base * 0.9, base * 0.9, 1);
         glint.renderOrder = 5;
@@ -161,23 +206,31 @@ export default function HomeOrbita() {
         etichetta.renderOrder = 8;
         scene.add(etichetta);
 
-        nodi.push({ orb, halo, glint, icona, etichetta, famiglia: fam, angolo, base, lancia: `/host/${gioco.slug}` });
+        const nasce = nodi.length * 0.06 + 0.15;
+        nodi.push({
+          orb, bloom, halo, glint, icona, etichetta, famiglia: fam, angolo, base,
+          nasce, fase: nodi.length * 1.7, grow: reduceMotion ? 1 : 0,
+          lancia: `/host/${gioco.slug}`,
+        });
       });
     });
 
-    /** Posiziona un nodo sul suo anello all'angolo corrente (con finta profondità). */
-    const collocaNodo = (n: Nodo) => {
+    /** Posiziona un nodo sul suo anello all'angolo corrente (con finta profondità + ondeggio). */
+    const collocaNodo = (n: Nodo, t: number) => {
       const a = ANELLI[n.famiglia];
       const x = a.cx + Math.cos(n.angolo) * a.rx;
-      const y = a.cy + Math.sin(n.angolo) * a.ry;
+      // leggerissimo ondeggio verticale: la bolla "respira" sull'anello, resta viva anche da ferma.
+      const bob = reduceMotion ? 0 : Math.sin(t * 0.9 + n.fase) * 0.012;
+      const y = a.cy + Math.sin(n.angolo) * a.ry + bob;
       const vicinanza = (1 - Math.sin(n.angolo)) / 2; // 1 davanti (in basso), 0 dietro (in alto)
       const z = -Math.sin(n.angolo) * 0.1;
-      const s = 0.72 + 0.6 * vicinanza; // le bolle davanti sono più grandi
+      const s = 0.66 + 0.72 * vicinanza; // profondità più marcata: le bolle davanti spiccano di più
       n.orb.position.set(x, y, z);
+      n.bloom.position.set(x, y, z - 0.02);
       n.halo.position.set(x, y, z - 0.01);
       n.icona.position.set(x, y, z + 0.05);
       n.glint.position.set(x - n.base * s * 0.34, y + n.base * s * 0.36, z + 0.04);
-      n.glint.scale.set(n.base * s * 0.95, n.base * s * 0.95, 1);
+      n.glint.scale.set(n.base * s * 0.95 * n.grow, n.base * s * 0.95 * n.grow, 1);
       n.etichetta.position.set(x, y + n.base * s + 0.11, z + 0.06);
       return s;
     };
@@ -221,22 +274,30 @@ export default function HomeOrbita() {
 
     // ── Loop ──────────────────────────────────────────────────────────────────────
     const clock = new THREE.Clock();
+    let elapsed = 0;
     let raf = 0;
+    const easeOut = (x: number) => 1 - Math.pow(1 - Math.min(Math.max(x, 0), 1), 3);
     const tick = () => {
       const dt = clock.getDelta();
+      elapsed += dt;
 
       nodi.forEach((n) => {
+        // micro-animazione d'ingresso: la bolla cresce con un rimbalzo morbido, in cascata.
+        if (!reduceMotion) n.grow = easeOut((elapsed - n.nasce) / 0.55);
         // la bolla puntata si ferma → bersaglio fermo, facile da cliccare
         if (!reduceMotion && n.orb !== hovered) n.angolo += ANELLI[n.famiglia].vel * dt;
-        const s = collocaNodo(n);
+        const s = collocaNodo(n, elapsed);
         const on = n.orb === hovered;
-        const k = (on ? 1.5 : 1) * s;
+        const k = (on ? 1.5 : 1) * s * n.grow;
         n.orb.scale.setScalar(n.orb.scale.x + (k - n.orb.scale.x) * 0.2);
-        const hs = n.base * 5 * (on ? 1.5 : 1) * s;
+        const hs = n.base * 5 * (on ? 1.55 : 1) * s * n.grow;
         n.halo.scale.x += (hs - n.halo.scale.x) * 0.2; n.halo.scale.y = n.halo.scale.x;
-        const is = n.base * 1.7 * s;
+        const bs = n.base * 8.5 * (on ? 1.5 : 1) * s * n.grow;
+        n.bloom.scale.x += (bs - n.bloom.scale.x) * 0.15; n.bloom.scale.y = n.bloom.scale.x;
+        (n.bloom.material as THREE.SpriteMaterial).opacity = (on ? 0.8 : 0.55) * n.grow;
+        const is = n.base * 1.7 * s * n.grow;
         n.icona.scale.set(is, is, 1);
-        (n.orb.material as THREE.MeshStandardMaterial).emissiveIntensity = on ? 1.0 : 0.6;
+        (n.orb.material as THREE.MeshStandardMaterial).emissiveIntensity = on ? 1.35 : 0.7;
         const lm = n.etichetta.material as THREE.SpriteMaterial;
         lm.opacity += ((on ? 1 : 0) - lm.opacity) * 0.22;
       });
@@ -266,6 +327,7 @@ export default function HomeOrbita() {
         if (Array.isArray(mat)) mat.forEach((x) => x.dispose());
         else if (mat) mat.dispose();
       });
+      envRT.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) container.removeChild(renderer.domElement);
     };
@@ -284,20 +346,38 @@ export default function HomeOrbita() {
       {/* Canvas trasparente delle bolle (sopra la pittura, sotto Jonny) */}
       <div ref={containerRef} style={{ position: 'absolute', inset: 0, zIndex: 2 }} />
 
-      {/* Jonny VERO sul podio (sopra le bolle: la mascotte non si copre mai) */}
+      {/* Ombra di contatto sul podio: ancora Jonny al piano dorato (sotto di lui, sopra le bolle). */}
+      <div
+        aria-hidden
+        style={{
+          position: 'absolute',
+          left: '50%',
+          bottom: '16.5%',
+          transform: 'translateX(-50%)',
+          width: 'clamp(140px, 22vw, 360px)',
+          height: 'clamp(20px, 3.4vw, 54px)',
+          zIndex: 4,
+          pointerEvents: 'none',
+          background: 'radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.32) 45%, rgba(0,0,0,0) 75%)',
+          filter: 'blur(7px)',
+        }}
+      />
+
+      {/* Jonny VERO sul podio (sopra le bolle: la mascotte non si copre mai).
+          Piedi appoggiati sul piano del podio (~18% dal fondo), non più sospeso. */}
       <img
         src={ASSET_JONNY}
         alt="Jonny"
         style={{
           position: 'absolute',
           left: '50%',
-          bottom: '13%',
+          bottom: '17%',
           transform: 'translateX(-50%)',
           height: '58%',
           width: 'auto',
           zIndex: 5,
           pointerEvents: 'none',
-          filter: 'drop-shadow(0 12px 30px rgba(0,0,0,0.5))',
+          filter: 'drop-shadow(0 6px 14px rgba(0,0,0,0.55))',
         }}
       />
 
