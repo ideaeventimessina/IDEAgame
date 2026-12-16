@@ -34,8 +34,8 @@ export class Moviola {
   private playhead = 0; // frame frazionario durante il chase
 
   private readonly chaseDur: number;
-  private readonly orbitDur = 1.6;
-  private readonly returnDur = 0.6;
+  private readonly orbitDur = 0.9;
+  private readonly returnDur = 0.4;
 
   private readonly pocketPos: THREE.Vector3;
   private readonly protaLastPos: THREE.Vector3; // ultima posizione visibile
@@ -50,8 +50,9 @@ export class Moviola {
     pocketIndex: number,
   ) {
     const realT = this.pocketFrame / 60;
-    // rallentatore ~0.45x, con tetto/pavimento per non annoiare
-    this.chaseDur = Math.min(3.2, Math.max(0.8, realT / 0.45));
+    // inseguimento corto (≈2-3s totali con orbita + ritorno): tetto 1.2s,
+    // pavimento 0.5s, così la moviola resta un lampo e non annoia.
+    this.chaseDur = Math.min(1.2, Math.max(0.5, realT / 0.7));
     this.pocketPos = s3d.pocketsWorld[pocketIndex].clone();
 
     const prevIdx = Math.max(0, this.pocketFrame - 1);

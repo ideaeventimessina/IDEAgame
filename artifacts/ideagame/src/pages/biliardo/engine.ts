@@ -85,9 +85,17 @@ export function creaRack(): Ball[] {
   return balls;
 }
 
-/** Opzioni tavolo di default: buche attive, nessun birillo (8-ball). */
+/**
+ * Buche più strette del default fisico (richiesta: "le buche sono troppo grandi").
+ * NON tocca la costante POCKET_R della fisica (oracolo di parità 1:1 con Godot):
+ * stringe la cattura solo in QUESTO gioco via `raggio_buca_mul`. Lo stesso valore
+ * è usato per il foro/apertura visivi in scene.ts (BUCA_MUL) → ciò che vedi = ciò che cattura.
+ */
+export const BUCA_MUL = 0.8;
+
+/** Opzioni tavolo di default: buche attive (più strette), nessun birillo (8-ball). */
 function stepBase(): StepOptions {
-  return { buche: true };
+  return { buche: true, raggio_buca_mul: BUCA_MUL };
 }
 
 /**

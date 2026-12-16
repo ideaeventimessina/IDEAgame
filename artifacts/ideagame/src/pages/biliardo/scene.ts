@@ -275,7 +275,11 @@ export function createScene3D(
     metalness: 0.0,
   });
   const cushionH = BALL_R_W * 1.5;
-  const pocketGapW = POCKET_R * WORLD_SCALE * 1.6; // apertura alle buche
+  // buche più strette (richiesta "troppo grandi"): DEVE coincidere con BUCA_MUL
+  // di engine.ts, così il foro/apertura visivi = la cattura reale.
+  const BUCA_MUL = 0.8;
+  const pocketRWv = POCKET_R * WORLD_SCALE * BUCA_MUL;
+  const pocketGapW = pocketRWv * 2.0; // apertura alle buche (un filo > diametro del foro)
   const addCushion = (
     cx: number,
     cz: number,
@@ -292,18 +296,24 @@ export function createScene3D(
     tableGroup.add(m);
   };
   const railThick = cushionW;
-  // due sponde lunghe superiori/inferiori, ciascuna spezzata in 2 dalla buca centrale
-  const longSeg = playHalfWW - pocketGapW; // da buca d'angolo a buca centrale
+  // LINEA DEI NASI = dove la fisica rimbalza E dove stanno le buche: ±(halfW-CUSHION)
+  // in mondo = playHalfWW - cushionW. Le sponde vanno QUI, non sul bordo del feltro,
+  // così le aperture coincidono con i fori (bug "buche storte/non centrate").
+  const noseX = playHalfWW - cushionW; // 4.66
+  const noseZ = playHalfHW - cushionW; // 2.16
+  // due sponde lunghe (sopra/sotto), ciascuna spezzata in 2 dalla buca centrale.
+  // Segmento d'angolo→centro: da (-noseX+gap/2) a (-gap/2) → centro -noseX/2, lung. noseX-gap.
+  const longSeg = noseX - pocketGapW;
   for (const sz of [-1, 1]) {
-    const z = sz * (playHalfHW + railThick / 2);
-    addCushion(-playHalfWW / 2 - pocketGapW / 2 + pocketGapW / 2, z, longSeg, railThick);
-    addCushion(-(playHalfWW + pocketGapW) / 2, z, longSeg, railThick);
-    addCushion((playHalfWW + pocketGapW) / 2, z, longSeg, railThick);
+    const z = sz * (noseZ + railThick / 2);
+    addCushion(-noseX / 2, z, longSeg, railThick);
+    addCushion(noseX / 2, z, longSeg, railThick);
   }
-  // sponde corte sinistra/destra (intere, solo buche d'angolo)
+  // sponde corte sinistra/destra (un segmento, interrotto solo dalle buche d'angolo):
+  // da (-noseZ+gap/2) a (+noseZ-gap/2) → centro 0, lunghezza 2*noseZ-gap.
   for (const sx of [-1, 1]) {
-    const x = sx * (playHalfWW + railThick / 2);
-    addCushion(x, 0, railThick, (playHalfHW - pocketGapW) * 2);
+    const x = sx * (noseX + railThick / 2);
+    addCushion(x, 0, railThick, 2 * noseZ - pocketGapW);
   }
 
   // ── Buche + rete ────────────────────────────────────────────────────────
@@ -319,7 +329,7 @@ export function createScene3D(
     metalness: 0.2,
     side: THREE.DoubleSide,
   });
-  const pocketRW = POCKET_R * WORLD_SCALE;
+  const pocketRW = POCKET_R * WORLD_SCALE * BUCA_MUL; // foro visivo = cattura (BUCA_MUL)
   for (const p of pockets()) {
     const w = toWorld(p.x, p.y, 0);
     pocketsWorld.push(w.clone());
@@ -507,20 +517,21 @@ function buildCueStick(): THREE.Group {
   const g = new THREE.Group();
   const len = 5.0; // mondo 3D
   // l'asta punta lungo -X del gruppo (la punta tocca cue a x locale ~0)
+  // raggi ~1.4× dell'originale: la stecca si LEGGE dall'alto (richiesta "più evidente").
   const butt = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.03, 0.045, len * 0.45, 20),
+    new THREE.CylinderGeometry(0.042, 0.063, len * 0.45, 20),
     new THREE.MeshStandardMaterial({ color: 0x3a1d10, roughness: 0.45, metalness: 0.12 }),
   );
   const shaft = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.018, 0.03, len * 0.55, 20),
+    new THREE.CylinderGeometry(0.025, 0.042, len * 0.55, 20),
     new THREE.MeshStandardMaterial({ color: 0xd9c08a, roughness: 0.35, metalness: 0.05 }),
   );
   const ferrule = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.016, 0.018, 0.08, 16),
+    new THREE.CylinderGeometry(0.022, 0.025, 0.08, 16),
     new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.25, metalness: 0.0 }),
   );
   const tip = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.015, 0.016, 0.04, 16),
+    new THREE.CylinderGeometry(0.021, 0.022, 0.04, 16),
     new THREE.MeshStandardMaterial({ color: 0x2a6fb0, roughness: 0.8, metalness: 0.0 }),
   );
   // orienta i cilindri lungo X
