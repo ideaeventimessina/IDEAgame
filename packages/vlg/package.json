@@ -1,0 +1,43 @@
+{
+  "_autore": "Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M",
+  "name": "@workspace/vlg",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "VLG - Verso La Gloria: fantacalcio Serie A + partita 4v4 arcade real-time (Three.js/WebSocket). Port 1:1 nel monorepo. src/shared = motore puro deterministico (sim, rete, lega, dati); src/server = stanze autoritative; src/client = interfaccia React.",
+  "exports": {
+    ".": "./src/shared/sim/index.ts",
+    "./shared/*": "./src/shared/*",
+    "./server/app": "./src/server/app.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "rm -rf .dati-prove && VLG_DATI_PROVE=.dati-prove node --experimental-transform-types --import ./test/risolvi-ts.mjs --test test/*.test.ts",
+    "test:motore": "node --experimental-transform-types --import ./test/risolvi-ts.mjs --test test/sim.test.ts test/arbitro.test.ts test/duello.test.ts test/aereo.test.ts test/asta.test.ts test/formazione.test.ts test/lega.test.ts test/normalizza.test.ts test/rete.test.ts test/regia.test.ts test/nomi.test.ts test/invito.test.ts test/installa.test.ts test/accessi.test.ts test/archivio.test.ts test/memoria.test.ts test/mercato.test.ts",
+    "dev:client": "vite",
+    "dev:server": "tsx watch src/server/index.ts",
+    "start": "tsx src/server/index.ts",
+    "build:client": "vite build"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "pg": "^8.23.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "three": "^0.185.1",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "catalog:",
+    "@types/pg": "^8.21.0",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@types/three": "^0.185.4",
+    "@types/ws": "^8.5.13",
+    "@vitejs/plugin-react": "catalog:",
+    "tsx": "^4.19.2",
+    "vite": "^6.0.7"
+  },
+  "author": "Andrea Gentile (C.f GNTNDR88S28F158M)"
+}

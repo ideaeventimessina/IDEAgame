@@ -1,0 +1,2336 @@
+/* Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M */
+
+/**
+ * Sistema visivo di VLG.
+ *
+ * Grammatica: superfici a strati su fondo nero invece di gradienti decorativi,
+ * un solo colore d'accento, gerarchia affidata al peso del testo e allo spazio,
+ * liste raggruppate con separatori sottili. Niente ornamento che non serva a
+ * capire dove sei e cosa puoi fare.
+ */
+
+:root {
+  /* Superfici: si sale di livello schiarendo, come nel buio di iOS. */
+  --fondo: #000000;
+  --superficie: #1c1c1e;
+  --superficie-alta: #2c2c2e;
+  --superficie-premuta: #3a3a3c;
+  --separatore: rgba(84, 84, 88, 0.6);
+  --bordo-tenue: rgba(255, 255, 255, 0.08);
+
+  /* Testo: tre livelli, mai di più. */
+  --testo: #ffffff;
+  --testo-2: rgba(235, 235, 245, 0.62);
+  --testo-3: rgba(235, 235, 245, 0.32);
+
+  /* Un accento solo. Il verde del campo. */
+  --accento: #30d158;
+  --accento-premuto: #28b64c;
+  --rosso: #ff453a;
+  --blu: #0a84ff;
+  --giallo: #ffd60a;
+  --arancio: #ff9f0a;
+
+  --raggio: 12px;
+  --raggio-gruppo: 16px;
+  --raggio-grande: 22px;
+
+  --spazio-1: 4px;
+  --spazio-2: 8px;
+  --spazio-3: 12px;
+  --spazio-4: 16px;
+  --spazio-5: 20px;
+  --spazio-6: 28px;
+  --spazio-7: 40px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--fondo);
+  color: var(--testo);
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    'SF Pro Text',
+    system-ui,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-size: 17px;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* ---------------------------------------------------------------- struttura */
+
+.schermata {
+  max-width: 640px;
+  margin: 0 auto;
+  min-height: 100%;
+  padding: max(var(--spazio-3), env(safe-area-inset-top)) var(--spazio-4)
+    calc(var(--spazio-7) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--spazio-5);
+}
+
+/* Titolo grande in stile iOS: pesante, crenatura stretta, molta aria sotto. */
+.titolo-grande {
+  margin: var(--spazio-5) 0 0;
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+}
+
+.barra {
+  display: flex;
+  align-items: center;
+  gap: var(--spazio-2);
+  min-height: 44px;
+  margin-bottom: var(--spazio-1);
+}
+
+.barra h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.indietro {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--accento);
+  font-size: 17px;
+  margin-left: -4px;
+  padding: 6px 4px;
+}
+
+/* ---------------------------------------------------------------- gruppi */
+
+.gruppo {
+  background: var(--superficie);
+  border-radius: var(--raggio-gruppo);
+  overflow: hidden;
+}
+
+.titolo-gruppo {
+  margin: 0 0 var(--spazio-2) var(--spazio-4);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--testo-2);
+}
+
+.sezione {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Riga di lista: separatore che parte dopo l'icona, come nelle impostazioni. */
+.riga {
+  display: flex;
+  align-items: center;
+  gap: var(--spazio-3);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--spazio-2) var(--spazio-4);
+  text-align: left;
+  position: relative;
+  background: transparent;
+  transition: background 0.12s ease;
+}
+
+/* Il separatore parte dopo la pastiglia, come nelle Impostazioni. */
+.riga + .riga::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 57px;
+  right: 0;
+  height: 0.5px;
+  background: var(--separatore);
+}
+
+.riga.senza-pastiglia::before {
+  left: var(--spazio-4) !important;
+}
+
+.riga:active {
+  background: var(--superficie-premuta);
+}
+
+.riga .principale-riga {
+  flex: 1;
+  min-width: 0;
+}
+
+.riga .titolo-riga {
+  display: block;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.riga .sotto-riga {
+  display: block;
+  font-size: 13px;
+  color: var(--testo-2);
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Valore a destra: la sigla piccola sopra, il numero sotto in cifre allineate. */
+.riga .valore {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+
+.riga .valore .sigla-attributo {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--testo-3);
+}
+
+.riga .valore .numero {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  color: var(--testo-2);
+}
+
+.chevron {
+  color: var(--testo-3);
+  flex-shrink: 0;
+  font-size: 15px;
+}
+
+/* Pastiglia quadrata con angoli tondi: l'icona di sistema. */
+.pastiglia {
+  width: 29px;
+  height: 29px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--superficie-premuta);
+}
+
+.pastiglia.ruolo-P {
+  background: #b8930a;
+}
+.pastiglia.ruolo-D {
+  background: #0a5dc2;
+}
+.pastiglia.ruolo-C {
+  background: #1f8f42;
+}
+.pastiglia.ruolo-A {
+  background: #c2261d;
+}
+
+/* Valore semplice a destra: un numero o un orario, senza sigla sopra. */
+.valore-semplice {
+  flex-shrink: 0;
+  font-size: 17px;
+  color: var(--testo-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.valore-semplice.accento {
+  color: var(--accento);
+}
+
+.collegamento {
+  color: var(--accento);
+}
+
+/* La riga di chi sta giocando il proprio turno. */
+.riga.in-corso {
+  background: rgba(48, 209, 88, 0.09);
+}
+
+/* ---------------------------------------------------------------- asta */
+
+.lotto {
+  padding-bottom: var(--spazio-3);
+}
+
+.barra-tempo {
+  height: 3px;
+  margin: 0 var(--spazio-4);
+  border-radius: 2px;
+  background: var(--superficie-premuta);
+  overflow: hidden;
+}
+
+.barra-tempo span {
+  display: block;
+  height: 100%;
+  background: var(--accento);
+  transition: width 0.1s linear;
+}
+
+.rilanci {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) 1.6fr;
+  gap: var(--spazio-2);
+  margin-top: var(--spazio-3);
+}
+
+.rilanci .azione {
+  min-height: 46px;
+  font-size: 15px;
+}
+
+/* L'elenco dei calciatori chiamabili può essere lungo: scorre da solo. */
+.lista-lunga {
+  max-height: 46vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.nota.errore {
+  color: var(--rosso);
+}
+
+.spunta {
+  color: var(--accento);
+  font-size: 17px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* ---------------------------------------------------------------- azioni */
+
+.azione {
+  width: 100%;
+  min-height: 50px;
+  border-radius: var(--raggio);
+  background: var(--accento);
+  color: #00340f;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  display: grid;
+  place-items: center;
+  transition:
+    transform 0.1s ease,
+    background 0.1s ease;
+}
+
+.azione:active {
+  background: var(--accento-premuto);
+  transform: scale(0.985);
+}
+
+.azione.tenue {
+  background: var(--superficie-alta);
+  color: var(--testo);
+}
+
+.azione.tenue:active {
+  background: var(--superficie-premuta);
+}
+
+.azione.testo {
+  background: transparent;
+  color: var(--accento);
+  font-weight: 400;
+  min-height: 44px;
+}
+
+.azione:disabled {
+  opacity: 0.32;
+  cursor: default;
+  transform: none;
+}
+
+/* Nota a piè di gruppo, rientrata come le didascalie di sistema. */
+.nota {
+  margin: var(--spazio-2) var(--spazio-4) 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--testo-2);
+}
+
+.nota.centrata {
+  text-align: center;
+  margin: 0;
+}
+
+/* Ogni sezione impila i suoi pezzi: titolo, gruppo, nota. */
+.schermata section {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------------------------------------------------------------- campi */
+
+/* Campo dentro una riga: etichetta a sinistra, valore a destra. */
+.etichetta-campo {
+  flex-shrink: 0;
+  min-width: 76px;
+  font-size: 17px;
+}
+
+.campo-inline {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--testo);
+  font: inherit;
+  text-align: right;
+  outline: none;
+  padding: 0;
+}
+
+.campo-inline::placeholder {
+  color: var(--testo-3);
+}
+
+.campo-inline.codice {
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  font-variant-numeric: tabular-nums;
+}
+
+.campo-inline.codice::placeholder {
+  font-weight: 400;
+  letter-spacing: 0.18em;
+}
+
+.riga:disabled {
+  opacity: 0.34;
+}
+
+.riga:disabled:active {
+  background: transparent;
+}
+
+/* ---------------------------------------------------------------- partita */
+
+/*
+  L'avviso a chi è rimasto fermo. Deve interrompere: chi ha posato il telefono
+  sta per perdere, e un messaggino discreto non lo salverebbe.
+*/
+.sveglia {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 14px 22px;
+  border-radius: 20px;
+  background: rgba(40, 8, 6, 0.92);
+  border: 1px solid rgba(255, 69, 58, 0.65);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+  animation: pulsa-sveglia 1s ease-in-out infinite;
+}
+
+.sveglia b {
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+
+.sveglia .conto {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: #ff453a;
+}
+
+.sveglia small {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+@keyframes pulsa-sveglia {
+  0%,
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    transform: translateX(-50%) scale(1.05);
+  }
+}
+
+.campo-velo {
+  /* Il velo 2D che il motore 3D si appoggia sopra: nomi e cornice del replay. */
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.partita {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  background: #000;
+}
+
+.campo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Il tabellone di gara galleggia come un pannello di vetro, non come una fascia. */
+.punteggio {
+  position: absolute;
+  top: calc(var(--spazio-2) + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--spazio-3);
+  padding: 7px var(--spazio-3);
+  border-radius: 999px;
+  background: rgba(28, 28, 30, 0.72);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border: 0.5px solid var(--bordo-tenue);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.punteggio .sigla {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--testo-2);
+  max-width: 72px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.punteggio .sigla.casa {
+  text-align: right;
+}
+
+.punteggio .cifre {
+  font-size: 19px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.punteggio .cifre i {
+  font-style: normal;
+  color: var(--testo-3);
+  margin: 0 4px;
+}
+
+.punteggio .tempo {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--testo-2);
+  padding-left: var(--spazio-3);
+  border-left: 0.5px solid var(--separatore);
+}
+
+.rete-stato {
+  position: absolute;
+  top: calc(var(--spazio-2) + env(safe-area-inset-top));
+  right: var(--spazio-3);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(28, 28, 30, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--testo-2);
+  pointer-events: none;
+}
+
+.rete-stato .spia {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accento);
+}
+
+.rete-stato .spia.media {
+  background: var(--arancio);
+}
+.rete-stato .spia.alta {
+  background: var(--rosso);
+}
+
+/* Annuncio: pochissimo, grandissimo, e sparisce. */
+.annuncio {
+  position: absolute;
+  top: 22%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  z-index: 4;
+  animation: entra-annuncio 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes entra-annuncio {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+/* ---------------------------------------------------------------- veli */
+
+.velo {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spazio-4);
+  padding: var(--spazio-6);
+  text-align: center;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+}
+
+.velo .messaggio {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  max-width: 18em;
+}
+
+.velo .spiega {
+  margin: 0;
+  font-size: 15px;
+  color: var(--testo-2);
+  max-width: 20em;
+}
+
+.codice-grande {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spazio-1);
+  padding: var(--spazio-4) var(--spazio-6);
+  border-radius: var(--raggio-gruppo);
+  background: var(--superficie);
+}
+
+.codice-grande .etichetta {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--testo-2);
+}
+
+.codice-grande b {
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  font-variant-numeric: tabular-nums;
+}
+
+.velo .azione {
+  max-width: 300px;
+}
+
+/* I due modi per mandare il codice, uno sopra l'altro. */
+.invito {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spazio-1);
+  width: 100%;
+}
+
+.invito .azione {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spazio-2);
+  width: 100%;
+  text-decoration: none;
+  padding: 0 var(--spazio-4);
+}
+
+.cerchio-attesa {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.16);
+  border-top-color: var(--accento);
+  animation: gira 0.8s linear infinite;
+}
+
+@keyframes gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------------------------------------------------------------- finale */
+
+.finale {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spazio-3);
+  padding: var(--spazio-6);
+  text-align: center;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+}
+
+.finale .verdetto {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--testo-2);
+  margin: 0;
+}
+
+.finale .verdetto.vinta {
+  color: var(--accento);
+}
+
+.finale .risultato {
+  font-size: 76px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+
+.finale .premio {
+  margin: 0;
+  font-size: 17px;
+  color: var(--testo-2);
+}
+
+.finale .motivo {
+  margin: 0;
+  font-size: 13px;
+  color: var(--testo-3);
+}
+
+.finale .azione {
+  margin-top: var(--spazio-4);
+  max-width: 280px;
+}
+
+/* ---------------------------------------------------------------- comandi */
+
+.zona-comandi {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  touch-action: none;
+}
+
+.joystick {
+  position: fixed;
+  width: 124px;
+  height: 124px;
+  margin: -62px 0 0 -62px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.14s ease;
+  pointer-events: none;
+}
+
+.pomello {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  transform: translate(-50%, -50%);
+}
+
+.tasti {
+  position: absolute;
+  right: calc(var(--spazio-4) + env(safe-area-inset-right));
+  bottom: calc(var(--spazio-5) + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: var(--spazio-3);
+}
+
+.tasto {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+  transition:
+    transform 0.08s ease,
+    background 0.08s ease;
+}
+
+.tasto-a {
+  background: rgba(255, 69, 58, 0.42);
+}
+
+.tasto-b {
+  width: 64px;
+  height: 64px;
+  background: rgba(10, 132, 255, 0.42);
+}
+
+/*
+  Il tasto acrobatico.
+
+  Fa tre gesti diversi — scivolata, colpo di testa, rovesciata — e quale dei
+  tre lo decide dov'è il pallone, non chi gioca. Su un telefono non si può
+  chiedere di indovinare: l'etichetta cambia da sola, e il bordo si accende
+  quando il gesto è **davvero** disponibile. Un tasto che a volte funziona e a
+  volte no, senza dirlo, è un tasto rotto.
+*/
+.tasto-c {
+  width: 58px;
+  height: 58px;
+  font-size: 11px;
+  background: rgba(255, 149, 0, 0.34);
+  border-color: rgba(255, 179, 64, 0.3);
+}
+
+.tasto-c.pronto {
+  background: rgba(255, 149, 0, 0.62);
+  border-color: rgba(255, 214, 138, 0.85);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.32),
+    0 0 18px rgba(255, 149, 0, 0.55);
+}
+
+.tasto.premuto {
+  transform: scale(0.9);
+  background: rgba(255, 255, 255, 0.34);
+}
+
+/* Legenda dei comandi: si vede all'inizio e poi si toglie di mezzo. */
+.legenda {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--spazio-5) + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  gap: var(--spazio-4);
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(28, 28, 30, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  font-size: 11px;
+  color: var(--testo-2);
+  pointer-events: none;
+  white-space: nowrap;
+  animation: svanisci 1s ease 7s forwards;
+}
+
+.legenda b {
+  color: var(--testo);
+  font-weight: 600;
+}
+
+@keyframes svanisci {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 820px) {
+  .tasti {
+    opacity: 0.7;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------------------------------------------------------------- casa */
+
+.casa {
+  gap: var(--spazio-4);
+}
+
+.testata {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-top: var(--spazio-2);
+}
+
+.marchio {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  color: var(--accento);
+}
+
+.casa .titolo-grande {
+  margin: 2px 0 0;
+}
+
+/* Il campetto: la squadra vista dall'alto. */
+.blocco-squadra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spazio-2);
+}
+
+.campetto {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1.05;
+  border-radius: var(--raggio-grande);
+  overflow: hidden;
+  padding: 0;
+  border: 0.5px solid var(--bordo-tenue);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  transition: transform 0.12s ease;
+}
+
+.campetto:active {
+  transform: scale(0.99);
+}
+
+.campetto-disegno {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Ogni calciatore: pastiglia col ruolo e cognome sotto. */
+.sagoma {
+  position: absolute;
+  background: none;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  pointer-events: none;
+}
+
+.sagoma .maglia {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--superficie-premuta);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+}
+
+.sagoma.ruolo-P .maglia {
+  background: #ffd60a;
+  color: #3a2f00;
+}
+.sagoma.ruolo-D .maglia {
+  background: #0a84ff;
+}
+.sagoma.ruolo-C .maglia {
+  background: #30d158;
+  color: #04240f;
+}
+.sagoma.ruolo-A .maglia {
+  background: #ff453a;
+}
+
+.sagoma .etichetta {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+  max-width: 84px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sotto-campetto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spazio-3);
+  padding: 0 var(--spazio-1);
+  font-size: 13px;
+  color: var(--testo-2);
+}
+
+.sotto-campetto .collegamento {
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.azione.grande {
+  min-height: 56px;
+  font-size: 18px;
+}
+
+/* Due scorciatoie affiancate, non due righe di elenco. */
+.due-colonne {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spazio-3);
+}
+
+.riquadro-azione {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spazio-1);
+  padding: var(--spazio-4);
+  border-radius: var(--raggio-gruppo);
+  background: var(--superficie);
+  text-align: left;
+  transition: background 0.12s ease;
+}
+
+.riquadro-azione:active {
+  background: var(--superficie-alta);
+}
+
+.riquadro-azione .pastiglia {
+  margin-bottom: var(--spazio-1);
+}
+
+.titolo-riquadro {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.sotto-riquadro {
+  font-size: 13px;
+  color: var(--testo-2);
+}
+
+/* Il ritmo della giornata: una riga sola. */
+.striscia-giornata {
+  display: flex;
+  align-items: center;
+  gap: var(--spazio-2);
+  padding: var(--spazio-3) var(--spazio-4);
+  border-radius: var(--raggio-gruppo);
+  background: var(--superficie);
+  font-size: 15px;
+}
+
+.striscia-giornata .cosa {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.striscia-giornata .quando {
+  font-variant-numeric: tabular-nums;
+  color: var(--testo-2);
+  flex-shrink: 0;
+}
+
+.puntino {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--testo-3);
+  flex-shrink: 0;
+}
+
+.puntino.acceso {
+  background: var(--accento);
+  box-shadow: 0 0 0 4px rgba(48, 209, 88, 0.16);
+}
+
+.piccolissima {
+  font-size: 12px;
+}
+
+/* I tasti dicono cosa fanno con la palla e cosa senza. */
+.tasto b {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.tasto small {
+  display: block;
+  font-size: 8px;
+  line-height: 1.2;
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.72);
+  max-width: 68px;
+}
+
+/* Lo stemma accanto al titolo. */
+.testata {
+  align-items: center;
+  gap: var(--spazio-3);
+}
+
+.testata .marchio {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+}
+
+.testata .titolo-grande {
+  font-size: 30px;
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- classifica */
+
+.tabellone-classifica {
+  padding: var(--spazio-1) 0;
+}
+
+.riga-classifica {
+  display: grid;
+  grid-template-columns: 26px 1fr 28px 34px 34px;
+  align-items: center;
+  gap: var(--spazio-2);
+  padding: var(--spazio-2) var(--spazio-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.riga-classifica.intestazione {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--testo-3);
+  padding-bottom: var(--spazio-1);
+}
+
+.riga-classifica.sono-io {
+  background: rgba(48, 209, 88, 0.1);
+}
+
+.riga-classifica .posto {
+  color: var(--testo-2);
+  font-size: 15px;
+}
+
+.riga-classifica.sono-io .posto {
+  color: var(--accento);
+  font-weight: 700;
+}
+
+.riga-classifica .chi {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nome-allenatore {
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.andamento {
+  display: flex;
+  gap: 3px;
+}
+
+.andamento .esito {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--superficie-premuta);
+}
+
+.andamento .esito.V {
+  background: #1f8f42;
+}
+.andamento .esito.N {
+  background: #6b6b70;
+}
+.andamento .esito.P {
+  background: #a3312a;
+}
+
+.riga-classifica .numero {
+  text-align: right;
+  font-size: 15px;
+  color: var(--testo-2);
+}
+
+.riga-classifica .numero.punti {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--testo);
+}
+
+.contro {
+  font-style: normal;
+  color: var(--testo-3);
+}
+
+/* La scorciatoia in home. */
+.classifica-scorciatoia {
+  width: 100%;
+  text-align: left;
+}
+
+.posizione {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--accento);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+/* Con chi giochi oggi. */
+.sfida-oggi {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--spazio-2);
+  padding: var(--spazio-2) 0;
+}
+
+.etichetta-sfida {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--testo-2);
+}
+
+.nome-sfida {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Lo stemma del club accanto al nome. */
+.stemma-club {
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4));
+}
+
+/* Il ruolo diventa un puntino davanti al cognome: lo stemma ha preso il suo posto. */
+.punto-ruolo {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  margin-right: 6px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #fff;
+  vertical-align: 1px;
+  background: var(--superficie-premuta);
+}
+
+.punto-ruolo.ruolo-P {
+  background: #b8930a;
+}
+.punto-ruolo.ruolo-D {
+  background: #0a5dc2;
+}
+.punto-ruolo.ruolo-C {
+  background: #1f8f42;
+}
+.punto-ruolo.ruolo-A {
+  background: #c2261d;
+}
+
+/* Sul campetto lo stemma sta accanto al cognome. */
+.sagoma .etichetta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* ---------------------------------------------------------------- mercato */
+
+.striscia-giornata.chiuso .cosa {
+  color: var(--testo-2);
+}
+
+.proposta .risposte {
+  display: flex;
+  gap: var(--spazio-2);
+  flex-shrink: 0;
+}
+
+.mini {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mini.si {
+  background: var(--accento);
+  color: #04240f;
+}
+
+.mini.no {
+  background: var(--superficie-premuta);
+  color: var(--testo);
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spazio-2);
+  padding: var(--spazio-3);
+  max-height: 42vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.messaggio {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-width: 85%;
+  padding: var(--spazio-2) var(--spazio-3);
+  border-radius: 14px;
+  background: var(--superficie-alta);
+  align-self: flex-start;
+}
+
+.messaggio.mio {
+  align-self: flex-end;
+  background: rgba(48, 209, 88, 0.18);
+}
+
+.messaggio.servizio {
+  align-self: center;
+  background: transparent;
+  padding: 2px;
+}
+
+.messaggio.servizio .testo,
+.messaggio.servizio .chi-parla {
+  font-size: 12px;
+  color: var(--testo-2);
+  display: inline;
+}
+
+.chi-parla {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--testo-2);
+}
+
+.messaggio .testo {
+  font-size: 15px;
+}
+
+.campo-inline.sinistra {
+  text-align: left;
+}
+
+/* Chi è infortunato o squalificato: si vede, ma non si tocca. */
+.riga.fermo {
+  opacity: 0.45;
+}
+
+.riga.fermo .sotto-riga {
+  color: var(--arancio);
+}
+
+/* ---------------------------------------------------------------- accesso */
+
+/*
+  La porta del club.
+
+  È la prima cosa che si vede, e prima era un logo appiccicato accanto a una
+  frase che gli finiva addosso. Adesso è una soglia: lo stadio di notte in
+  fondo, lo stemma al centro, e sotto la parte pratica — che resta sobria come
+  il resto dell'app, perché un modulo di accesso non deve essere spettacolare,
+  deve essere chiaro.
+*/
+.accesso {
+  justify-content: center;
+  gap: var(--spazio-4);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/*
+  Lo stadio di notte.
+
+  Nel disegno di riferimento era una fotografia. Qui non si può: sarebbe un file
+  da scaricare prima di poter entrare, su una schermata che deve aprirsi subito
+  anche con la rete che balla, e con una licenza da rispettare. Si ricostruisce
+  con quattro cose che bastano a farlo riconoscere — torri faro accese, fasci di
+  luce, la macchia della folla, il prato in prospettiva — e sono tutte gradienti
+  e trasformazioni: non pesano niente e restano nitide su ogni schermo.
+*/
+.notte {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 50%;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 0%, #0a141d 0%, #05090d 60%, #000 100%);
+  /* Sfuma nel nero della pagina invece di finire con una riga netta. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+}
+
+/* Le torri: una griglia di lampade, non una macchia luminosa. */
+.notte .torre {
+  position: absolute;
+  top: 4%;
+  width: 54px;
+  height: 26px;
+  background:
+    repeating-linear-gradient(to right, rgba(255, 253, 235, 0.9) 0 4px, transparent 4px 13px),
+    repeating-linear-gradient(to bottom, rgba(255, 253, 235, 0.9) 0 4px, transparent 4px 13px);
+  background-blend-mode: multiply;
+  opacity: 0.9;
+  filter: blur(0.3px) drop-shadow(0 0 18px rgba(220, 240, 255, 0.75));
+}
+
+.notte .torre.sinistra {
+  left: -4px;
+  transform: rotate(-16deg);
+}
+
+.notte .torre.destra {
+  right: -4px;
+  transform: rotate(16deg);
+}
+
+/* I fasci: coni che scendono verso il centro del campo. */
+.notte .fascio {
+  position: absolute;
+  top: 4%;
+  width: 62%;
+  height: 88%;
+  filter: blur(12px);
+  opacity: 0.58;
+  background: linear-gradient(
+    to bottom,
+    rgba(232, 244, 255, 0.5) 0%,
+    rgba(232, 244, 255, 0.14) 46%,
+    rgba(232, 244, 255, 0) 84%
+  );
+}
+
+.notte .fascio.sinistro {
+  left: -4%;
+  clip-path: polygon(2% 0%, 16% 0%, 100% 100%, 44% 100%);
+}
+
+.notte .fascio.destro {
+  right: -4%;
+  clip-path: polygon(84% 0%, 98% 0%, 56% 100%, 0% 100%);
+}
+
+/* La folla: una fascia di puntini spenti sopra il prato. */
+.notte .folla {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: 30%;
+  height: 26%;
+  opacity: 0.55;
+  background-image: radial-gradient(rgba(190, 210, 235, 0.5) 0.7px, transparent 0.8px);
+  background-size: 7px 6px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 45%, transparent);
+}
+
+/*
+  Il prato: un rettangolo coricato con la prospettiva. Il cerchio di centrocampo
+  diventa un'ellisse e la linea mediana fugge verso il fondo da sole, senza
+  doverle disegnare storte a mano.
+*/
+.notte .prato {
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  bottom: 4%;
+  height: 54%;
+  transform: perspective(200px) rotateX(62deg);
+  transform-origin: bottom center;
+  background:
+    repeating-linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.03) 0 26px,
+      rgba(0, 0, 0, 0) 26px 52px
+    ),
+    linear-gradient(to top, #34a262 0%, #217245 38%, rgba(14, 46, 28, 0) 92%);
+  -webkit-mask-image: radial-gradient(90% 110% at 50% 100%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(90% 110% at 50% 100%, #000 55%, transparent 100%);
+}
+
+.notte .prato .cerchio {
+  position: absolute;
+  left: 50%;
+  top: 24%;
+  width: 34%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border: 2px solid rgba(255, 255, 255, 0.24);
+  border-radius: 50%;
+}
+
+.notte .prato .mediana {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 41%;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.soglia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spazio-2);
+  padding: var(--spazio-7) var(--spazio-2) var(--spazio-1);
+  text-align: center;
+}
+
+.soglia > svg {
+  filter: drop-shadow(0 0 24px rgba(48, 209, 88, 0.45));
+}
+
+.titolo-club {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: var(--spazio-1) 0 0;
+}
+
+.sigla-club {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  /* La spaziatura aggiunge aria a destra: si toglie, altrimenti non è centrato. */
+  text-indent: 0.42em;
+  color: var(--accento);
+  text-transform: uppercase;
+}
+
+.motto-club {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: #fff;
+}
+
+.accesso .claim {
+  max-width: 22em;
+  margin: var(--spazio-2) auto 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: rgba(235, 245, 238, 0.62);
+}
+
+.primo-ingresso {
+  max-width: 30em;
+  margin: 0 auto;
+}
+
+.primo-ingresso b {
+  color: var(--accento);
+}
+
+/* Le istruzioni per trovare la parola: righe numerate, non un paragrafo. */
+.dove-trovarla {
+  margin: var(--spazio-3) 0 0;
+  padding: var(--spazio-4);
+  list-style: none;
+  counter-reset: passo;
+  background: var(--superficie);
+  border-radius: var(--raggio-gruppo);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spazio-3);
+}
+
+.dove-trovarla li {
+  counter-increment: passo;
+  position: relative;
+  padding-left: 30px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--testo-2);
+}
+
+.dove-trovarla li::before {
+  content: counter(passo);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--superficie-alta);
+  color: var(--accento);
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+/* Quale delle due strade è attiva adesso. */
+/*
+  L'avviso che non si può ignorare. Rosso, in cima, e si tocca per rimediare:
+  un archivio spento non fa rumore da solo, e ci si accorge del guasto il
+  giorno in cui servirebbe la copia che nessuno ha fatto.
+*/
+.avviso-forte {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  text-align: left;
+  padding: var(--spazio-3) var(--spazio-4);
+  border-radius: var(--raggio-gruppo);
+  background: rgba(255, 69, 58, 0.14);
+  border: 1px solid rgba(255, 69, 58, 0.5);
+  margin-bottom: var(--spazio-3);
+}
+
+.avviso-forte b {
+  color: var(--rosso);
+  font-size: 15px;
+}
+
+.avviso-forte span {
+  color: rgba(255, 210, 205, 0.85);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* ---------------------------------------------------------------- vetrina */
+
+.vetrina .palco {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  max-height: 56vh;
+  margin: 0 0 var(--spazio-3);
+  border-radius: var(--raggio-grande);
+  overflow: hidden;
+  background:
+    radial-gradient(70% 55% at 50% 22%, rgba(48, 209, 88, 0.1), transparent 70%),
+    linear-gradient(to bottom, #101820 0%, #070b0f 100%);
+  touch-action: none;
+}
+
+.vetrina .palco-tela {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.gira-col-dito {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--spazio-3);
+  text-align: center;
+  font-size: 12px;
+  color: var(--testo-3);
+  pointer-events: none;
+}
+
+.cartellino-vetrina {
+  display: flex;
+  align-items: center;
+  gap: var(--spazio-3);
+  padding: var(--spazio-3) var(--spazio-4);
+  background: var(--superficie);
+  border-radius: var(--raggio-gruppo);
+  margin-bottom: var(--spazio-3);
+}
+
+.cartellino-vetrina .chi {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.cartellino-vetrina .chi b {
+  font-size: 17px;
+}
+
+.cartellino-vetrina .chi small {
+  font-size: 12px;
+  color: var(--testo-2);
+}
+
+.cartellino-vetrina .frecce {
+  display: flex;
+  gap: var(--spazio-2);
+}
+
+.fila-scelte {
+  display: flex;
+  gap: var(--spazio-2);
+  margin-bottom: var(--spazio-2);
+}
+
+.fila-scelte .scelta {
+  flex: 1;
+  min-height: 40px;
+  border-radius: var(--raggio);
+  background: var(--superficie);
+  color: var(--testo-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.fila-scelte .scelta.accesa {
+  background: var(--accento);
+  color: #00340f;
+}
+
+/* Il semaforo dell'archivio: acceso o spento, senza mezze misure. */
+.pallino {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.pallino.verde {
+  background: var(--accento);
+  box-shadow: 0 0 10px rgba(48, 209, 88, 0.6);
+}
+
+.pallino.rosso {
+  background: var(--rosso);
+  box-shadow: 0 0 10px rgba(255, 69, 58, 0.6);
+}
+
+.file-nascosto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Una cosa è andata a buon fine. */
+.nota.fatto {
+  color: var(--accento);
+}
+
+/* Perché il pulsante è ancora spento. Discreto, ma c'è. */
+.cosa-manca {
+  color: var(--arancio);
+  margin-top: calc(var(--spazio-2) * -1);
+}
+
+/*
+  Quando l'amministratore guarda l'app da un indirizzo che gli altri non possono
+  usare — l'anteprima dell'editor, o localhost. Va detto forte: gli inviti
+  mandati con l'indirizzo sbagliato arrivano a una pagina di errore, e chi li
+  riceve pensa che il gioco non esista.
+*/
+.avviso-indirizzo {
+  margin: 0 0 var(--spazio-3);
+  padding: var(--spazio-3);
+  border-radius: var(--raggio);
+  background: rgba(255, 159, 10, 0.12);
+  border: 1px solid rgba(255, 159, 10, 0.35);
+  color: rgba(255, 214, 160, 0.95);
+}
+
+.avviso-indirizzo b {
+  color: var(--arancio);
+  word-break: break-all;
+}
+
+.sorgente-parola {
+  margin: var(--spazio-2) auto 0;
+  max-width: 30em;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.4;
+  padding: var(--spazio-2) var(--spazio-3);
+  border-radius: var(--raggio);
+}
+
+.sorgente-parola.ambiente {
+  color: var(--accento);
+  background: rgba(48, 209, 88, 0.1);
+}
+
+.sorgente-parola.generata {
+  color: var(--testo-2);
+  background: var(--superficie);
+}
+
+/* Il passo che non ti riguarda si spegne, quello che conta si accende. */
+.dove-trovarla li.spenta {
+  opacity: 0.4;
+}
+
+.dove-trovarla li.accesa::before {
+  background: var(--accento);
+  color: #00340f;
+}
+
+.dove-trovarla b {
+  color: var(--testo);
+}
+
+.dove-trovarla code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--superficie-alta);
+  color: var(--accento);
+}
+
+.benvenuto {
+  display: flex;
+  justify-content: center;
+  padding: var(--spazio-6) 0 var(--spazio-2);
+}
+
+
+/*
+  EXTRABALL.
+
+  Il fallo non è più una punizione: è un uno contro uno da porta a porta, e
+  quando parte deve **sembrare** un'altra cosa. Niente immagini: è tutto
+  gradiente e ombre, quindi non pesa niente e resta nitido a qualunque
+  risoluzione. Sparisce da sola dopo due secondi — deve annunciare la corsa,
+  non coprirla.
+*/
+.extraball-fuoco {
+  position: absolute;
+  left: 50%;
+  top: 26%;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  pointer-events: none;
+  font-size: clamp(34px, 12vw, 82px);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: linear-gradient(
+    177deg,
+    #fff6d8 0%,
+    #ffd166 22%,
+    #ff9f1a 48%,
+    #ff5a1f 72%,
+    #c81d11 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(255, 122, 26, 0.85))
+    drop-shadow(0 4px 2px rgba(0, 0, 0, 0.55));
+  animation:
+    extraball-entra 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    extraball-brucia 1.1s ease-in-out infinite alternate 0.42s;
+}
+
+/* Il bagliore dietro le lettere: una vampata che si allarga e si spegne. */
+.extraball-fuoco::before {
+  content: '';
+  position: absolute;
+  inset: -60% -25%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 140, 30, 0.5) 0%,
+    rgba(255, 80, 20, 0.22) 42%,
+    rgba(255, 60, 0, 0) 72%
+  );
+  animation: extraball-vampata 1.4s ease-out infinite;
+}
+
+@keyframes extraball-entra {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.55) rotate(-6deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes extraball-brucia {
+  from {
+    filter: drop-shadow(0 0 12px rgba(255, 122, 26, 0.75))
+      drop-shadow(0 4px 2px rgba(0, 0, 0, 0.55));
+  }
+  to {
+    filter: drop-shadow(0 0 26px rgba(255, 176, 60, 1))
+      drop-shadow(0 4px 2px rgba(0, 0, 0, 0.55));
+  }
+}
+
+@keyframes extraball-vampata {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  60% {
+    opacity: 0.75;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+}
+
+/* Chi ha chiesto meno animazioni si tiene la scritta, ferma. */
+@media (prefers-reduced-motion: reduce) {
+  .extraball-fuoco,
+  .extraball-fuoco::before {
+    animation: none;
+  }
+}
+
+
+/*
+  La legenda delle combo, durante l'extraball.
+
+  Resta a schermo per tutta la corsa invece di svanire dopo sette secondi come
+  quella normale: le combo si usano tre volte a partita, e nessuno le ricorda a
+  memoria. Sta in alto perché in basso ci sono i pollici.
+*/
+.legenda-super {
+  bottom: auto;
+  top: calc(var(--spazio-6) + 46px);
+  animation: none;
+  border: 1px solid rgba(255, 149, 0, 0.45);
+  background: rgba(38, 18, 4, 0.82);
+  box-shadow: 0 0 22px rgba(255, 110, 20, 0.35);
+  font-size: 10px;
+  gap: var(--spazio-3);
+}
+
+.legenda-super b {
+  color: #ffb454;
+}
+
+/*
+  «Metti VLG sul telefono».
+
+  Sta in home fra le strisce e ne condivide l'aria, ma con un bordo acceso:
+  non è una voce di menù, è un invito che compare una volta e poi sparisce —
+  quando l'app è installata o quando la si manda via.
+*/
+.installa {
+  border: 1px solid rgba(48, 209, 88, 0.4);
+  border-radius: var(--raggio-3);
+  background: rgba(20, 40, 26, 0.55);
+  overflow: hidden;
+}
+
+.installa-testa {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--spazio-3);
+  padding: var(--spazio-3) var(--spazio-4);
+  text-align: left;
+  color: var(--testo);
+}
+
+.installa-icona {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  background: rgba(48, 209, 88, 0.18);
+  color: var(--verde);
+}
+
+.installa-cosa {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.installa-cosa small {
+  color: var(--testo-2);
+  font-size: 12px;
+}
+
+.installa-freccia {
+  color: var(--testo-2);
+  font-size: 18px;
+  flex: 0 0 auto;
+}
+
+.installa-passi {
+  padding: 0 var(--spazio-4) var(--spazio-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spazio-2);
+  font-size: 13px;
+  color: var(--testo);
+}
+
+.installa-passi b {
+  color: var(--verde);
+}
+
+.installa-perche {
+  color: var(--testo-2);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.installa-via {
+  align-self: flex-start;
+  margin-top: var(--spazio-1);
+  color: var(--testo-2);
+  font-size: 12px;
+  text-decoration: underline;
+}
+
+/*
+  «Si sta giocando adesso».
+
+  Sta in home sopra tutto il resto quando c'è qualcuno in campo, perché è la
+  cosa più viva che possa esserci in quel momento: un amico che gioca è un
+  motivo per aprire l'app molto più forte di qualunque menù.
+*/
+.in-corso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spazio-2);
+}
+
+.in-corso-titolo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--testo-2);
+}
+
+/* Il puntino che pulsa: la stessa grammatica del "in onda" della televisione. */
+.puntino-vivo {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff453a;
+  box-shadow: 0 0 0 0 rgba(255, 69, 58, 0.7);
+  animation: batte 1.6s ease-out infinite;
+}
+
+@keyframes batte {
+  70% {
+    box-shadow: 0 0 0 9px rgba(255, 69, 58, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 69, 58, 0);
+  }
+}
+
+.partita-viva {
+  display: flex;
+  align-items: center;
+  gap: var(--spazio-3);
+  padding: var(--spazio-3) var(--spazio-4);
+  border-radius: var(--raggio-3);
+  background: var(--fondo-2);
+  border: 1px solid rgba(255, 69, 58, 0.28);
+  text-align: left;
+  color: var(--testo);
+}
+
+.partita-viva .chi {
+  flex: 1 1 auto;
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.partita-viva .come {
+  color: var(--testo-2);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+
+.partita-viva .come i {
+  font-style: normal;
+  opacity: 0.75;
+}
+
+.partita-viva .vai {
+  color: var(--verde);
+  font-size: 13px;
+  flex: 0 0 auto;
+}
+
+/* ------------------------------------------------------------- la tribuna */
+
+.tribuna-targa {
+  position: absolute;
+  top: calc(var(--spazio-6) + 44px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(28, 28, 30, 0.78);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  font-size: 12px;
+  color: var(--testo-2);
+  pointer-events: none;
+}
+
+/*
+  I cori.
+
+  Salgono da sotto e svaniscono, come allo stadio: restano cinque secondi e
+  se ne vanno. Non è una chat — non si scorre indietro, non si risponde. Se
+  restassero appesi diventerebbero una lista di messaggi davanti al campo, che
+  è esattamente quello che non deve essere.
+*/
+.cori {
+  position: absolute;
+  left: var(--spazio-4);
+  bottom: 190px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  max-width: 62%;
+}
+
+.coro {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: rgba(10, 31, 20, 0.82);
+  border: 1px solid rgba(48, 209, 88, 0.3);
+  font-size: 13px;
+  color: var(--testo);
+  animation: coro-sale 0.28s ease-out;
+}
+
+.coro b {
+  color: var(--verde);
+  margin-right: 4px;
+}
+
+@keyframes coro-sale {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.tifo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--spazio-3) + env(safe-area-inset-bottom));
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spazio-2);
+  padding: 0 var(--spazio-4);
+}
+
+.cori-pronti {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.cori-pronti::-webkit-scrollbar {
+  display: none;
+}
+
+.coro-pronto {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(48, 209, 88, 0.16);
+  border: 1px solid rgba(48, 209, 88, 0.34);
+  color: var(--testo);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tifo-scrivi {
+  display: flex;
+  gap: 8px;
+}
+
+.tifo-scrivi input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(28, 28, 30, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--testo);
+  font-size: 14px;
+}
+
+/*
+  Un'azione piccola, in fila.
+
+  `.azione` nasce larga quanto lo schermo, perché quasi ovunque è il pulsante
+  principale di una schermata. Dentro una riga però quella larghezza schiaccia
+  a zero il campo di testo accanto — misurato: il campo per scrivere il coro era
+  sparito del tutto. Qui la larghezza si toglie esplicitamente.
+*/
+.azione.piccola {
+  width: auto;
+  min-height: 0;
+  padding: 10px 18px;
+  font-size: 14px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+}

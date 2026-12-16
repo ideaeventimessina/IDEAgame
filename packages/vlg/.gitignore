@@ -1,0 +1,11 @@
+# Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M
+
+# Stato di gioco runtime (aste, leghe, listone scaricato): non è codice.
+# Slash iniziale = ancorata a questo package (git la applicherebbe a ogni livello senza).
+/data/
+/dist/
+node_modules/
+*.log
+
+# Le prove scrivono qui, non nella cartella dati vera.
+/.dati-prove/
