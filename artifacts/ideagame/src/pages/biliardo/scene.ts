@@ -80,7 +80,9 @@ export function createScene3D(
 
   // ── Scena + ambiente (riflessi su clearcoat) ─────────────────────────────
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#0b0b12");
+  scene.background = new THREE.Color("#050609");
+  // nebbia tenue: il tavolo è nel cono di luce, tutto il resto sprofonda nel buio
+  scene.fog = new THREE.Fog("#050609", 16, 34);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
@@ -94,9 +96,26 @@ export function createScene3D(
   camera.position.copy(pose.pos);
   camera.lookAt(pose.target);
 
-  // ── Luci: key calda da sala + fill freddo basso (ART.md) ──────────────────
-  scene.add(new THREE.AmbientLight(0xffffff, 0.25));
-  const key = new THREE.DirectionalLight(0xffe4b8, 2.4);
+  // ── Luci: LAMPADA DA SALA sospesa sul tavolo (il cono di luce è il motivo-firma)
+  // Ambiente volutamente basso: il tavolo sta nella pozza di luce, il resto nel buio.
+  scene.add(new THREE.AmbientLight(0xffffff, 0.12));
+
+  // Cono di luce da sala calato sul panno: pozza calda al centro, buio ai bordi.
+  // Niente paralume visibile: da questa camera quasi a piombo occluderebbe il gioco;
+  // la "lampada" è la luce stessa (il bagliore vero arriva col bloom, passo dopo).
+  const lamp = new THREE.SpotLight(0xffe8c4, 10, 0, 0.82, 0.45, 0);
+  lamp.position.set(0, 9.5, 0.3);
+  lamp.target.position.set(0, 0, 0);
+  lamp.castShadow = true;
+  lamp.shadow.mapSize.set(2048, 2048);
+  lamp.shadow.camera.near = 1;
+  lamp.shadow.camera.far = 20;
+  lamp.shadow.bias = -0.0004;
+  scene.add(lamp);
+  scene.add(lamp.target);
+
+  // Key calda radente (dà rilievo a sponde e cornice) + fill freddo bassissimo.
+  const key = new THREE.DirectionalLight(0xffe4b8, 1.1);
   key.position.set(2.5, 9, 3.5);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
@@ -108,7 +127,7 @@ export function createScene3D(
   key.shadow.camera.bottom = -7;
   key.shadow.bias = -0.0004;
   scene.add(key);
-  const fill = new THREE.DirectionalLight(0x9fb8ff, 0.5);
+  const fill = new THREE.DirectionalLight(0x9fb8ff, 0.22);
   fill.position.set(-4, 5, -4);
   scene.add(fill);
 
@@ -121,10 +140,14 @@ export function createScene3D(
   const cushionW = CUSHION * WORLD_SCALE; // 0.34
 
   // letto in feltro (superficie a y=0)
-  const clothMat = new THREE.MeshStandardMaterial({
+  // feltro: velluto vero → sheen (peluria), non plastica opaca
+  const clothMat = new THREE.MeshPhysicalMaterial({
     map: clothTexture(theme.panno),
-    roughness: 0.95,
+    roughness: 0.92,
     metalness: 0.0,
+    sheen: 1.0,
+    sheenRoughness: 0.55,
+    sheenColor: new THREE.Color(theme.panno).multiplyScalar(1.15),
   });
   const bed = new THREE.Mesh(
     new THREE.BoxGeometry(playHalfWW * 2, 0.12, playHalfHW * 2),
@@ -135,10 +158,13 @@ export function createScene3D(
   tableGroup.add(bed);
 
   // cornice in legno attorno al letto
-  const woodMat = new THREE.MeshStandardMaterial({
+  // legno della cornice: verniciato lucido → clearcoat
+  const woodMat = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(theme.legno),
-    roughness: 0.4,
-    metalness: 0.1,
+    roughness: 0.45,
+    metalness: 0.0,
+    clearcoat: 0.7,
+    clearcoatRoughness: 0.25,
   });
   const frameOuterX = playHalfWW + cushionW + 0.35;
   const frameOuterZ = playHalfHW + cushionW + 0.35;
