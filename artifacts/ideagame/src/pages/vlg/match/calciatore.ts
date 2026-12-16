@@ -119,21 +119,26 @@ export function creaCalciatore(g: DatiCalciatore, o: Officina, arbitro = false):
   // d'occhio in mezzo all'area.
   const coloreMaglia = arbitro ? '#1c1c1e' : portiere ? KIT.portiere : a.club.primo
   const coloreBordo = arbitro ? '#ffd60a' : portiere ? KIT.bordoPortiere : a.club.secondo
+  // Ruvidezze più basse del vecchio 0.72/0.85: la maglia sintetica e la pelle
+  // sotto i fari hanno un filo di lucentezza, e con l'env-map dello stadio
+  // smettono di sembrare plastica opaca — captano la luce come tessuto vero.
   const maglia = o.tieni(
     new THREE.MeshStandardMaterial({
       map: o.texture(disegnaMaglia(a, portiere, arbitro)),
-      roughness: 0.72,
+      roughness: 0.5,
     }),
   )
-  const magliaPiena = opaco(coloreMaglia, 0.72)
-  const magliaBordo = opaco(coloreBordo, 0.72)
+  const magliaPiena = opaco(coloreMaglia, 0.5)
+  const magliaBordo = opaco(coloreBordo, 0.5)
   const calzoncini = opaco(
     arbitro ? 0x121214 : portiere ? KIT.calzonciniPortiere : KIT.calzoncini[g.team]!,
+    0.58,
   )
   const calzettoni = opaco(
     arbitro ? 0x1c1c1e : portiere ? KIT.calzettoniPortiere : KIT.calzettoni[g.team]!,
+    0.62,
   )
-  const pelle = opaco(a.pelle, 0.85)
+  const pelle = opaco(a.pelle, 0.66)
   const capelli = opaco(a.capelli, 0.95)
   // I vertici bassi dello scarpino sono dipinti scuri: è così che si fa la
   // suola senza attaccare un secondo pezzo sotto al piede.

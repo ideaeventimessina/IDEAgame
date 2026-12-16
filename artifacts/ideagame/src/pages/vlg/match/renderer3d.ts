@@ -28,6 +28,10 @@
 
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { ACROBAZIA, AEREO, BALL, PITCH, PLAYER, SUPER, TICK_HZ } from '../sim/constants.ts'
 import { clamp } from '../sim/math.ts'
 import { Particelle } from './particelle.ts'
@@ -48,9 +52,12 @@ const BRACE = new THREE.Color()
 
 export class RendererStadio implements MotoreGrafico, Officina {
   private renderer: THREE.WebGLRenderer
+  private composer!: EffectComposer
+  private bloom!: UnrealBloomPass
   private scena = new THREE.Scene()
   private camera: THREE.PerspectiveCamera
   private sole: THREE.DirectionalLight
+  private prato!: THREE.Mesh
 
   /** Canvas 2D sopra al 3D: nomi, cornice del replay. */
   private velo: HTMLCanvasElement
@@ -132,18 +139,21 @@ export class RendererStadio implements MotoreGrafico, Officina {
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFShadowMap
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
-    this.renderer.toneMappingExposure = 1.15
+    this.renderer.toneMappingExposure = 1.02
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
 
-    this.scena.fog = new THREE.Fog(0x0a1520, 50, 145)
+    this.scena.fog = new THREE.Fog(0x06101b, 46, 140)
 
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.4, 300)
     this.camera.position.set(-PITCH.halfLength - 10, 9, 0)
 
-    // Luce: un cielo tenue che riempie le ombre, più un sole che le disegna.
-    this.scena.add(new THREE.HemisphereLight(0xcfe8ff, 0x1a3a24, 1.15))
-    const sole = new THREE.DirectionalLight(0xfff4dc, 1.9)
-    sole.position.set(-14, 26, 12)
+    // Luce NOTTURNA da stadio: un cielo freddo e basso che riempie appena le
+    // ombre, più un faro bianco-azzurro dall'alto che le disegna nette. Il
+    // contrasto (poco riempimento, molta chiave) è ciò che dà l'aria da diretta
+    // notturna invece del mezzogiorno piatto.
+    this.scena.add(new THREE.HemisphereLight(0x9ebde6, 0x0e1a13, 0.68))
+    const sole = new THREE.DirectionalLight(0xeaf2ff, 1.7)
+    sole.position.set(-14, 30, 12)
     sole.castShadow = true
     sole.shadow.mapSize.set(1024, 1024)
     const c = sole.shadow.camera
@@ -159,6 +169,7 @@ export class RendererStadio implements MotoreGrafico, Officina {
     this.sole = sole
 
     this.costruisciCielo()
+    this.costruisciAmbiente()
     this.costruisciCampo()
     this.costruisciPorte()
     this.costruisciTribune()
@@ -225,6 +236,19 @@ export class RendererStadio implements MotoreGrafico, Officina {
     this.velo = velo
     this.veloCtx = vctx
 
+    // Post-processing: il bloom accende i fari e i super-tiri con un alone vero,
+    // poi l'OutputPass applica il tone-map ACES e lo spazio colore in uscita.
+    // Soglia alta (0.9): brillano solo i pixel davvero luminosi, non tutto il campo.
+    const rp = new RenderPass(this.scena, this.camera)
+    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.6, 0.55, 0.9)
+    const out = new OutputPass()
+    const comp = new EffectComposer(this.renderer)
+    comp.addPass(rp)
+    comp.addPass(bloom)
+    comp.addPass(out)
+    this.composer = comp
+    this.bloom = bloom
+
     this.ridimensiona()
   }
 
@@ -259,6 +283,26 @@ export class RendererStadio implements MotoreGrafico, Officina {
     this.scena.add(cupola)
   }
 
+  /**
+   * L'ambiente notturno dello stadio come env-map: dà riflessi veri alle maglie
+   * e al pallone e una luce d'atmosfera che il solo sole non sa fare. Via PMREM
+   * da un panorama equirettangolare. Se il file manca, la scena resta com'è.
+   */
+  private costruisciAmbiente(): void {
+    const pmrem = new THREE.PMREMGenerator(this.renderer)
+    new THREE.TextureLoader().load(
+      `${import.meta.env.BASE_URL}vlg/stadium.jpg`,
+      (tex) => {
+        tex.mapping = THREE.EquirectangularReflectionMapping
+        this.scena.environment = pmrem.fromEquirectangular(tex).texture
+        tex.dispose()
+        pmrem.dispose()
+      },
+      undefined,
+      () => pmrem.dispose(),
+    )
+  }
+
   private costruisciCampo(): void {
     const manto = this.texture(disegnaManto())
     manto.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy())
@@ -285,6 +329,29 @@ export class RendererStadio implements MotoreGrafico, Officina {
     prato.rotation.x = -Math.PI / 2
     prato.receiveShadow = true
     this.scena.add(prato)
+    this.prato = prato
+
+    // Erba FOTOREALE: se c'è la texture vera (prato a strisce da stadio) sostituisce
+    // il manto disegnato; la mappa di normali resta per il micro-rilievo dei fili.
+    // Se il file manca, non succede niente: resta il manto procedurale.
+    new THREE.TextureLoader().load(
+      `${import.meta.env.BASE_URL}vlg/pitch.jpg`,
+      (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace
+        tex.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy())
+        // Le strisce del taglio devono correre nel verso della LUNGHEZZA (porta a
+        // porta), così la telecamera dietro la porta le sfrutta in prospettiva.
+        // La texture le ha trasversali: la ruoto di 90°.
+        tex.center.set(0.5, 0.5)
+        tex.rotation = Math.PI / 2
+        const mat = this.prato.material as THREE.MeshStandardMaterial
+        mat.map = tex
+        mat.roughness = 0.82
+        mat.needsUpdate = true
+      },
+      undefined,
+      () => {},
+    )
 
     // Terreno attorno: senza, il campo galleggia nel vuoto.
     const attorno = new THREE.Mesh(
@@ -624,6 +691,8 @@ export class RendererStadio implements MotoreGrafico, Officina {
     this.larghezza = w
     this.altezza = h
     this.renderer.setSize(w, h, false)
+    this.composer?.setSize(w, h)
+    this.bloom?.setSize(w, h)
     this.camera.aspect = w / h
     // Su telefono in piedi l'inquadratura è strettissima: si allarga il campo
     // visivo, altrimenti si vedono due calciatori e mezzo.
@@ -714,7 +783,7 @@ export class RendererStadio implements MotoreGrafico, Officina {
     this.muoviTelecamera(posa, opz, dt)
     ;(this.lampoMesh.material as THREE.MeshBasicMaterial).opacity = this.lampo * 0.55
 
-    this.renderer.render(this.scena, this.camera)
+    this.composer.render()
     this.disegnaVelo(posa, opz)
   }
 
