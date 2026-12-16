@@ -60,6 +60,7 @@ import liveSessionsRouter from "./live-sessions";
 import gestioneBurracoRouter from "./gestione-burraco";
 import gestioneCasinoRouter from "./gestione-casino";
 import sportArenaRouter from "./sport-arena";
+import nomiCoseCittaRouter from "./nomi-cose-citta";
 
 const router: IRouter = Router();
 
@@ -68,6 +69,9 @@ router.use(networkRouter);
 // Sport Arena: partite libere dal telefono, senza login. Pubblico per scelta,
 // prima di loadUser. (Le scritture restano protette dal CSRF per-Origin globale.)
 router.use(sportArenaRouter);
+// Nomi Cose Città: giudice AI chiamato dal telefono, senza login (capability
+// via sessionId home). Pubblico per scelta, con rate-limit per indirizzo.
+router.use(nomiCoseCittaRouter);
 // Machine-to-machine, autenticato con token condiviso (X-Mission-Token),
 // non con la sessione utente: deve restare fuori da loadUser/requireRole.
 router.use(missionControlRouter);

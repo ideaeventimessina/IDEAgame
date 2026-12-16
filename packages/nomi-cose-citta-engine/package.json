@@ -1,0 +1,16 @@
+{
+  "_autore": "Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M",
+  "name": "@workspace/nomi-cose-citta-engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Motore del gioco \"Nomi Cose Città\": logica pura (estrazione lettera con anti-ripetizione, categorie, punteggio unica/doppia/ripetuta, bonus velocità, verdetto locale su elenchi+vocabolario). Deterministico e testabile headless.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --import ./test/risolvi-ts.mjs --test test/*.test.ts"
+  },
+  "author": "Andrea Gentile (C.f GNTNDR88S28F158M)"
+}

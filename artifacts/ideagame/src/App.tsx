@@ -40,6 +40,8 @@ const SportArena     = lazy(() => import("@/pages/SportArena"));
 const GameHostPage   = lazy(() => import("@/pages/GameHostPage"));
 const KaraokePalcoTV = lazy(() => import("@/sezioni/karaoke/KaraokePalcoTV"));
 const BiliardoTavolo = lazy(() => import("@/pages/BiliardoTavolo"));
+const GameNomiCoseCitta = lazy(() => import("@/pages/GameNomiCoseCitta"));
+const GiocoNomiCoseCittaTelefono = lazy(() => import("@/pages/GiocoNomiCoseCittaTelefono"));
 const HomeJoin       = lazy(() => import("@/pages/HomeJoin"));
 const UpgradeLive    = lazy(() => import("@/pages/UpgradeLive"));
 const HomeSetupPage  = lazy(() => import("@/pages/HomeSetupPage"));
@@ -205,6 +207,10 @@ function Router() {
         <Route path="/karaoke-palco" component={KaraokePalcoTV} />
         {/* ANTEPRIMA tavolo 3D biliardo flagship (fisica+regole reali, moviola 360). */}
         <Route path="/biliardo-tavolo" component={BiliardoTavolo} />
+        {/* NOMI COSE CITTÀ (import 2026-12-16, SCHELETRO): board TV e telefono.
+            Rotte additive, non toccano gli altri giochi né select-game. */}
+        <Route path="/nomi-cose-citta" component={GameNomiCoseCitta} />
+        <Route path="/nomi-cose-citta/telefono" component={GiocoNomiCoseCittaTelefono} />
         <Route path="/home/join" component={HomeJoin} />
         <Route path="/gestione" component={GestioneHome} />
         <Route path="/gestione/burraco" component={GestioneBurraco} />
