@@ -8346,10 +8346,13 @@ function KaraokeLiveBoard({ sessionId, state, players }: {
 
   // ── Voting ───────────────────────────────────────────────────────────────
   if (s.karaokePhase === 'voting' && currentItem) {
+    const KK = K_MAG, KK2 = K_CYAN; // palco elettrico
     const voteCount = Object.keys(s.currentVotes ?? {}).length;
     return (
-      <div className="flex flex-col items-center justify-center h-full gap-6 text-center">
-        <div className="text-display text-5xl font-black text-white">⭐ Vota adesso!</div>
+      <div className="relative w-full overflow-hidden" style={{ aspectRatio: '16 / 9', background: `#0E0618 url(${K_PALCO_BG}) center/cover no-repeat` }}>
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(14,6,24,0.55), rgba(14,6,24,0.8))' }} />
+        <div className="relative z-10 flex flex-col items-center justify-center h-full gap-6 text-center px-8">
+        <div className="text-display text-5xl font-black text-white" style={{ textShadow: `0 0 34px ${K_MAG}66` }}>⭐ Vota adesso!</div>
         <div className="text-xl font-bold text-white/60">{currentItem.nickname} — {currentItem.title}</div>
         <div className="grid grid-cols-2 gap-4 w-full max-w-lg">
           {(['Intonazione', 'Presenza', 'Emozione', 'Originalità'] as const).map(cat => (
@@ -8376,16 +8379,20 @@ function KaraokeLiveBoard({ sessionId, state, players }: {
           style={{ background: `linear-gradient(135deg,${KK},${KK2})`, boxShadow: `0 0 30px ${KK}55` }}>
           Chiudi votazione →
         </button>
+        </div>
       </div>
     );
   }
 
   // ── Transition ───────────────────────────────────────────────────────────
   if (s.karaokePhase === 'transition') {
+    const KK = K_MAG, KK2 = K_CYAN; // palco elettrico
     const lastResult = s.results[s.results.length - 1];
     const nextSinger = waitingQueue[0];
     return (
-      <div className="flex flex-col items-center justify-center h-full gap-6 text-center px-8">
+      <div className="relative w-full overflow-hidden" style={{ aspectRatio: '16 / 9', background: `#0E0618 url(${K_PALCO_BG}) center/cover no-repeat` }}>
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(14,6,24,0.55), rgba(14,6,24,0.8))' }} />
+        <div className="relative z-10 flex flex-col items-center justify-center h-full gap-6 text-center px-8">
         {barraMista}
         {lastResult && (
           <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
@@ -8420,12 +8427,14 @@ function KaraokeLiveBoard({ sessionId, state, players }: {
             🏆 Finale Karaoke
           </button>
         )}
+        </div>
       </div>
     );
   }
 
   // ── Finale — Awards carousel then final podium ────────────────────────────
   if (s.karaokePhase === 'finale') {
+    const KK = K_MAG, KK2 = K_CYAN; // palco elettrico
     const awards = computeAwards(s.results);
     const winner = sortedResults[0];
 
@@ -8434,9 +8443,11 @@ function KaraokeLiveBoard({ sessionId, state, players }: {
       if (awardsIdx < awards.length) {
         const award = awards[awardsIdx];
         return (
+          <div className="relative w-full overflow-hidden" style={{ aspectRatio: '16 / 9', background: `#0E0618 url(${K_PALCO_BG}) center/cover no-repeat` }}>
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(14,6,24,0.5), rgba(14,6,24,0.78))' }} />
           <motion.div key={award.id}
             initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col items-center justify-center h-full gap-6 text-center px-8">
+            className="relative z-10 flex flex-col items-center justify-center h-full gap-6 text-center px-8">
             <div className="text-[5rem] leading-none">{award.emoji}</div>
             <div>
               <div className="text-xs font-black uppercase tracking-[0.25em] mb-3" style={{ color: `${KK}99` }}>
@@ -8458,6 +8469,7 @@ function KaraokeLiveBoard({ sessionId, state, players }: {
               Avanti →
             </button>
           </motion.div>
+          </div>
         );
       }
       // All awards shown → fall through to final podium
@@ -8465,10 +8477,12 @@ function KaraokeLiveBoard({ sessionId, state, players }: {
 
     // Final podium
     return (
-      <div className="flex flex-col items-center justify-center h-full gap-5 text-center px-8">
+      <div className="relative w-full overflow-hidden" style={{ aspectRatio: '16 / 9', background: `#0E0618 url(${K_PALCO_BG}) center/cover no-repeat` }}>
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(14,6,24,0.5), rgba(14,6,24,0.78))' }} />
+        <div className="relative z-10 flex flex-col items-center justify-center h-full gap-5 text-center px-8">
         <motion.div initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring' }}>
           <div className="text-8xl mb-2">🏆</div>
-          <div className="text-display text-5xl font-black text-white">Karaoke Finale!</div>
+          <div className="text-display text-5xl font-black text-white" style={{ textShadow: `0 0 40px ${K_MAG}66` }}>Karaoke Finale!</div>
         </motion.div>
         {winner && (
           <div className="rounded-3xl p-6" style={{ background: `${KK}20`, border: `2px solid ${KK}` }}>
@@ -8497,6 +8511,7 @@ function KaraokeLiveBoard({ sessionId, state, players }: {
               ▶ Ricanta il vincitore
             </button>
           )}
+        </div>
         </div>
       </div>
     );
