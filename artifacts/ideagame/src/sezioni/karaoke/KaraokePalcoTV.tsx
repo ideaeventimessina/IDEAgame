@@ -63,24 +63,25 @@ export default function KaraokePalcoTV() {
             <div style={{ fontSize: 15, letterSpacing: '0.25em', opacity: 0.7, marginTop: 4 }}>TEMPO</div>
           </div>
 
-          {/* ── CENTRO LIBERO #5 (576–1344 × 324–778): score + testo + pitch ── */}
-          <div style={{ position: 'absolute', left: 576, top: 330, width: 768, height: 452, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', gap: 6 }}>
+          {/* ── CENTRO LIBERO #5 (sotto l'anello): score + testo + pitch ──
+               Parto a y=470 per non collidere con l'anello (che arriva a ~0.46→497). */}
+          <div style={{ position: 'absolute', left: 576, top: 470, width: 768, height: 300, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', gap: 10 }}>
 
             {/* score + accuratezza */}
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 18 }}>
-              <div style={{ fontSize: 92, fontWeight: 900, lineHeight: 1, letterSpacing: '-0.02em', color: '#fff', textShadow: `0 0 34px ${K.magenta}` }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 16 }}>
+              <div style={{ fontSize: 78, fontWeight: 900, lineHeight: 1, letterSpacing: '-0.02em', color: '#fff', textShadow: `0 0 34px ${K.magenta}` }}>
                 {CANTANTE.punti.toLocaleString('it-IT')}
               </div>
               <div style={{ textAlign: 'left' }}>
-                <div style={{ fontSize: 15, letterSpacing: '0.2em', opacity: 0.6 }}>PUNTI</div>
-                <div style={{ fontSize: 30, fontWeight: 900, color: K.ciano, textShadow: `0 0 18px ${K.ciano}` }}>{CANTANTE.accuratezza}%</div>
+                <div style={{ fontSize: 14, letterSpacing: '0.2em', opacity: 0.6 }}>PUNTI</div>
+                <div style={{ fontSize: 28, fontWeight: 900, color: K.ciano, textShadow: `0 0 18px ${K.ciano}` }}>{CANTANTE.accuratezza}%</div>
               </div>
             </div>
 
             {/* testo che scorre */}
-            <div style={{ marginTop: 10, textAlign: 'center' }}>
-              <div style={{ fontSize: 58, fontWeight: 900, letterSpacing: '-0.01em', color: '#fff', animation: 'kGlow 1.6s ease-in-out infinite' }}>{LYRIC_ORA}</div>
-              <div style={{ fontSize: 30, fontWeight: 700, opacity: 0.4, marginTop: 6 }}>{LYRIC_DOPO}</div>
+            <div style={{ marginTop: 4, textAlign: 'center' }}>
+              <div style={{ fontSize: 56, fontWeight: 900, letterSpacing: '-0.01em', color: '#fff', animation: 'kGlow 1.6s ease-in-out infinite' }}>{LYRIC_ORA}</div>
+              <div style={{ fontSize: 28, fontWeight: 700, opacity: 0.4, marginTop: 6 }}>{LYRIC_DOPO}</div>
             </div>
 
             {/* traccia intonazione — "Guitar Hero del canto" */}
