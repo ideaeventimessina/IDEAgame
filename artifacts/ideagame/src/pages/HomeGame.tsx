@@ -573,8 +573,11 @@ function isSafeToShowTvMessages(session: HomeSession | null, phase: string): boo
   if (!mode) return true; // no game active
 
   if (mode === 'home-karaoke') {
-    const ks = rp['karaokeState'] as Record<string, unknown> | undefined;
-    const kp = String(ks?.['phase'] ?? '');
+    // v3: stato in gameConfig.karaokeHomeState (campo karaokePhase); v2: roundPayload.karaokeState (campo phase).
+    const ks3 = (session.gameConfig as Record<string, unknown> | undefined)?.['karaokeHomeState'] as Record<string, unknown> | undefined;
+    const ks2 = rp['karaokeState'] as Record<string, unknown> | undefined;
+    const kp = String((ks3?.['karaokePhase']) ?? ks2?.['phase'] ?? '');
+    // Fuori dal canto: coda/voto/transizione/finale → chat visibile. Durante il canto no (copre il video).
     return kp === 'voting' || kp === 'transition' || kp === 'queue_open' || kp === 'finale';
   }
   if (mode === 'home-ballo') {
@@ -1633,6 +1636,9 @@ export default function HomeGame() {
   // lobby+partita+fine passano al palco del design book, non alla ruota generica.
   const isLockdown = session?.gameSlug === 'lockdown'
     || String((session?.roundPayload as Record<string, unknown>)?.mode ?? '') === 'home-lockdown';
+  // KARAOKE: chat e overlay seguono l'identità "palco elettrico" (neon magenta/ciano).
+  const isKaraoke = session?.gameSlug === 'karaoke-battle'
+    || String((session?.roundPayload as Record<string, unknown>)?.mode ?? '') === 'home-karaoke';
 
   return (
     <div className="relative flex h-dvh w-full flex-col overflow-hidden"
@@ -1719,14 +1725,19 @@ export default function HomeGame() {
       {/* ── Messaggi Segreti: TV batch overlay ── */}
       {tvChatVisible && tvChatBatch.length > 0 && (
         <div className="fixed inset-x-6 z-[9990] rounded-2xl p-5 shadow-2xl"
-          style={{top:80,background:'rgba(7,6,26,0.93)',border:'1px solid rgba(168,85,247,0.45)',backdropFilter:'blur(20px)'}}>
-          <div className="mb-3 text-center text-xs font-black uppercase tracking-widest" style={{color:'#A855F7'}}>
+          style={{top:80,
+            background: isKaraoke ? 'rgba(14,6,24,0.93)' : 'rgba(7,6,26,0.93)',
+            border: isKaraoke ? '1px solid rgba(39,231,255,0.5)' : '1px solid rgba(168,85,247,0.45)',
+            boxShadow: isKaraoke ? '0 0 40px rgba(255,46,166,0.25)' : undefined,
+            backdropFilter:'blur(20px)'}}>
+          <div className="mb-3 text-center text-xs font-black uppercase tracking-widest" style={{color: isKaraoke ? '#27E7FF' : '#A855F7'}}>
             💌 Messaggi dalla sala
           </div>
           <div className="flex flex-col gap-2">
             {tvChatBatch.map(msg => (
-              <div key={msg.id} className="rounded-xl px-4 py-2.5 text-sm" style={{background:'rgba(255,255,255,0.06)'}}>
-                <span className="font-black" style={{color:'#F5B642'}}>
+              <div key={msg.id} className="rounded-xl px-4 py-2.5 text-sm"
+                style={{background:'rgba(255,255,255,0.06)', border: isKaraoke ? '1px solid rgba(39,231,255,0.18)' : undefined}}>
+                <span className="font-black" style={{color: isKaraoke ? '#FF2EA6' : '#F5B642'}}>
                   {msg.isAnonymous ? '🎭 Anonimo' : msg.senderNickname}
                 </span>
                 <span className="ml-2 text-white/80">{msg.text}</span>

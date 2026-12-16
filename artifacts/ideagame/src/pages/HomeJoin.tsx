@@ -1078,7 +1078,9 @@ function HomeJoinInner() {
       {player && !(phase === 'playing' && String(session?.roundPayload?.mode) === 'home-lockdown') && (
         <button onClick={openInbox}
           className="fixed z-[9990] flex h-11 w-11 items-center justify-center rounded-full"
-          style={{top:76,right:12,background:'linear-gradient(135deg,#7c3aed,#4f1d96)',boxShadow:'0 0 20px rgba(124,58,237,0.5)',border:'1px solid rgba(168,85,247,0.6)'}}>
+          style={(session?.gameSlug === 'karaoke-battle' || String(session?.roundPayload?.mode) === 'home-karaoke')
+            ? {top:76,right:12,background:'linear-gradient(135deg,#FF2EA6,#27E7FF)',boxShadow:'0 0 20px rgba(255,46,166,0.55)',border:'1px solid rgba(39,231,255,0.6)'}
+            : {top:76,right:12,background:'linear-gradient(135deg,#7c3aed,#4f1d96)',boxShadow:'0 0 20px rgba(124,58,237,0.5)',border:'1px solid rgba(168,85,247,0.6)'}}>
           <Mail className="h-5 w-5 text-white"/>
           {chatUnread > 0 && (
             <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-black text-white">
