@@ -1,0 +1,16 @@
+{
+  "_autore": "Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M",
+  "name": "@workspace/biliardo-rules",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Motore REGOLE del biliardo 8-ball (classico + casino veloce): logica pura, costruita sopra @workspace/pool-physics. Deterministico e testabile headless.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test test/*.test.ts"
+  },
+  "author": "Andrea Gentile (C.f GNTNDR88S28F158M)"
+}
