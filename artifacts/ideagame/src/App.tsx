@@ -39,6 +39,7 @@ const HomeOrbita     = lazy(() => import("@/pages/HomeOrbita"));
 const SportArena     = lazy(() => import("@/pages/SportArena"));
 const GameHostPage   = lazy(() => import("@/pages/GameHostPage"));
 const KaraokePalcoTV = lazy(() => import("@/sezioni/karaoke/KaraokePalcoTV"));
+const BiliardoTavolo = lazy(() => import("@/pages/BiliardoTavolo"));
 const HomeJoin       = lazy(() => import("@/pages/HomeJoin"));
 const UpgradeLive    = lazy(() => import("@/pages/UpgradeLive"));
 const HomeSetupPage  = lazy(() => import("@/pages/HomeSetupPage"));
@@ -202,6 +203,8 @@ function Router() {
         <Route path="/sport-arena" component={SportArena} />
         <Route path="/host/:slug" component={GameHostPage} />
         <Route path="/karaoke-palco" component={KaraokePalcoTV} />
+        {/* ANTEPRIMA tavolo 3D biliardo flagship (fisica+regole reali, moviola 360). */}
+        <Route path="/biliardo-tavolo" component={BiliardoTavolo} />
         <Route path="/home/join" component={HomeJoin} />
         <Route path="/gestione" component={GestioneHome} />
         <Route path="/gestione/burraco" component={GestioneBurraco} />
