@@ -78,7 +78,7 @@ export function ballTexture(numero: number): THREE.CanvasTexture {
     ctx.fillRect(0, 0, W, H);
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
+    t.anisotropy = 16;
     t.needsUpdate = true;
     return t;
   }
@@ -118,7 +118,7 @@ export function ballTexture(numero: number): THREE.CanvasTexture {
 
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
+  t.anisotropy = 16;
   t.needsUpdate = true;
   return t;
 }
@@ -150,7 +150,40 @@ export function clothTexture(colorHex: string): THREE.CanvasTexture {
   t.wrapS = THREE.RepeatWrapping;
   t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(4, 2);
-  t.anisotropy = 8;
+  t.anisotropy = 16;
+  t.needsUpdate = true;
+  return t;
+}
+
+/**
+ * Normal map della PELURIA del panno (nap): perturbazione fine e deterministica
+ * così la luce accarezza il feltro come velluto vero, non plastica piatta.
+ * Lineare (niente sRGB): è una mappa di normali, non un colore.
+ */
+export function clothNormalTexture(): THREE.CanvasTexture {
+  const S = 256;
+  const c = document.createElement("canvas");
+  c.width = S;
+  c.height = S;
+  const ctx = c.getContext("2d")!;
+  const img = ctx.createImageData(S, S);
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const i = (y * S + x) * 4;
+      const nx = (((x * 29 + y * 13) % 17) / 17 - 0.5) * 0.9;
+      const ny = (((x * 7 + y * 31) % 19) / 19 - 0.5) * 0.9;
+      img.data[i] = 128 + nx * 127;
+      img.data[i + 1] = 128 + ny * 127;
+      img.data[i + 2] = 255;
+      img.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(18, 9);
+  t.anisotropy = 16;
   t.needsUpdate = true;
   return t;
 }

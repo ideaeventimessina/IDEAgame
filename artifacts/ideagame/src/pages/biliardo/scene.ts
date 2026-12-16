@@ -15,7 +15,10 @@
  */
 
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import {
   BALL_R,
   CUSHION,
@@ -27,7 +30,6 @@ import {
 import {
   TEMA_CIRCOLO_DI_NINO,
   ballTexture,
-  clothTexture,
   type TableTheme,
 } from "./appearance.ts";
 
@@ -72,19 +74,30 @@ export function createScene3D(
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMappingExposure = 1.3;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.domElement.style.display = "block";
   container.appendChild(renderer.domElement);
 
-  // ── Scena + ambiente (riflessi su clearcoat) ─────────────────────────────
+  // ── Scena + ambiente: SALA VERA (immagine fotoreale generata) ────────────
+  // Club del biliardo caldo (legno, lampade ambra, bancone, camino): dà riflessi
+  // veri su bilie/legno/oro E la stanza visibile dietro il tavolo. Ancora: Pure Pool.
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#050609");
-  // nebbia tenue: il tavolo è nel cono di luce, tutto il resto sprofonda nel buio
-  scene.fog = new THREE.Fog("#050609", 16, 34);
+  scene.background = new THREE.Color("#120d07"); // fallback caldo finché carica la sala
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.compileEquirectangularShader();
+  new THREE.TextureLoader().load(
+    `${import.meta.env.BASE_URL}biliardo/hall.jpg`,
+    (hall) => {
+      hall.mapping = THREE.EquirectangularReflectionMapping;
+      hall.colorSpace = THREE.SRGBColorSpace;
+      scene.environment = pmrem.fromEquirectangular(hall).texture;
+      scene.background = hall; // la sala calda visibile dietro il tavolo
+      scene.backgroundBlurriness = 0.22; // un filo sfocata: profondità, il tavolo resta protagonista
+      scene.backgroundIntensity = 0.85;
+    },
+  );
 
   // ── Camera ────────────────────────────────────────────────────────────────
   const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.05, 100);
@@ -96,14 +109,14 @@ export function createScene3D(
   camera.position.copy(pose.pos);
   camera.lookAt(pose.target);
 
-  // ── Luci: LAMPADA DA SALA sospesa sul tavolo (il cono di luce è il motivo-firma)
-  // Ambiente volutamente basso: il tavolo sta nella pozza di luce, il resto nel buio.
-  scene.add(new THREE.AmbientLight(0xffffff, 0.12));
+  // ── Luci: SALA CALDA ILLUMINATA (ancora: Pure Pool Pro, non un vuoto nero).
+  // Ambiente caldo di base (la stanza è viva), poi lampada calata sul tavolo
+  // che lo fa risaltare, key radente per il rilievo di sponde e cornice.
+  scene.add(new THREE.AmbientLight(0xffe8cc, 0.4));
 
-  // Cono di luce da sala calato sul panno: pozza calda al centro, buio ai bordi.
-  // Niente paralume visibile: da questa camera quasi a piombo occluderebbe il gioco;
-  // la "lampada" è la luce stessa (il bagliore vero arriva col bloom, passo dopo).
-  const lamp = new THREE.SpotLight(0xffe8c4, 10, 0, 0.82, 0.45, 0);
+  // Lampada da circolo calata sul panno: il tavolo è più luminoso della sala,
+  // ma la sala resta visibile. Il bagliore caldo arriva col bloom.
+  const lamp = new THREE.SpotLight(0xffe6bc, 8.5, 0, 0.95, 0.5, 0);
   lamp.position.set(0, 9.5, 0.3);
   lamp.target.position.set(0, 0, 0);
   lamp.castShadow = true;
@@ -111,11 +124,12 @@ export function createScene3D(
   lamp.shadow.camera.near = 1;
   lamp.shadow.camera.far = 20;
   lamp.shadow.bias = -0.0004;
+  lamp.shadow.normalBias = 0.04;
   scene.add(lamp);
   scene.add(lamp.target);
 
-  // Key calda radente (dà rilievo a sponde e cornice) + fill freddo bassissimo.
-  const key = new THREE.DirectionalLight(0xffe4b8, 1.1);
+  // Key calda radente (rilievo di sponde e cornice) + fill caldo morbido.
+  const key = new THREE.DirectionalLight(0xffe4b8, 1.4);
   key.position.set(2.5, 9, 3.5);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
@@ -126,8 +140,9 @@ export function createScene3D(
   key.shadow.camera.top = 7;
   key.shadow.camera.bottom = -7;
   key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.18;
   scene.add(key);
-  const fill = new THREE.DirectionalLight(0x9fb8ff, 0.22);
+  const fill = new THREE.DirectionalLight(0xffd8a8, 0.5);
   fill.position.set(-4, 5, -4);
   scene.add(fill);
 
@@ -139,15 +154,30 @@ export function createScene3D(
   const playHalfHW = halfH * WORLD_SCALE; // 2.5
   const cushionW = CUSHION * WORLD_SCALE; // 0.34
 
-  // letto in feltro (superficie a y=0)
-  // feltro: velluto vero → sheen (peluria), non plastica opaca
+  // Texture fotoreali generate (feltro + legno veri): sostituiscono le procedurali.
+  const tl = new THREE.TextureLoader();
+  const feltTex = tl.load(`${import.meta.env.BASE_URL}biliardo/tex/felt.jpg`);
+  feltTex.wrapS = feltTex.wrapT = THREE.RepeatWrapping;
+  feltTex.repeat.set(2, 1);
+  feltTex.colorSpace = THREE.SRGBColorSpace;
+  feltTex.anisotropy = 16;
+  feltTex.minFilter = THREE.LinearMipmapLinearFilter;
+  feltTex.generateMipmaps = true;
+  const woodTex = tl.load(`${import.meta.env.BASE_URL}biliardo/tex/wood.jpg`);
+  woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping;
+  woodTex.repeat.set(5, 1);
+  woodTex.colorSpace = THREE.SRGBColorSpace;
+  woodTex.anisotropy = 16;
+
+  // letto in feltro (superficie a y=0): feltro fotoreale vero + velluto (sheen).
   const clothMat = new THREE.MeshPhysicalMaterial({
-    map: clothTexture(theme.panno),
-    roughness: 0.92,
+    map: feltTex,
+    roughness: 0.96,
     metalness: 0.0,
-    sheen: 1.0,
-    sheenRoughness: 0.55,
-    sheenColor: new THREE.Color(theme.panno).multiplyScalar(1.15),
+    sheen: 0.45,
+    sheenRoughness: 0.8,
+    sheenColor: new THREE.Color(theme.panno).multiplyScalar(1.1),
+    envMapIntensity: 0.2,
   });
   const bed = new THREE.Mesh(
     new THREE.BoxGeometry(playHalfWW * 2, 0.12, playHalfHW * 2),
@@ -160,11 +190,12 @@ export function createScene3D(
   // cornice in legno attorno al letto
   // legno della cornice: verniciato lucido → clearcoat
   const woodMat = new THREE.MeshPhysicalMaterial({
+    map: woodTex,
     color: new THREE.Color(theme.legno),
-    roughness: 0.45,
+    roughness: 0.4,
     metalness: 0.0,
-    clearcoat: 0.7,
-    clearcoatRoughness: 0.25,
+    clearcoat: 0.8,
+    clearcoatRoughness: 0.22,
   });
   const frameOuterX = playHalfWW + cushionW + 0.35;
   const frameOuterZ = playHalfHW + cushionW + 0.35;
@@ -323,6 +354,27 @@ export function createScene3D(
   ghostBall.visible = false;
   scene.add(ghostBall);
 
+  // ── Postprocessing: compositore con bloom (accende oro, cuoio, highlight) ──
+  // Il bloom è tenue e a soglia alta: fa brillare i metalli e i punti speculari
+  // delle bilie senza slavare il resto. Tone mapping ACES applicato da OutputPass.
+  const startSize = renderer.getSize(new THREE.Vector2());
+  // Render target HDR (HalfFloat): senza, il gradiente morbido di luce sul panno
+  // viene quantizzato a 8 bit → bande orizzontali. Con HalfFloat la sfumatura è pulita.
+  const composerRT = new THREE.WebGLRenderTarget(
+    Math.max(2, startSize.x), Math.max(2, startSize.y),
+    { type: THREE.HalfFloatType },
+  );
+  const composer = new EffectComposer(renderer, composerRT);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(
+    new THREE.Vector2(startSize.x || 1920, startSize.y || 1080),
+    0.4, // forza
+    0.75, // raggio
+    0.82, // soglia (solo i punti più luminosi fioriscono)
+  );
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+
   // ── API ──────────────────────────────────────────────────────────────────
   const setSize = (w: number, h: number) => {
     const ww = Math.max(1, Math.floor(w));
@@ -330,9 +382,11 @@ export function createScene3D(
     camera.aspect = ww / hh;
     camera.updateProjectionMatrix();
     renderer.setSize(ww, hh, true);
+    composer.setSize(ww, hh);
+    bloom.setSize(ww, hh);
   };
 
-  const render = () => renderer.render(scene, camera);
+  const render = () => composer.render();
 
   const dispose = () => {
     scene.traverse((o) => {
@@ -342,6 +396,7 @@ export function createScene3D(
       if (Array.isArray(mat)) mat.forEach((x) => x.dispose());
       else if (mat) mat.dispose();
     });
+    composer.dispose();
     pmrem.dispose();
     renderer.dispose();
     if (renderer.domElement.parentNode === container) {
