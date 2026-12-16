@@ -74,7 +74,7 @@ export function createScene3D(
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.3;
+  renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.domElement.style.display = "block";
@@ -100,9 +100,13 @@ export function createScene3D(
   );
 
   // ── Camera ────────────────────────────────────────────────────────────────
+  // IN PARTITA: perpendicolare al tavolo (a picco), come 8 Ball Pool su monitor
+  // touch. L'asse lungo del tavolo (x, 10 unità) orizzontale → up lungo -Z.
+  // Il tavolo misura 10×5; a y≈8.2 con fov 42° su 16:9 ci sta tutto con margine.
   const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.05, 100);
+  camera.up.set(0, 0, -1);
   const gameCameraPose = () => ({
-    pos: new THREE.Vector3(0, 13.0, 4.6),
+    pos: new THREE.Vector3(0, 8.9, 0),
     target: new THREE.Vector3(0, 0, 0),
   });
   const pose = gameCameraPose();
@@ -112,24 +116,34 @@ export function createScene3D(
   // ── Luci: SALA CALDA ILLUMINATA (ancora: Pure Pool Pro, non un vuoto nero).
   // Ambiente caldo di base (la stanza è viva), poi lampada calata sul tavolo
   // che lo fa risaltare, key radente per il rilievo di sponde e cornice.
-  scene.add(new THREE.AmbientLight(0xffe8cc, 0.4));
+  // LUCE OMOGENEA: l'ambiente (uguale da ogni direzione) domina → il feltro è
+  // dello STESSO verde dai bordi al centro, senza pozze. Le direzionali sotto
+  // sono tenui e servono solo alle ombre morbide delle bilie.
+  scene.add(new THREE.AmbientLight(0xfff2e0, 1.35));
+  scene.add(new THREE.HemisphereLight(0xfff4e4, 0x2a211a, 0.45));
 
-  // Lampada da circolo calata sul panno: il tavolo è più luminoso della sala,
-  // ma la sala resta visibile. Il bagliore caldo arriva col bloom.
-  const lamp = new THREE.SpotLight(0xffe6bc, 8.5, 0, 0.95, 0.5, 0);
-  lamp.position.set(0, 9.5, 0.3);
+  // VISTA A PICCO: illuminazione PIATTA e UNIFORME (stile 8 Ball Pool). Una
+  // DIREZIONALE dall'alto (raggi paralleli → nessuna pozza di luce come faceva
+  // lo spotlight) illumina tutto il feltro in modo even e proietta le ombre
+  // morbide delle bilie. Il feltro resta leggibile dai bordi al centro.
+  const lamp = new THREE.DirectionalLight(0xfff0d6, 0.45);
+  lamp.position.set(0.6, 16, 0.4);
   lamp.target.position.set(0, 0, 0);
   lamp.castShadow = true;
   lamp.shadow.mapSize.set(2048, 2048);
   lamp.shadow.camera.near = 1;
-  lamp.shadow.camera.far = 20;
+  lamp.shadow.camera.far = 24;
+  lamp.shadow.camera.left = -6;
+  lamp.shadow.camera.right = 6;
+  lamp.shadow.camera.top = 3.5;
+  lamp.shadow.camera.bottom = -3.5;
   lamp.shadow.bias = -0.0004;
   lamp.shadow.normalBias = 0.04;
   scene.add(lamp);
   scene.add(lamp.target);
 
   // Key calda radente (rilievo di sponde e cornice) + fill caldo morbido.
-  const key = new THREE.DirectionalLight(0xffe4b8, 1.4);
+  const key = new THREE.DirectionalLight(0xffe4b8, 0.3);
   key.position.set(2.5, 9, 3.5);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
@@ -150,6 +164,20 @@ export function createScene3D(
   const tableGroup = new THREE.Group();
   scene.add(tableGroup);
 
+  // Buche SEMPRE visibili: stanno fuori dal tavolo procedurale (che viene
+  // nascosto dal modello Rodin), così i fori che il giocatore vede e mira sono
+  // ESATTAMENTE quelli della fisica, sopra il modello. Allineamento garantito.
+  const pocketMarkers = new THREE.Group();
+  scene.add(pocketMarkers);
+
+  // NOTA TAVOLO DI GIOCO (vista a picco): si usa il tavolo PROCEDURALE qui sotto,
+  // costruito ESATTAMENTE sulla fisica (letto 10×5, sponde, buche ai nasi) e con
+  // texture fotoreali vere (feltro + legno). È l'unico modo per avere le buche
+  // allineate al 100%. Il modello Rodin (table.glb) è UN SOLO mesh ~1.6:1 (non
+  // 2:1 regolamentare): forzarlo al campo 2:1 distorce le buche in ellissi e non
+  // le allinea mai → lo teniamo per lo SFONDO ANGOLATO della lobby
+  // (BiliardoModelViewer), non per il gioco.
+
   const playHalfWW = halfW * WORLD_SCALE; // 5.0
   const playHalfHW = halfH * WORLD_SCALE; // 2.5
   const cushionW = CUSHION * WORLD_SCALE; // 0.34
@@ -169,29 +197,34 @@ export function createScene3D(
   woodTex.colorSpace = THREE.SRGBColorSpace;
   woodTex.anisotropy = 16;
 
-  // letto in feltro (superficie a y=0): feltro fotoreale vero + velluto (sheen).
-  const clothMat = new THREE.MeshPhysicalMaterial({
-    map: feltTex,
-    roughness: 0.96,
-    metalness: 0.0,
-    sheen: 0.45,
-    sheenRoughness: 0.8,
-    sheenColor: new THREE.Color(theme.panno).multiplyScalar(1.1),
-    envMapIntensity: 0.2,
-  });
+  // letto in feltro: NON illuminato (MeshBasic) → verde IDENTICO su tutto il
+  // piano, dai bordi al centro, senza pozze né sheen (richiesta: "illuminazione
+  // omogenea"). Le ombre delle bilie arrivano da un piano cattura-ombre sopra.
+  const clothMat = new THREE.MeshBasicMaterial({ map: feltTex });
   const bed = new THREE.Mesh(
     new THREE.BoxGeometry(playHalfWW * 2, 0.12, playHalfHW * 2),
     clothMat,
   );
   bed.position.y = -0.06;
-  bed.receiveShadow = true;
   tableGroup.add(bed);
+  // piano trasparente che riceve SOLO le ombre delle bilie (le appoggia al
+  // feltro senza scurirlo in modo disomogeneo).
+  const shadowCatcher = new THREE.Mesh(
+    new THREE.PlaneGeometry(playHalfWW * 2, playHalfHW * 2),
+    new THREE.ShadowMaterial({ opacity: 0.28 }),
+  );
+  shadowCatcher.rotation.x = -Math.PI / 2;
+  shadowCatcher.position.y = 0.002;
+  shadowCatcher.receiveShadow = true;
+  tableGroup.add(shadowCatcher);
 
   // cornice in legno attorno al letto
   // legno della cornice: verniciato lucido → clearcoat
   const woodMat = new THREE.MeshPhysicalMaterial({
     map: woodTex,
     color: new THREE.Color(theme.legno),
+    emissive: new THREE.Color(theme.legno).multiplyScalar(0.5), // apron legno sempre leggibile
+    emissiveMap: woodTex,
     roughness: 0.4,
     metalness: 0.0,
     clearcoat: 0.8,
@@ -203,7 +236,9 @@ export function createScene3D(
     new THREE.BoxGeometry(frameOuterX * 2, 0.34, frameOuterZ * 2),
     woodMat,
   );
-  frame.position.y = -0.17;
+  // la cima dell'apron sta SOTTO la superficie del feltro (−0.07 < 0): così il
+  // legno NON copre il panno (bug "tavolo nero": la cima a y=0 occludeva il letto).
+  frame.position.y = -0.24;
   frame.receiveShadow = true;
   frame.castShadow = true;
   tableGroup.add(frame);
@@ -235,6 +270,7 @@ export function createScene3D(
   // sponde: 6 segmenti (interrotti alle buche), con naso inclinato verso il panno
   const cushionMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(theme.sponda),
+    emissive: new THREE.Color(theme.sponda).multiplyScalar(0.45), // sponde verdi sempre leggibili
     roughness: 0.8,
     metalness: 0.0,
   });
@@ -293,15 +329,15 @@ export function createScene3D(
       pocketMat,
     );
     mouth.rotation.x = -Math.PI / 2;
-    mouth.position.set(w.x, 0.012, w.z);
-    tableGroup.add(mouth);
+    mouth.position.set(w.x, 0.02, w.z);
+    pocketMarkers.add(mouth);
     // rete (cono rovescio sotto il piano)
     const net = new THREE.Mesh(
       new THREE.ConeGeometry(pocketRW * 0.95, pocketRW * 2.0, 16, 1, true),
       netMat,
     );
     net.position.set(w.x, -pocketRW, w.z);
-    tableGroup.add(net);
+    pocketMarkers.add(net);
   }
 
   // ── Palline ────────────────────────────────────────────────────────────────
@@ -368,9 +404,9 @@ export function createScene3D(
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(
     new THREE.Vector2(startSize.x || 1920, startSize.y || 1080),
-    0.4, // forza
-    0.75, // raggio
-    0.82, // soglia (solo i punti più luminosi fioriscono)
+    0.12, // forza (leggera: niente blowout a picco)
+    0.6, // raggio
+    1.1, // soglia ALTA: solo oro/cuoio/riflessi bilie fioriscono, MAI il feltro
   );
   composer.addPass(bloom);
   composer.addPass(new OutputPass());

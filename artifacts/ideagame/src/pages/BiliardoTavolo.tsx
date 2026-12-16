@@ -92,12 +92,12 @@ export default function BiliardoTavolo() {
   const angleRef = useRef(0); // verso il rack
   const powerRef = useRef(0.6);
   const englishRef = useRef({ dx: 0, dy: 0 });
-  const temperaturaRef = useRef(0.5);
+  const temperaturaRef = useRef(1.0); // panno SEMPRE CALDO = sempre veloce
   const aimDirtyRef = useRef(true);
+  const draggingRef = useRef(false);
 
   const [power, setPower] = useState(0.6);
   const [english, setEnglish] = useState({ dx: 0, dy: 0 });
-  const [temperatura, setTemperatura] = useState(0.5);
   const [fase, setFase] = useState<Fase>("aim");
   const [hud, setHud] = useState<HudState>(() => leggiHud(gameRef.current));
 
@@ -126,29 +126,58 @@ export default function BiliardoTavolo() {
     const ro = new ResizeObserver(resize);
     ro.observe(container);
 
-    // ── mira col puntatore sul piano del tavolo ─────────────────────────────
+    // ── GESTO TOUCH stile 8 Ball Pool ───────────────────────────────────────
+    // Trascini DALLA bilia bianca verso dove vuoi mandarla: la direzione del
+    // trascinamento è la mira, la distanza è la potenza. Rilasci → tira.
     const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -BALL_R_W);
     const ray = new THREE.Raycaster();
     const ndc = new THREE.Vector2();
     const hit = new THREE.Vector3();
-    const onPointer = (e: PointerEvent) => {
-      if (faseRef.current !== "aim") return;
+    const MAXDRAG_W = 3.2; // unità-mondo di trascinamento = potenza piena
+    const pointToWorld = (e: PointerEvent): THREE.Vector3 | null => {
       const r = s3d.renderer.domElement.getBoundingClientRect();
       ndc.x = ((e.clientX - r.left) / r.width) * 2 - 1;
       ndc.y = -(((e.clientY - r.top) / r.height) * 2 - 1);
       ray.setFromCamera(ndc, s3d.camera);
-      if (!ray.ray.intersectPlane(plane, hit)) return;
+      return ray.ray.intersectPlane(plane, hit) ? hit : null;
+    };
+    const updateFromPoint = (p: THREE.Vector3) => {
       const cue = ballsRef.current.find((b) => b.id === CUE_ID);
       if (!cue) return;
       const cw = s3d.toWorld(cue.x, cue.y, BALL_R_W);
-      const dx = hit.x - cw.x;
-      const dz = hit.z - cw.z;
-      if (dx * dx + dz * dz < 1e-6) return;
+      const dx = p.x - cw.x;
+      const dz = p.z - cw.z;
+      const len = Math.hypot(dx, dz);
+      if (len < 1e-4) return;
       angleRef.current = Math.atan2(dz, dx);
+      const pw = Math.max(0.05, Math.min(1, len / MAXDRAG_W));
+      powerRef.current = pw;
+      setPower(pw);
       aimDirtyRef.current = true;
     };
-    s3d.renderer.domElement.addEventListener("pointermove", onPointer);
-    s3d.renderer.domElement.addEventListener("pointerdown", onPointer);
+    const onDown = (e: PointerEvent) => {
+      if (faseRef.current !== "aim" || gameRef.current.phase === "over") return;
+      const p = pointToWorld(e);
+      if (!p) return;
+      draggingRef.current = true;
+      try { s3d.renderer.domElement.setPointerCapture(e.pointerId); } catch { /* ok */ }
+      updateFromPoint(p);
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!draggingRef.current || faseRef.current !== "aim") return;
+      const p = pointToWorld(e);
+      if (p) updateFromPoint(p);
+    };
+    const onUp = () => {
+      if (!draggingRef.current) return;
+      draggingRef.current = false;
+      if (faseRef.current === "aim" && powerRef.current >= 0.06) tira();
+    };
+    const el = s3d.renderer.domElement;
+    el.addEventListener("pointerdown", onDown);
+    el.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    el.style.touchAction = "none";
 
     const clock = new THREE.Clock();
     let raf = 0;
@@ -175,8 +204,9 @@ export default function BiliardoTavolo() {
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
-      s3d.renderer.domElement.removeEventListener("pointermove", onPointer);
-      s3d.renderer.domElement.removeEventListener("pointerdown", onPointer);
+      el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
       s3d.dispose();
       s3dRef.current = null;
     };
@@ -272,9 +302,10 @@ export default function BiliardoTavolo() {
     ultimiEventiRef.current = res.events;
     leggiHudLocal();
 
-    // moviola sul colpo migliore
+    // moviola sul colpo migliore (camera cinematografica in piedi: up +Y)
     const plan = scegliMoviola(tiro.frames, tiro.outcome, powerRef.current);
     if (plan && plan.score >= 1) {
+      s3d.camera.up.set(0, 1, 0);
       moviolaPlanRef.current = plan;
       moviolaRef.current = new Moviola(
         s3d,
@@ -301,8 +332,9 @@ export default function BiliardoTavolo() {
   }
 
   function tornaAllaMira(s3d: Scene3D) {
-    // ripristina la posa di gioco
+    // ripristina la posa di gioco PERPENDICOLARE (a picco): up lungo -Z
     const pose = s3d.gameCameraPose();
+    s3d.camera.up.set(0, 0, -1);
     s3d.camera.position.copy(pose.pos);
     s3d.camera.lookAt(pose.target);
     applyFrame(s3d, { balls: ballsRef.current });
@@ -348,7 +380,6 @@ export default function BiliardoTavolo() {
   // ── sincronizza i ref con i controlli React ─────────────────────────────────
   useEffect(() => { powerRef.current = power; aimDirtyRef.current = true; }, [power]);
   useEffect(() => { englishRef.current = english; aimDirtyRef.current = true; }, [english]);
-  useEffect(() => { temperaturaRef.current = temperatura; aimDirtyRef.current = true; }, [temperatura]);
 
   // ── render HUD ───────────────────────────────────────────────────────────────
   const eventiTxt = ultimiEventiRef.current
@@ -380,26 +411,19 @@ export default function BiliardoTavolo() {
         </div>
       )}
 
-      {/* Controlli in basso: potenza, effetto, panno, TIRA */}
-      <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, zIndex: 5, display: "flex", gap: "clamp(10px,2vw,24px)", alignItems: "flex-end", justifyContent: "center", padding: "clamp(10px,2vw,20px)", flexWrap: "wrap" }}>
-        <div style={{ background: "rgba(10,10,25,0.55)", border: "1.5px solid rgba(201,151,95,0.3)", borderRadius: 14, padding: "10px 16px", backdropFilter: "blur(8px)", minWidth: 180 }}>
-          <label style={{ fontSize: 12, opacity: 0.8 }}>Potenza {(power * 100) | 0}%</label>
-          <input type="range" min={0.05} max={1} step={0.01} value={power} onChange={(e) => setPower(Number(e.target.value))} style={{ width: "100%" }} />
-          <label style={{ fontSize: 12, opacity: 0.8 }}>Panno {temperatura < 0.4 ? "lento" : temperatura > 0.6 ? "veloce" : "medio"}</label>
-          <input type="range" min={0} max={1} step={0.01} value={temperatura} onChange={(e) => setTemperatura(Number(e.target.value))} style={{ width: "100%" }} />
+      {/* Istruzione touch al centro-basso (sparisce durante il tiro) */}
+      {fase === "aim" && !hud.finita && (
+        <div style={{ position: "absolute", bottom: "clamp(12px,3vw,26px)", left: "50%", transform: "translateX(-50%)", zIndex: 5, fontSize: 13, fontWeight: 700, letterSpacing: 0.3, color: "rgba(234,240,255,0.7)", background: "rgba(10,10,25,0.4)", padding: "7px 16px", borderRadius: 99, backdropFilter: "blur(6px)", pointerEvents: "none" }}>
+          Trascina dalla biglia bianca · rilascia per tirare · Potenza {(power * 100) | 0}%
         </div>
+      )}
 
+      {/* Comandi MINIMI sul bordo: effetto (sx) + panno/nuovo rack (dx) */}
+      <div style={{ position: "absolute", bottom: "clamp(10px,2vw,18px)", left: "clamp(10px,2vw,18px)", zIndex: 6 }}>
         <PadEffetto value={english} onChange={setEnglish} />
-
-        <button
-          onClick={tira}
-          disabled={fase !== "aim" || hud.finita}
-          style={{ background: fase === "aim" && !hud.finita ? "linear-gradient(180deg,#e7c477,#c9975f)" : "rgba(120,120,140,0.3)", color: "#1a1206", fontWeight: 900, fontSize: "clamp(16px,2.4vw,22px)", border: "none", borderRadius: 16, padding: "16px 34px", cursor: fase === "aim" && !hud.finita ? "pointer" : "default", boxShadow: "0 8px 24px rgba(0,0,0,0.4)" }}
-        >
-          {fase === "aim" ? "TIRA" : fase === "anim" ? "…" : "MOVIOLA"}
-        </button>
-
-        <button onClick={nuovaPartita} style={{ background: "rgba(10,10,25,0.55)", border: "1.5px solid rgba(201,151,95,0.3)", borderRadius: 14, padding: "12px 18px", color: "#EAF0FF", fontWeight: 700, cursor: "pointer" }}>
+      </div>
+      <div style={{ position: "absolute", bottom: "clamp(10px,2vw,18px)", right: "clamp(10px,2vw,18px)", zIndex: 6 }}>
+        <button onClick={nuovaPartita} style={{ background: "rgba(10,10,25,0.5)", border: "1.5px solid rgba(201,151,95,0.3)", borderRadius: 12, padding: "9px 16px", color: "#EAF0FF", fontWeight: 700, cursor: "pointer", fontSize: 13 }}>
           Nuovo rack
         </button>
       </div>
