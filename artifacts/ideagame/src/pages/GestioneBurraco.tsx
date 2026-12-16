@@ -49,7 +49,7 @@ const ASSET = (import.meta.env.BASE_URL as string) || '/';
 type BConfig = { totalRounds?: number; prizes?: { pos: string; prize: string }[]; roundStartedAt?: string; paused?: boolean; pausedElapsed?: number };
 type Pair = { id: string; name: string; player1: string; player2: string; totalScore: number };
 type Assignment = { id: string; roundNumber: number; tableNumber: number; tableCode: string; pairAId: string | null; pairBId: string | null; scoreA: number | null; scoreB: number | null; submitted: boolean };
-type State = { session: { id: string; name: string; status: string; currentRound: number; joinCode: string; masterCode: string; config?: BConfig }; pairs: Pair[]; assignments: Assignment[]; standings: Pair[] };
+type State = { session: { id: string; name: string; status: string; currentRound: number; joinCode: string; masterCode: string; usaVp?: boolean; config?: BConfig }; pairs: Pair[]; assignments: Assignment[]; standings: Pair[] };
 
 const api = (path: string, body?: unknown, method = 'POST') =>
   fetch(`${API}${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: method === 'GET' ? undefined : JSON.stringify(body ?? {}) }).then(r => r.json());
@@ -200,7 +200,7 @@ function BurracoMaster({ sessionId }: { sessionId: string }) {
       </main>
 
       <AnimatePresence>
-        {scoreFor && <ScoreModal a={scoreFor} pairById={pairById} onClose={() => setScoreFor(null)} />}
+        {scoreFor && <ScoreModal a={scoreFor} pairById={pairById} usaVp={state.session.usaVp !== false} onClose={() => setScoreFor(null)} />}
       </AnimatePresence>
     </div>
   );
@@ -574,30 +574,82 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   return <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, padding: '12px 0', borderBottom: `1px solid ${BORDER}` }}><span style={{ color: MUTED }}>{label}</span>{children}</div>;
 }
 
-/* ── MODALE RISULTATO ── */
-function ScoreModal({ a, pairById, onClose }: { a: Assignment; pairById: Record<string, Pair>; onClose: () => void }) {
+/* ── MODALE RISULTATO ──
+   Convalida della regia (unico evento che fa punteggio). I VP sono AUTOMATICI: il
+   motore li calcola dai punti di gioco. La regia può forzarli a mano (override):
+   se impostati, prevalgono sul calcolato. Correzione di un esito già convalidato:
+   serve il motivo (lo chiediamo solo se il server lo richiede). */
+function ScoreModal({ a, pairById, usaVp, onClose }: { a: Assignment; pairById: Record<string, Pair>; usaVp: boolean; onClose: () => void }) {
   const [sa, setSa] = useState(a.scoreA != null ? String(a.scoreA) : '');
   const [sb, setSb] = useState(a.scoreB != null ? String(a.scoreB) : '');
+  const [vpOn, setVpOn] = useState(false);
+  const [va, setVa] = useState(''); const [vb, setVb] = useState('');
+  const [vpMotivo, setVpMotivo] = useState('');
+  const [correzione, setCorrezione] = useState(false);
+  const [motivo, setMotivo] = useState('');
   const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
   const submit = async () => {
     if (sa === '' || sb === '') return; setBusy(true); setErr('');
-    try { const r = await api(`/gestione/burraco/assignments/${a.id}/score`, { scoreA: Number(sa), scoreB: Number(sb) }); if (!r.ok) setErr(r.error || 'Errore'); else onClose(); }
-    finally { setBusy(false); }
+    try {
+      const body: Record<string, unknown> = { puntiA: Number(sa), puntiB: Number(sb) };
+      if (usaVp && vpOn) {
+        if (va !== '') body['vpOverrideA'] = Number(va);
+        if (vb !== '') body['vpOverrideB'] = Number(vb);
+        if (vpMotivo.trim()) body['vpMotivo'] = vpMotivo.trim();
+      }
+      if (correzione) { body['correzione'] = true; body['motivo'] = motivo.trim(); }
+      const r = await api(`/gestione/burraco/assignments/${a.id}/convalida`, body);
+      if (r.ok) { onClose(); return; }
+      if (r.serveCorrezione) { setCorrezione(true); setErr('Questo tavolo ha già un esito: indica il motivo della correzione.'); }
+      else setErr(r.error || 'Errore');
+    } finally { setBusy(false); }
   };
+  const inputMini = { width: '100%', textAlign: 'center' as const, fontSize: 22, fontWeight: 900, background: 'transparent', border: 'none', color: '#fff', outline: 'none' };
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}
       style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 20 }}>
       <motion.div initial={{ scale: 0.92, y: 10 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95 }} onClick={e => e.stopPropagation()}
-        style={{ background: '#0c2a1f', border: `1px solid ${GOLD}44`, borderRadius: 20, padding: 24, width: '100%', maxWidth: 440, boxShadow: '0 30px 80px #000a' }}>
+        style={{ background: '#0c2a1f', border: `1px solid ${GOLD}44`, borderRadius: 20, padding: 24, width: '100%', maxWidth: 440, maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 30px 80px #000a' }}>
         <div style={{ fontSize: 20, fontWeight: 900, marginBottom: 4 }}>Tavolo {a.tableNumber} — risultato</div>
-        <div style={{ color: MUTED, marginBottom: 18, fontSize: 14 }}>Inserisci i punti della manche</div>
+        <div style={{ color: MUTED, marginBottom: 18, fontSize: 14 }}>Inserisci i punti della manche{usaVp ? ' · i VP sono automatici' : ''}</div>
         <ScoreField color="#60A5FA" label={pairLabel(pairById[a.pairAId ?? ''])} value={sa} onChange={setSa} />
         <div style={{ textAlign: 'center', color: MUTED, fontWeight: 900, margin: '10px 0' }}>VS</div>
         <ScoreField color="#F472B6" label={pairLabel(pairById[a.pairBId ?? ''])} value={sb} onChange={setSb} />
-        {err && <div style={{ color: '#f87171', marginTop: 10, fontWeight: 700 }}>{err}</div>}
+
+        {usaVp && (
+          <div style={{ marginTop: 14 }}>
+            <button onClick={() => setVpOn(v => !v)} style={{ ...ghostBtn, width: '100%', justifyContent: 'center', fontSize: 13, padding: '10px' }}>
+              {vpOn ? 'VP automatici (annulla modifica a mano)' : 'Modifica VP a mano (override)'}
+            </button>
+            {vpOn && (
+              <div style={{ marginTop: 10 }}>
+                <div style={{ color: MUTED, fontSize: 12, marginBottom: 8 }}>Lascia vuoto un lato per tenere il VP calcolato dal motore.</div>
+                <div style={{ display: 'flex', gap: 10 }}>
+                  <div style={{ flex: 1, background: '#60A5FA14', border: '2px solid #60A5FA', borderRadius: 12, padding: 8 }}>
+                    <div style={{ fontWeight: 800, color: '#60A5FA', fontSize: 12, textAlign: 'center' }}>VP A</div>
+                    <input type="number" inputMode="numeric" value={va} onChange={e => setVa(e.target.value)} placeholder="auto" style={inputMini} />
+                  </div>
+                  <div style={{ flex: 1, background: '#F472B614', border: '2px solid #F472B6', borderRadius: 12, padding: 8 }}>
+                    <div style={{ fontWeight: 800, color: '#F472B6', fontSize: 12, textAlign: 'center' }}>VP B</div>
+                    <input type="number" inputMode="numeric" value={vb} onChange={e => setVb(e.target.value)} placeholder="auto" style={inputMini} />
+                  </div>
+                </div>
+                <input value={vpMotivo} onChange={e => setVpMotivo(e.target.value)} placeholder="Motivo override VP (facoltativo)"
+                  style={{ width: '100%', marginTop: 10, padding: '10px 12px', borderRadius: 10, border: `1px solid ${BORDER}`, background: PANEL, color: '#fff', outline: 'none', fontSize: 13 }} />
+              </div>
+            )}
+          </div>
+        )}
+
+        {correzione && (
+          <input value={motivo} onChange={e => setMotivo(e.target.value)} placeholder="Motivo della correzione (obbligatorio)"
+            style={{ width: '100%', marginTop: 14, padding: '10px 12px', borderRadius: 10, border: `1px solid ${GOLD}66`, background: PANEL, color: '#fff', outline: 'none', fontSize: 13 }} />
+        )}
+
+        {err && <div style={{ color: '#f87171', marginTop: 10, fontWeight: 700, fontSize: 13 }}>{err}</div>}
         <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
           <button onClick={onClose} style={{ ...ghostBtn, flex: 1, justifyContent: 'center' }}>Annulla</button>
-          <button onClick={submit} disabled={busy || sa === '' || sb === ''} style={{ ...goldBtnStyle, flex: 2, justifyContent: 'center', padding: '14px' }}>{busy ? '…' : 'Conferma risultato'}</button>
+          <button onClick={submit} disabled={busy || sa === '' || sb === '' || (correzione && !motivo.trim())} style={{ ...goldBtnStyle, flex: 2, justifyContent: 'center', padding: '14px' }}>{busy ? '…' : correzione ? 'Conferma correzione' : 'Conferma risultato'}</button>
         </div>
       </motion.div>
     </motion.div>
