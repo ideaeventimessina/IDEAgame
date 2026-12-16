@@ -8550,10 +8550,27 @@ function HomeSessionQRInline({ joinCode, vertical }: { joinCode: string; vertica
   );
 }
 
-// Karaoke: usa lo stesso QR unico (coerenza di colore e posizione).
+// Karaoke: QR PICCOLO in alto al centro, non invade il video né gli altri overlay
+// (cantante alto-sx, controlli alto-dx, tempo basso-sx, classifica basso-dx).
 function KaraokeQROverlay({ joinUrl }: { joinUrl: string }) {
   const code = (joinUrl.split('s=')[1] ?? '').toUpperCase();
-  return <HomeSessionQROverlay joinCode={code} />;
+  const url = `${typeof window !== 'undefined' ? window.location.origin : ''}/home/join?s=${code}`;
+  return (
+    <div style={{
+      position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 35,
+      display: 'flex', alignItems: 'center', gap: 8,
+      background: 'rgba(6,10,22,0.6)', border: '1px solid rgba(43,167,255,0.5)',
+      borderRadius: 12, padding: '5px 11px 5px 5px', backdropFilter: 'blur(6px)', pointerEvents: 'none',
+    }}>
+      <div style={{ background: '#fff', borderRadius: 7, padding: 4, lineHeight: 0 }}>
+        <QRCodeSVG value={url} size={44} bgColor="#ffffff" fgColor="#07061a" level="M" />
+      </div>
+      <div style={{ textAlign: 'left' }}>
+        <div style={{ color: '#2BA7FF', fontSize: 8, fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Entra &amp; canta</div>
+        <div style={{ color: '#fff', fontSize: 13, fontWeight: 900, letterSpacing: '0.12em', fontFamily: 'monospace' }}>{code}</div>
+      </div>
+    </div>
+  );
 }
 
 function KaraokeRankingMini({ results }: { results: KaraokePerformanceResult[] }) {
