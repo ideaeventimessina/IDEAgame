@@ -1,0 +1,977 @@
+<!doctype html>
+<!-- Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Basket Arena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --dark0:#080b12; --line:#eaf2f7; --ball:#e8823c;
+  --p1:#2fc6e2; --p2:#ef5a48;
+  --font-display:'Archivo Black', ui-sans-serif, system-ui, sans-serif;
+  --font-text:'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --e-out:cubic-bezier(0.16,1,0.3,1);
+  --e-back:cubic-bezier(0.34,1.56,0.64,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;background:var(--dark0);
+  color:var(--line);font-family:var(--font-text);-webkit-font-smoothing:antialiased}
+#app{position:fixed;inset:0}
+canvas{display:block;touch-action:none}
+#grana{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.035;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#marchio{position:absolute;top:18px;left:22px;font-size:11px;letter-spacing:.22em;
+  font-weight:700;color:rgba(234,242,247,.42);text-decoration:none;pointer-events:auto;cursor:pointer}
+#marchio b{color:var(--ball);font-weight:700}
+#punteggio{position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  font-family:var(--font-display);font-size:clamp(38px,7.5vw,76px);line-height:.95;
+  letter-spacing:-.04em;display:flex;align-items:baseline;gap:.18em;
+  text-shadow:0 6px 26px rgba(0,0,0,.75)}
+#punteggio i{font-style:normal;font-size:.34em;color:rgba(234,242,247,.3);
+  transform:translateY(-.35em);letter-spacing:0}
+#punteggio .p1{color:var(--p1)}
+#punteggio .p2{color:var(--p2)}
+#frase{position:absolute;top:26%;left:50%;transform:translateX(-50%);
+  font-family:var(--font-display);font-size:clamp(20px,4.2vw,40px);letter-spacing:-.02em;
+  opacity:0;transition:opacity .28s var(--e-out);text-shadow:0 4px 30px rgba(0,0,0,.8);
+  white-space:nowrap}
+#aiuto{position:absolute;top:18px;right:22px;text-align:right;
+  font-size:11px;letter-spacing:.16em;font-weight:500;color:rgba(234,242,247,.34);
+  text-transform:uppercase;line-height:1.9}
+
+.velo{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:6px;
+  background:radial-gradient(120% 90% at 50% 40%, rgba(8,11,18,.42) 0%, rgba(8,11,18,.93) 70%);
+  backdrop-filter:blur(2px);text-align:center;padding:24px}
+.velo h1{font-family:var(--font-display);font-size:clamp(44px,11vw,116px);margin:0;
+  letter-spacing:-.045em;line-height:.88;
+  background:linear-gradient(178deg,#ffffff 22%,#8fb6cc 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 10px 40px rgba(47,198,226,.28))}
+.velo h1 em{font-style:normal;display:block;color:var(--ball);
+  -webkit-text-fill-color:var(--ball);font-size:.42em;letter-spacing:.02em;margin-top:.28em}
+.velo .riga{width:64px;height:2px;background:var(--ball);margin:22px 0 4px;
+  box-shadow:0 0 18px 2px rgba(232,130,60,.55)}
+.velo p{font-size:12px;letter-spacing:.2em;text-transform:uppercase;
+  color:rgba(234,242,247,.55);margin:10px 0 0;font-weight:500;line-height:2}
+#overlay{cursor:pointer}
+#tocca{margin-top:20px;font-family:var(--font-display);font-size:15px;letter-spacing:.14em;
+  color:var(--dark0);background:var(--ball);padding:14px 30px;border-radius:4px;
+  box-shadow:0 10px 34px -8px rgba(232,130,60,.6);animation:respira 2.4s ease-in-out infinite}
+@keyframes respira{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+#fine{display:none;opacity:0;transition:opacity .45s var(--e-out)}
+#fine h2{font-family:var(--font-display);font-size:clamp(34px,8vw,74px);margin:0;letter-spacing:-.04em}
+#fine p{font-family:var(--font-display);font-size:clamp(26px,5vw,44px);color:var(--ball);
+  letter-spacing:.04em;margin:6px 0 0}
+#rigioca{margin-top:26px;pointer-events:auto;cursor:pointer;border:0;
+  font-family:var(--font-display);font-size:14px;letter-spacing:.14em;
+  color:var(--dark0);background:var(--line);padding:14px 30px;border-radius:4px;
+  transition:transform .16s var(--e-back)}
+#rigioca:hover{transform:scale(1.05)}
+@media (max-aspect-ratio: 1/1){
+  #marchio{top:14px;left:14px;font-size:10px}
+  #punteggio{top:32px;font-size:clamp(34px,12vw,52px)}
+  #aiuto{top:auto;bottom:18px;left:50%;right:auto;transform:translateX(-50%);
+    text-align:center;font-size:10px;letter-spacing:.14em}
+  #frase{top:19%}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+#coriandoli{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+.coriandolo{position:absolute;top:0;left:0;opacity:0;
+  animation:cadi-coriandolo var(--dur,1.1s) cubic-bezier(0.16,1,0.3,1) forwards}
+@keyframes cadi-coriandolo{
+  0%{opacity:0;transform:translate(0,0) rotate(0deg) scale(.6)}
+  8%{opacity:1}
+  100%{opacity:0;transform:translate(var(--dx,0px),var(--dy,340px)) rotate(var(--rot,420deg)) scale(1)}
+}
+#flash{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;
+  background:radial-gradient(120% 90% at 50% 8%, var(--fc,#e8823c) 0%, transparent 62%);
+  mix-blend-mode:screen}
+#flash.acceso{animation:flash-canestro .55s cubic-bezier(0.16,1,0.3,1) forwards}
+@keyframes flash-canestro{0%{opacity:0}12%{opacity:.55}100%{opacity:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="grana"></div>
+
+<div id="hud">
+  <a id="marchio" href="/sport-arena" target="_top">BASKET <b>ARENA</b></a>
+  <div id="punteggio"><b class="p1">0</b><i>—</i><b class="p2">0</b></div>
+  <div id="frase"></div>
+  <div id="aiuto">Trascina per muoverti · Tocca per tirare<br>Doppio tap: schiacciata da 3 · Primo a 11</div>
+</div>
+
+<div class="velo" id="overlay">
+  <h1>BASKET<em>ARENA</em></h1>
+  <div class="riga"></div>
+  <p>Palestra notturna · Uno contro uno · Primo a 11</p>
+  <div id="tocca">TOCCA PER GIOCARE</div>
+</div>
+
+<div class="velo" id="fine">
+  <h2>HAI VINTO</h2>
+  <p>0 — 0</p>
+  <button id="rigioca">RIGIOCA</button>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "/sport-arena/vendor/three/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from '/sport-arena/vendor/three/jsm/environments/RoomEnvironment.js';
+import { GLTFLoader } from '/sport-arena/vendor/three/jsm/loaders/GLTFLoader.js';
+
+/* ==================== costanti ==================== */
+const G = 15.5;
+const RAGGIO_PALLA = 0.14;
+const META_LARGO = 5.6;
+const META_LUNGO = 9.2;
+const RAGGIO_CANESTRO = 0.27;
+const ALTEZZA_CANESTRO = 2.7;
+const SPORGENZA_TABELLONE = 0.62;
+const VEL_MAX_P = 8.2;
+const VEL_MAX_O = 7.2;
+
+const PALETTE = { p1: 0x2fc6e2, p2: 0xef5a48, palla: 0xe8823c, rete: 0xf3f6fa };
+
+function gt(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function xt(a, b, t){ return a + (b - a) * t; }
+function Xe(a, b){ return a + Math.random() * (b - a); }
+
+/* ==================== scena ==================== */
+const scena = new THREE.Scene();
+scena.fog = new THREE.Fog(0x060a10, 20, 42);
+
+const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 100);
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 3));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.98;
+document.getElementById('app').appendChild(renderer.domElement);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scena.environmentIntensity = 0.05;
+pmrem.dispose();
+
+scena.add(new THREE.AmbientLight(0x11151c, 0.08));
+const luna = new THREE.DirectionalLight(0xcfe6ff, 0.08);
+luna.position.set(-7, 15, -9);
+luna.castShadow = true;
+luna.shadow.mapSize.set(2048, 2048);
+luna.shadow.camera.left = -13; luna.shadow.camera.right = 13;
+luna.shadow.camera.top = 13; luna.shadow.camera.bottom = -13;
+luna.shadow.camera.far = 36;
+luna.shadow.bias = -0.0006;
+scena.add(luna);
+
+function texturaBagliore(){
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, 'rgba(240,246,255,.9)');
+  g.addColorStop(0.4, 'rgba(220,236,255,.35)');
+  g.addColorStop(1, 'rgba(220,236,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+const mappaBagliore = texturaBagliore();
+const matPaloFaro = new THREE.MeshStandardMaterial({ color: 0x14181f, roughness: 0.6, metalness: 0 });
+function faretto(x, z){
+  const ALTEZZA_PALO = 11;
+  const palo = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, ALTEZZA_PALO, 10), matPaloFaro);
+  palo.position.set(x, ALTEZZA_PALO / 2, z);
+  palo.castShadow = true;
+  scena.add(palo);
+
+  const testata = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.16, 0.9), matPaloFaro);
+  testata.position.set(x * 0.86, ALTEZZA_PALO - 0.1, z * 0.86);
+  testata.lookAt(0, 0, 0);
+  scena.add(testata);
+
+  const l = new THREE.SpotLight(0xeaf2ff, 24, 38, Math.PI / 8.5, 0.4, 1.6);
+  l.position.set(x * 0.86, ALTEZZA_PALO - 0.15, z * 0.86);
+  l.target.position.set(0, 0, 0);
+  l.castShadow = true;
+  l.shadow.mapSize.set(1024, 1024);
+  scena.add(l, l.target);
+
+  const bagliore = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: mappaBagliore, color: 0xeaf2ff, transparent: true, opacity: 0.9,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+  bagliore.position.copy(l.position);
+  bagliore.scale.setScalar(1.6);
+  scena.add(bagliore);
+}
+faretto(-11, -11); faretto(11, -11); faretto(-11, 11); faretto(11, 11);
+
+/* ==================== campo ==================== */
+function texturaCampo(){
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 640;
+  const ctx = c.getContext('2d', { willReadFrequently: false });
+  const xScale = c.width / (META_LARGO * 2), yScale = c.height / (META_LUNGO * 2);
+
+  ctx.fillStyle = '#25272b'; ctx.fillRect(0, 0, c.width, c.height);
+  for(let i = 0; i < 6000; i++){
+    const x = Math.random() * c.width, y = Math.random() * c.height;
+    const v = (Math.random() - 0.5) * 20;
+    ctx.fillStyle = `rgba(${Math.max(0, 37 + v)},${Math.max(0, 39 + v)},${Math.max(0, 43 + v)},${0.35 + Math.random() * 0.25})`;
+    ctx.fillRect(x, y, 1.3, 1.3);
+  }
+  ctx.strokeStyle = 'rgba(12,12,14,.3)'; ctx.lineWidth = 1;
+  for(let i = 0; i < 16; i++){
+    let x = Math.random() * c.width, y = Math.random() * c.height;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    for(let s = 0; s < 5; s++){ x += (Math.random() - 0.5) * 90; y += (Math.random() - 0.5) * 70; ctx.lineTo(x, y); }
+    ctx.stroke();
+  }
+
+  const RAGGIO_AREA = 1.6;
+  const areaW = 3.6 * xScale, areaD = 3.4 * yScale;
+  const raggioX = RAGGIO_AREA * xScale, raggioY = RAGGIO_AREA * yScale;
+
+  ctx.fillStyle = 'rgba(216,86,46,.24)';
+  ctx.fillRect(c.width / 2 - areaW / 2, 6, areaW, areaD);
+  ctx.fillRect(c.width / 2 - areaW / 2, c.height - 6 - areaD, areaW, areaD);
+
+  ctx.strokeStyle = 'rgba(232,236,238,.62)'; ctx.lineWidth = 4;
+  ctx.strokeRect(6, 6, c.width - 12, c.height - 12);
+  ctx.beginPath(); ctx.moveTo(6, c.height / 2); ctx.lineTo(c.width - 6, c.height / 2); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(c.width / 2, c.height / 2, raggioX, raggioY, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeRect(c.width / 2 - areaW / 2, 6, areaW, areaD);
+  ctx.strokeRect(c.width / 2 - areaW / 2, c.height - 6 - areaD, areaW, areaD);
+  ctx.beginPath(); ctx.ellipse(c.width / 2, 6 + areaD, raggioX, raggioY, 0, 0, Math.PI, false); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(c.width / 2, c.height - 6 - areaD, raggioX, raggioY, 0, Math.PI, 0, false); ctx.stroke();
+  return new THREE.CanvasTexture(c);
+}
+const campo = new THREE.Mesh(
+  new THREE.PlaneGeometry(META_LARGO * 2, META_LUNGO * 2),
+  new THREE.MeshStandardMaterial({ map: texturaCampo(), roughness: 0.92 })
+);
+campo.rotation.x = -Math.PI / 2;
+campo.receiveShadow = true;
+scena.add(campo);
+
+const bordo = new THREE.Mesh(
+  new THREE.PlaneGeometry(META_LARGO * 2 + 6, META_LUNGO * 2 + 6),
+  new THREE.MeshStandardMaterial({ color: 0x0e0f12, roughness: 0.95 })
+);
+bordo.rotation.x = -Math.PI / 2;
+bordo.position.y = -0.02;
+bordo.receiveShadow = true;
+scena.add(bordo);
+
+function texturaRecinzione(){
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 128, 128);
+  ctx.strokeStyle = 'rgba(198,204,210,0.8)';
+  ctx.lineWidth = 1.8;
+  for(let x = -128; x < 256; x += 18){
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 128, 128); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, 128); ctx.lineTo(x + 128, 0); ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+const mappaRecinzione = texturaRecinzione();
+const matPaloRecinzione = new THREE.MeshStandardMaterial({ color: 0x24272c, roughness: 0.55, metalness: 0 });
+function recinzione(x, specchia){
+  const ALTEZZA = 3.1;
+  const lunghezza = META_LUNGO * 2 + 2;
+  const tex = mappaRecinzione.clone();
+  tex.needsUpdate = true;
+  tex.repeat.set(Math.round(lunghezza / 0.85), Math.round(ALTEZZA / 0.85));
+  const pannello = new THREE.Mesh(
+    new THREE.PlaneGeometry(lunghezza, ALTEZZA),
+    new THREE.MeshStandardMaterial({
+      map: tex, transparent: true, roughness: 0.55, metalness: 0.15,
+      side: THREE.DoubleSide, color: 0x9aa3ac
+    })
+  );
+  pannello.rotation.y = Math.PI / 2;
+  pannello.position.set(x, ALTEZZA / 2, 0);
+  scena.add(pannello);
+
+  const numPali = Math.round(lunghezza / 3) + 1;
+  for(let i = 0; i <= numPali; i++){
+    const palo = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, ALTEZZA, 8), matPaloRecinzione);
+    palo.position.set(x, ALTEZZA / 2, -lunghezza / 2 + i * (lunghezza / numPali));
+    palo.castShadow = true;
+    scena.add(palo);
+  }
+
+  const led = new THREE.Mesh(
+    new THREE.BoxGeometry(0.06, 0.1, lunghezza),
+    new THREE.MeshBasicMaterial({ color: PALETTE.palla })
+  );
+  led.position.set(x - (specchia ? -1 : 1) * 0.1, 0.06, 0);
+  scena.add(led);
+}
+recinzione(-META_LARGO - 0.55, false);
+recinzione(META_LARGO + 0.55, true);
+
+/* ==================== canestri ==================== */
+function reteCanestro(){
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.strokeStyle = 'rgba(240,244,248,.85)'; ctx.lineWidth = 2;
+  for(let i = 0; i < 12; i++){
+    const a = (i / 12) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(64 + Math.cos(a) * 60, 6);
+    ctx.lineTo(64 + Math.cos(a) * 14, 120);
+    ctx.stroke();
+  }
+  for(let r = 20; r < 120; r += 26){
+    ctx.beginPath(); ctx.ellipse(64, r, 60 - (r - 6) * 0.42, 6, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  return new THREE.CanvasTexture(c);
+}
+const texturaRete = reteCanestro();
+
+function canestro(z, direzione){
+  const g = new THREE.Group();
+  const matPalo = new THREE.MeshStandardMaterial({ color: 0x1a2028, roughness: 0.55, metalness: 0 });
+  const matTabellone = new THREE.MeshStandardMaterial({ color: 0xeef3f8, roughness: 0.3, transparent: true, opacity: 0.92 });
+  const matAnello = new THREE.MeshStandardMaterial({ color: 0xff5a2b, roughness: 0.32, metalness: 0 });
+
+  const palo = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, ALTEZZA_CANESTRO + 0.9, 12), matPalo);
+  palo.position.set(0, (ALTEZZA_CANESTRO + 0.9) / 2, z + direzione * 1.35);
+  palo.castShadow = true;
+  g.add(palo);
+
+  const braccio = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 1.35), matPalo);
+  braccio.position.set(0, ALTEZZA_CANESTRO + 0.42, z + direzione * 0.68);
+  braccio.castShadow = true;
+  g.add(braccio);
+
+  const tabellone = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.95, 0.05), matTabellone);
+  tabellone.position.set(0, ALTEZZA_CANESTRO + 0.42, z + direzione * SPORGENZA_TABELLONE);
+  tabellone.castShadow = true;
+  g.add(tabellone);
+
+  const cornice = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.32, 4), new THREE.MeshBasicMaterial({ color: 0xff5a2b }));
+  cornice.position.set(0, ALTEZZA_CANESTRO + 0.55, z + direzione * (SPORGENZA_TABELLONE - 0.03));
+  g.add(cornice);
+
+  const anello = new THREE.Mesh(new THREE.TorusGeometry(RAGGIO_CANESTRO, 0.022, 10, 24), matAnello);
+  anello.rotation.x = Math.PI / 2;
+  anello.position.set(0, ALTEZZA_CANESTRO, z + direzione * (SPORGENZA_TABELLONE - RAGGIO_CANESTRO - 0.02));
+  anello.castShadow = true;
+  g.add(anello);
+
+  const rete = new THREE.Mesh(
+    new THREE.CylinderGeometry(RAGGIO_CANESTRO, RAGGIO_CANESTRO * 0.35, 0.42, 16, 1, true),
+    new THREE.MeshBasicMaterial({ map: texturaRete, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false })
+  );
+  rete.position.set(0, ALTEZZA_CANESTRO - 0.21, z + direzione * (SPORGENZA_TABELLONE - RAGGIO_CANESTRO - 0.02));
+  g.add(rete);
+
+  scena.add(g);
+  return { z: z + direzione * (SPORGENZA_TABELLONE - RAGGIO_CANESTRO - 0.02), tabelloneZ: z + direzione * SPORGENZA_TABELLONE, direzione };
+}
+const canestroA = canestro(-META_LUNGO + 0.9, 1);
+const canestroB = canestro(META_LUNGO - 0.9, -1);
+
+/* ==================== personaggi ==================== */
+const loaderGLTF = new GLTFLoader();
+const ALTEZZA_GIOCATORE = 1.62;
+function creaGiocatore(colore, prefisso){
+  const radice = new THREE.Group();
+
+  const anello = new THREE.Mesh(
+    new THREE.RingGeometry(0.31, 0.39, 28),
+    new THREE.MeshBasicMaterial({ color: colore, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  anello.rotation.x = -Math.PI / 2;
+  anello.position.y = 0.012;
+  radice.add(anello);
+
+  radice.userData = {
+    anello, yaw: 0, yawDes: 0, fase: Math.random() * 6.28,
+    salto: 0, saltoV: 0, mixer: null, azioni: null, statoAnim: 'idle'
+  };
+
+  loaderGLTF.loadAsync(`assets/${prefisso}.glb`).then(gltf => {
+    const modello = gltf.scene;
+    modello.traverse(o => {
+      if(o.isMesh){ o.castShadow = true; o.receiveShadow = true; }
+    });
+    modello.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(modello);
+    const scala = ALTEZZA_GIOCATORE / (box.max.y - box.min.y);
+    modello.scale.setScalar(scala);
+    modello.position.y = -box.min.y * scala;
+    radice.add(modello);
+
+    const mixer = new THREE.AnimationMixer(modello);
+    const trovaClip = (frammento) => gltf.animations.find(a => a.name.includes(frammento));
+    const azioneIdle = mixer.clipAction(trovaClip('Idle'));
+    const azioneRun = mixer.clipAction(trovaClip('running'));
+    const azioneTiro = mixer.clipAction(trovaClip('happy_jump'));
+    azioneTiro.setLoop(THREE.LoopOnce);
+    azioneTiro.clampWhenFinished = true;
+    azioneIdle.play();
+    radice.userData.mixer = mixer;
+    radice.userData.azioni = { idle: azioneIdle, run: azioneRun, tiro: azioneTiro };
+  });
+
+  return radice;
+}
+
+const giocatore = creaGiocatore(PALETTE.p1, 'p1');
+giocatore.position.set(0, 0, META_LUNGO - 2);
+scena.add(giocatore);
+
+const avversario = creaGiocatore(PALETTE.p2, 'p2');
+avversario.rotation.y = Math.PI;
+avversario.position.set(0, 0, -(META_LUNGO - 2));
+scena.add(avversario);
+
+/* ==================== palla ==================== */
+function texturaPallone(){
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#e8823c'; ctx.fillRect(0, 0, 128, 128);
+  ctx.strokeStyle = '#2a1608'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, 64); ctx.lineTo(128, 64); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(64, 0); ctx.lineTo(64, 128); ctx.stroke();
+  ctx.beginPath(); ctx.arc(64, 64, 58, 0, Math.PI * 2); ctx.stroke();
+  return new THREE.CanvasTexture(c);
+}
+const palla = new THREE.Mesh(
+  new THREE.SphereGeometry(RAGGIO_PALLA, 24, 18),
+  new THREE.MeshStandardMaterial({ map: texturaPallone(), roughness: 0.55 })
+);
+palla.castShadow = true;
+scena.add(palla);
+
+const ombraPalla = new THREE.Mesh(
+  new THREE.CircleGeometry(1, 20),
+  new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.4, depthWrite: false })
+);
+ombraPalla.rotation.x = -Math.PI / 2;
+ombraPalla.position.y = 0.012;
+scena.add(ombraPalla);
+
+/* ==================== camera ==================== */
+const baseCamPos = new THREE.Vector3();
+function impostaCamera(){
+  const r = innerWidth / innerHeight;
+  if(r >= 1.3){ baseCamPos.set(0, 9, 9.8); camera.fov = 40; }
+  else if(r >= 0.95){ baseCamPos.set(0, 9.8, 10.8); camera.fov = 46; }
+  else{ baseCamPos.set(0, 8.7, 10.4); camera.fov = 54; }
+  camera.position.copy(baseCamPos);
+  camera.aspect = r;
+  camera.updateProjectionMatrix();
+}
+impostaCamera();
+const centroSguardo = new THREE.Vector3(0, 1, 1.2);
+camera.lookAt(centroSguardo);
+
+/* ==================== audio ==================== */
+let ctxAudio = null;
+function suono(tipo, forza = 1){
+  if(!ctxAudio) return;
+  const t = ctxAudio.currentTime;
+  if(tipo === 'palleggio'){
+    const o = ctxAudio.createOscillator(), g = ctxAudio.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(140, t);
+    o.frequency.exponentialRampToValueAtTime(80, t + 0.06);
+    g.gain.setValueAtTime(0.14 * forza, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+    o.connect(g); g.connect(ctxAudio.destination); o.start(t); o.stop(t + 0.1);
+  } else if(tipo === 'retina'){
+    const o = ctxAudio.createOscillator(), g = ctxAudio.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(900, t);
+    o.frequency.exponentialRampToValueAtTime(400, t + 0.12);
+    g.gain.setValueAtTime(0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+    o.connect(g); g.connect(ctxAudio.destination); o.start(t); o.stop(t + 0.18);
+  } else if(tipo === 'canestro'){
+    [0, 0.09, 0.18].forEach((s, i) => {
+      const o = ctxAudio.createOscillator(), og = ctxAudio.createGain();
+      o.type = 'triangle'; o.frequency.value = [523, 659, 880][i];
+      og.gain.setValueAtTime(0.001, t + s);
+      og.gain.exponentialRampToValueAtTime(0.15, t + s + 0.02);
+      og.gain.exponentialRampToValueAtTime(0.001, t + s + 0.3);
+      o.connect(og); og.connect(ctxAudio.destination); o.start(t + s); o.stop(t + s + 0.32);
+    });
+  }
+}
+
+/* ==================== stato ==================== */
+const S = {
+  fase: 'attesa', pt: [0, 0], vel: new THREE.Vector3(), difficolta: 0,
+  targetP: new THREE.Vector2(0, META_LUNGO - 2), targetO: new THREE.Vector2(0, -(META_LUNGO - 2)),
+  possesso: 'p', shake: 0, camX: 0, potenzaTiro: 0
+};
+let velP = new THREE.Vector2(), velO = new THREE.Vector2();
+
+function posizioneIniziale(chiParte){
+  giocatore.position.set(0, 0, META_LUNGO - 2);
+  avversario.position.set(0, 0, -(META_LUNGO - 2));
+  S.targetP.set(0, META_LUNGO - 2);
+  S.targetO.set(0, -(META_LUNGO - 2));
+  S.vel.set(0, 0, 0);
+  S.possesso = chiParte || 'p';
+}
+posizioneIniziale('p');
+palla.position.set(0, 1, giocatore.position.z - 0.6);
+
+const elPunteggio = document.getElementById('punteggio');
+const elFrase = document.getElementById('frase');
+const elOverlay = document.getElementById('overlay');
+const elFine = document.getElementById('fine');
+let timerFrase = 0;
+
+function aggiornaPunteggio(chi){
+  elPunteggio.innerHTML = `<b class="p1">${S.pt[0]}</b><i>—</i><b class="p2">${S.pt[1]}</b>`;
+  const el = elPunteggio.querySelector(chi === 'p' ? '.p1' : '.p2');
+  el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.55)' }, { transform: 'scale(1)' }],
+    { duration: 520, easing: 'cubic-bezier(0.34,1.56,0.64,1)' });
+}
+function mostraFrase(testo, colore){
+  if(!testo) return;
+  elFrase.textContent = testo;
+  elFrase.style.color = colore ? '#' + colore.toString(16).padStart(6, '0') : '#e8823c';
+  elFrase.style.opacity = '1';
+  elFrase.animate([{ transform: 'translateY(14px) scale(0.86)', opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1 }],
+    { duration: 340, easing: 'cubic-bezier(0.16,1,0.3,1)' });
+  timerFrase = 1;
+}
+
+let iniziato = false;
+function avviaPartita(){
+  if(iniziato) return;
+  iniziato = true;
+  if(!ctxAudio){ try{ ctxAudio = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} }
+  elOverlay.style.transition = 'opacity .5s cubic-bezier(0.16,1,0.3,1)';
+  elOverlay.style.opacity = '0';
+  setTimeout(() => elOverlay.style.display = 'none', 520);
+  S.fase = 'gioco';
+}
+function finePartita(){
+  S.fase = 'finita';
+  elFine.querySelector('h2').textContent = S.pt[0] > S.pt[1] ? 'HAI VINTO' : 'HAI PERSO';
+  elFine.querySelector('p').textContent = `${S.pt[0]} — ${S.pt[1]}`;
+  elFine.style.display = 'flex';
+  requestAnimationFrame(() => elFine.style.opacity = '1');
+}
+document.getElementById('rigioca').addEventListener('click', () => {
+  S.pt = [0, 0]; S.difficolta = 0;
+  aggiornaPunteggio('p');
+  elFine.style.opacity = '0';
+  setTimeout(() => elFine.style.display = 'none', 400);
+  posizioneIniziale('p');
+  palla.position.set(0, 1, giocatore.position.z - 0.6);
+  S.fase = 'gioco';
+});
+
+function segna(chi, punti){
+  if(S.fase !== 'gioco') return;
+  S.fase = 'punto';
+  S.pt[chi === 'p' ? 0 : 1] += punti;
+  suono('canestro');
+  aggiornaPunteggio(chi);
+  mostraFrase(chi === 'p' ? (punti === 3 ? 'SCHIACCIATA DA 3!' : 'CANESTRO!') : 'CANESTRO AVVERSARIO',
+    chi === 'p' ? PALETTE.p1 : PALETTE.p2);
+  S.difficolta = Math.min(1, (S.pt[0] + S.pt[1]) / 16);
+  S.shake = 0.45;
+  setTimeout(() => {
+    if(S.pt[0] >= 11 || S.pt[1] >= 11){ finePartita(); return; }
+    posizioneIniziale(chi === 'p' ? 'o' : 'p');
+    palla.position.set(0, 1, chi === 'p' ? avversario.position.z * 0.94 : giocatore.position.z * 0.94);
+    S.fase = 'gioco';
+  }, 1300);
+}
+
+/* ==================== input ==================== */
+const tastiPremuti = new Set();
+let ultimaFreccia = 0;
+addEventListener('keydown', e => {
+  tastiPremuti.add(e.code);
+  if(e.code === 'Space' || e.code === 'Enter'){ e.preventDefault(); avviaPartita(); armaTiro(); }
+  if(!e.repeat && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){
+    const ora = performance.now();
+    if(ora - ultimaFreccia < 380){ S.potenzaTiro = 0.4; ultimaFreccia = 0; }
+    else ultimaFreccia = ora;
+  }
+});
+addEventListener('keyup', e => tastiPremuti.delete(e.code));
+addEventListener('blur', () => tastiPremuti.clear());
+addEventListener('visibilitychange', () => { if(document.hidden) tastiPremuti.clear(); });
+
+let trascinando = false, mosso = false, giuX = 0, giuY = 0, giuT = 0, ultimoTap = 0;
+function attivo(){ return iniziato && S.fase !== 'finita'; }
+function posaTarget(e){
+  const x = (e.clientX ?? 0) / innerWidth;
+  S.targetP.x = xt(-META_LARGO + 0.6, META_LARGO - 0.6, gt(x, 0, 1));
+}
+addEventListener('pointerdown', e => {
+  if(e.target && e.target.closest && e.target.closest('#rigioca, #marchio')) return;
+  avviaPartita();
+  trascinando = true; mosso = false; giuT = performance.now(); giuX = e.clientX; giuY = e.clientY;
+  if(attivo()) posaTarget(e);
+}, { passive: true });
+addEventListener('pointermove', e => {
+  const mouse = e.pointerType === 'mouse' || e.pointerType === undefined;
+  if(!trascinando && !mouse) return;
+  if(trascinando && Math.hypot(e.clientX - giuX, e.clientY - giuY) > 8) mosso = true;
+  if(attivo()) posaTarget(e);
+}, { passive: true });
+addEventListener('pointerup', () => {
+  if(trascinando && !mosso && performance.now() - giuT < 320 && attivo()){
+    armaTiro();
+    const ora = performance.now();
+    if(ora - ultimoTap < 380){ S.potenzaTiro = 0.4; ultimoTap = 0; }
+    else ultimoTap = ora;
+  }
+  trascinando = false;
+}, { passive: true });
+addEventListener('pointercancel', () => trascinando = false);
+
+let finestraTiro = 0;
+function armaTiro(){ finestraTiro = 0.3; }
+
+/* ==================== animazione personaggio ==================== */
+function animaGiocatore(radice, velocita, dt, guarda){
+  const u = radice.userData;
+  const r = Math.hypot(velocita.x, velocita.z);
+  if(guarda){
+    const dx = guarda.x - radice.position.x, dz = guarda.z - radice.position.z;
+    if(Math.hypot(dx, dz) > 0.3) u.yawDes = Math.atan2(dx, dz);
+  } else if(r > 0.4){
+    u.yawDes = Math.atan2(velocita.x, velocita.z);
+  }
+  let diff = u.yawDes - u.yaw;
+  while(diff > Math.PI) diff -= Math.PI * 2;
+  while(diff < -Math.PI) diff += Math.PI * 2;
+  u.yaw += diff * (1 - Math.pow(5e-4, dt));
+  radice.rotation.y = u.yaw;
+
+  if(u.salto > 0 || u.saltoV !== 0){
+    u.saltoV -= 19 * dt;
+    u.salto += u.saltoV * dt;
+    if(u.salto <= 0){ u.salto = 0; u.saltoV = 0; }
+  }
+  radice.position.y = u.salto;
+
+  if(u.mixer){
+    u.mixer.update(dt);
+    if(u.statoAnim === 'tiro'){
+      if(!u.azioni.tiro.isRunning()) u.statoAnim = 'idle';
+    } else {
+      const statoDes = r > 0.6 ? 'run' : 'idle';
+      if(statoDes !== u.statoAnim){
+        const uscente = u.azioni[u.statoAnim], entrante = u.azioni[statoDes];
+        entrante.reset().play();
+        entrante.crossFadeFrom(uscente, 0.25, true);
+        u.statoAnim = statoDes;
+      }
+    }
+  }
+  u.anello.material.opacity = 0.24 + Math.sin(performance.now() / 1000 * 3 + u.fase) * 0.06;
+}
+
+function muoviVerso(radice, target, velMax, dt, vel){
+  const dx = target.x - radice.position.x, dz = target.y - radice.position.z;
+  const dist = Math.hypot(dx, dz);
+  let desX = 0, desZ = 0;
+  if(dist > 0.03){
+    const v = Math.min(velMax, dist / Math.max(dt, 0.008) * 0.55);
+    desX = dx / dist * v; desZ = dz / dist * v;
+  }
+  const u = 1 - Math.pow(1e-5, dt);
+  vel.x = xt(vel.x, desX, u); vel.y = xt(vel.y, desZ, u);
+  radice.position.x += vel.x * dt;
+  radice.position.z += vel.y * dt;
+}
+
+/* ==================== IA ==================== */
+function pensaIA(dt){
+  const diff = S.difficolta;
+  if(S.possesso === 'o'){
+    const canestroTarget = canestroB;
+    S.targetO.set(gt(avversario.position.x * 0.3, -2.4, 2.4), xt(-(META_LUNGO - 2), canestroTarget.z + 1.6, 0.5 + diff * 0.35));
+    const dist = Math.hypot(avversario.position.x - S.targetO.x, avversario.position.z - S.targetO.y);
+    if(dist < 0.4 && Math.random() < 0.02 + diff * 0.02){
+      tira('o', Math.random() < 0.15 + diff * 0.2);
+    }
+  } else {
+    S.targetO.set(gt(palla.position.x * 0.5, -3, 3), gt(palla.position.z - 1.4, -(META_LUNGO - 1), -1));
+  }
+}
+
+/* ==================== tiro e fisica palla ==================== */
+function tira(chi, potente){
+  const radice = chi === 'p' ? giocatore : avversario;
+  const canestroTarget = chi === 'p' ? canestroA : canestroB;
+  const miraX = gt(Xe(-0.18, 0.18), -RAGGIO_CANESTRO + 0.08, RAGGIO_CANESTRO - 0.08);
+  const distanza = Math.hypot(radice.position.x, radice.position.z - canestroTarget.z);
+  const tempo = gt(distanza / 7.4, 0.42, 1.15);
+  const dx = miraX - palla.position.x;
+  const dz = canestroTarget.z - palla.position.z;
+  const dy = ALTEZZA_CANESTRO + 0.12 - palla.position.y;
+  const vx = dx / tempo, vz = dz / tempo;
+  const vy = dy / tempo + 0.5 * G * tempo;
+  S.vel.set(vx, vy, vz);
+  S.possesso = null;
+  suono('retina', potente ? 1.2 : 1);
+  S.shake = potente ? 0.45 : 0.22;
+  const u = radice.userData;
+  u.tiro = 1;
+  if(potente){ u.saltoV = 5.4; u.salto = 0.001; }
+  if(u.azioni){
+    u.azioni.tiro.reset().play();
+    u.azioni.tiro.crossFadeFrom(u.azioni[u.statoAnim] || u.azioni.idle, 0.08, false);
+    u.statoAnim = 'tiro';
+  }
+  radice.userData.tiroDi = chi;
+  radice.userData.tiroPotente = potente;
+  if(chi === 'p') mostraFrase(potente ? 'TIRO DA 3!' : null, PALETTE.p1);
+}
+
+function fisicaPalla(dt){
+  if(S.possesso){
+    if(S.possesso === 'p' && finestraTiro > 0){
+      tira('p', S.potenzaTiro > 0);
+      S.potenzaTiro = 0; finestraTiro = 0;
+      return;
+    }
+    const portatore = S.possesso === 'p' ? giocatore : avversario;
+    const davanti = portatore.userData.yaw;
+    palla.position.x = xt(palla.position.x, portatore.position.x + Math.sin(davanti) * 0.32, 1 - Math.pow(1e-4, dt));
+    palla.position.z = xt(palla.position.z, portatore.position.z + Math.cos(davanti) * 0.32, 1 - Math.pow(1e-4, dt));
+    palla.position.y = 0.5 + Math.abs(Math.sin(performance.now() / 1000 * 5)) * 0.35;
+    return;
+  }
+  if(S.fase !== 'gioco') return;
+
+  S.vel.y -= G * dt;
+  palla.position.addScaledVector(S.vel, dt);
+
+  for(const cnst of [canestroA, canestroB]){
+    const zPrima = palla.position.z - S.vel.z * dt;
+    const attraversaPiano = (zPrima - cnst.z) * (palla.position.z - cnst.z) <= 0;
+    if(attraversaPiano && S.vel.y < 0){
+      if(Math.abs(palla.position.x) < RAGGIO_CANESTRO - RAGGIO_PALLA * 0.7 && Math.abs(palla.position.y - ALTEZZA_CANESTRO) < 0.28){
+        const chi = cnst === canestroA ? 'p' : 'o';
+        const tiratore = chi === 'p' ? giocatore : avversario;
+        segna(chi, tiratore.userData.tiroPotente ? 3 : 2);
+        return;
+      }
+    }
+    const tabelloneZ = cnst.tabelloneZ;
+    const versoTabellone = (cnst.direzione > 0 ? palla.position.z > tabelloneZ - 0.06 : palla.position.z < tabelloneZ + 0.06);
+    if(versoTabellone && Math.abs(palla.position.x) < 0.75 && palla.position.y > ALTEZZA_CANESTRO - 0.5 && palla.position.y < ALTEZZA_CANESTRO + 0.5){
+      palla.position.z = tabelloneZ - cnst.direzione * 0.06;
+      S.vel.z = -S.vel.z * 0.5;
+      S.vel.x *= 0.85;
+    }
+  }
+
+  if(palla.position.y <= RAGGIO_PALLA){
+    palla.position.y = RAGGIO_PALLA;
+    S.vel.y = -S.vel.y * 0.58;
+    S.vel.x *= 0.88; S.vel.z *= 0.88;
+    suono('palleggio', gt(Math.abs(S.vel.y) / 6, 0.2, 1));
+    if(Math.abs(S.vel.y) < 1) S.vel.y = 0;
+  }
+  if(Math.abs(palla.position.x) > META_LARGO - RAGGIO_PALLA){
+    palla.position.x = Math.sign(palla.position.x) * (META_LARGO - RAGGIO_PALLA);
+    S.vel.x = -S.vel.x * 0.55;
+  }
+  if(Math.abs(palla.position.z) > META_LUNGO - RAGGIO_PALLA){
+    palla.position.z = Math.sign(palla.position.z) * (META_LUNGO - RAGGIO_PALLA);
+    S.vel.z = -S.vel.z * 0.55;
+  }
+
+  const velocitaBassa = Math.hypot(S.vel.x, S.vel.z, S.vel.y) < 3.5;
+  if(velocitaBassa){
+    for(const [radice, chi] of [[giocatore, 'p'], [avversario, 'o']]){
+      const dist = Math.hypot(palla.position.x - radice.position.x, palla.position.z - radice.position.z);
+      if(dist < 0.55 && palla.position.y < 1.6){
+        if(chi === 'p' && finestraTiro > 0){
+          tira('p', S.potenzaTiro > 0);
+          S.potenzaTiro = 0; finestraTiro = 0;
+        } else {
+          S.possesso = chi;
+        }
+        break;
+      }
+    }
+  }
+}
+
+/* ==================== loop ==================== */
+let tPrec = performance.now();
+function loop(ora){
+  requestAnimationFrame(loop);
+  const dt = Math.max(0, Math.min(0.033, (ora - tPrec) / 1000));
+  tPrec = ora;
+
+  finestraTiro = Math.max(0, finestraTiro - dt);
+  S.potenzaTiro = Math.max(0, S.potenzaTiro - dt);
+  if(timerFrase > 0){ timerFrase -= dt; if(timerFrase <= 0) elFrase.style.opacity = '0'; }
+
+  const t7 = 7.4 * dt;
+  if(attivo()){
+    if(tastiPremuti.has('ArrowLeft') || tastiPremuti.has('KeyA')) S.targetP.x -= t7;
+    if(tastiPremuti.has('ArrowRight') || tastiPremuti.has('KeyD')) S.targetP.x += t7;
+    S.targetP.x = gt(S.targetP.x, -META_LARGO + 0.6, META_LARGO - 0.6);
+    S.targetP.y = S.possesso === 'p'
+      ? gt(canestroA.z + 1.8, -(META_LUNGO - 1), META_LUNGO - 0.6)
+      : gt(palla.position.z, META_LUNGO - 6, META_LUNGO - 0.6);
+  }
+
+  muoviVerso(giocatore, S.targetP, VEL_MAX_P, dt, velP);
+  if(S.fase === 'gioco'){
+    pensaIA(dt);
+    muoviVerso(avversario, S.targetO, xt(VEL_MAX_O, VEL_MAX_O + 1.1, S.difficolta), dt, velO);
+    fisicaPalla(dt);
+  }
+
+  animaGiocatore(giocatore, { x: velP.x, z: velP.y }, dt, S.fase === 'gioco' && S.possesso !== 'p' ? palla.position : null);
+  animaGiocatore(avversario, { x: velO.x, z: velO.y }, dt, S.fase === 'gioco' && S.possesso !== 'o' ? palla.position : null);
+
+  ombraPalla.position.set(palla.position.x, 0.012, palla.position.z);
+  const scalaOmbra = gt(0.4 - palla.position.y * 0.08, 0.12, 0.4);
+  ombraPalla.scale.setScalar(scalaOmbra);
+  ombraPalla.material.opacity = 0.4 * (1 - gt(palla.position.y / 4, 0, 0.7));
+
+  S.shake = Math.max(0, S.shake - dt * 3);
+  S.camX = xt(S.camX, gt(palla.position.x * 0.1, -1, 1), 1 - Math.pow(0.004, dt));
+  const shk = S.shake * S.shake;
+  camera.position.set(baseCamPos.x + S.camX + Xe(-1, 1) * shk * 0.4, baseCamPos.y + Xe(-1, 1) * shk * 0.3, baseCamPos.z);
+  camera.lookAt(centroSguardo.x + S.camX * 0.4, centroSguardo.y, centroSguardo.z);
+
+  renderer.render(scena, camera);
+}
+requestAnimationFrame(loop);
+
+addEventListener('resize', () => {
+  renderer.setSize(innerWidth, innerHeight);
+  impostaCamera();
+});
+
+window.__basket = { S, palla, giocatore, avversario, scena, camera, renderer, segna, tira, fisicaPalla };
+</script>
+
+<!-- Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M -->
+<script>
+(function(){
+  var hud = document.getElementById('hud');
+  var schermoFine = document.getElementById('fine');
+  if(!hud || !schermoFine) return;
+
+  var contenitore = document.createElement('div');
+  contenitore.id = 'coriandoli';
+  hud.appendChild(contenitore);
+  var flash = document.createElement('div');
+  flash.id = 'flash';
+  hud.appendChild(flash);
+
+  var PALETTE = { 0: ['#2fc6e2', '#8fe9ff', '#eaf2f7'], 1: ['#ef5a48', '#ff9a7a', '#eaf2f7'] };
+
+  function esplosione(origine, palette, quantita, forza){
+    for(var i = 0; i < quantita; i++){
+      var pz = document.createElement('i');
+      pz.className = 'coriandolo';
+      var angolo = Math.random() * Math.PI * 2;
+      var raggio = (40 + Math.random() * 170) * forza;
+      var dx = Math.cos(angolo) * raggio;
+      var dy = Math.abs(Math.sin(angolo)) * raggio * 0.55 + 170 * forza + Math.random() * 130;
+      var colore = palette[(Math.random() * palette.length) | 0];
+      var lato = (5 + Math.random() * 6).toFixed(1) + 'px';
+      pz.style.setProperty('--dx', dx.toFixed(1) + 'px');
+      pz.style.setProperty('--dy', dy.toFixed(1) + 'px');
+      pz.style.setProperty('--rot', ((Math.random() * 640 - 320) | 0) + 'deg');
+      pz.style.setProperty('--dur', (0.8 + Math.random() * 0.6).toFixed(2) + 's');
+      pz.style.left = origine.x + 'px';
+      pz.style.top = origine.y + 'px';
+      pz.style.background = colore;
+      pz.style.width = lato;
+      pz.style.height = lato;
+      if(Math.random() < 0.4) pz.style.borderRadius = '50%';
+      contenitore.appendChild(pz);
+      (function(el){ setTimeout(function(){ el.remove(); }, 1600); })(pz);
+    }
+  }
+  function lampo(colore){
+    flash.style.setProperty('--fc', colore);
+    flash.classList.remove('acceso');
+    void flash.offsetWidth;
+    flash.classList.add('acceso');
+  }
+
+  var punteggio = document.getElementById('punteggio');
+  function leggiPunteggio(){
+    var p1 = punteggio.querySelector('.p1'), p2 = punteggio.querySelector('.p2');
+    return [p1 ? parseInt(p1.textContent, 10) || 0 : 0, p2 ? parseInt(p2.textContent, 10) || 0 : 0];
+  }
+  var precedente = leggiPunteggio();
+  new MutationObserver(function(){
+    var attuale = leggiPunteggio();
+    var giocatore = attuale[0] > precedente[0] ? 0 : (attuale[1] > precedente[1] ? 1 : -1);
+    if(giocatore >= 0){
+      var el = punteggio.querySelector(giocatore === 0 ? '.p1' : '.p2');
+      var rect = el ? el.getBoundingClientRect() : punteggio.getBoundingClientRect();
+      esplosione({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }, PALETTE[giocatore], 22, 1);
+      lampo(PALETTE[giocatore][0]);
+    }
+    precedente = attuale;
+  }).observe(punteggio, { childList: true, subtree: true, characterData: true });
+
+  function nomeGiocatore(){
+    var url = new URLSearchParams(location.search);
+    var n = url.get('nome') || localStorage.getItem('arena_nome') || 'Ospite';
+    return n.slice(0, 24);
+  }
+  function invia(vinto, testo){
+    fetch('/api/sport-arena/punteggio', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nome: nomeGiocatore(), gioco: 'basket', vinto: vinto, punteggioTesto: testo })
+    }).catch(function(){});
+  }
+  var giaInviato = false;
+  new MutationObserver(function(){
+    var visibile = schermoFine.style.display === 'flex';
+    if(!visibile){ giaInviato = false; return; }
+    if(giaInviato) return;
+    giaInviato = true;
+    var titolo = schermoFine.querySelector('h2');
+    var testo = schermoFine.querySelector('p');
+    var vinto = !!titolo && /VINTO/.test(titolo.textContent);
+    invia(vinto, testo ? testo.textContent : '');
+    var centro = { x: innerWidth / 2, y: innerHeight * 0.32 };
+    esplosione(centro, vinto ? PALETTE[0].concat(PALETTE[1]) : PALETTE[1], vinto ? 70 : 24, vinto ? 1.6 : 1);
+  }).observe(schermoFine, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+</body>
+</html>

@@ -40,3 +40,4 @@ export * from "./gestione-casino";
 export * from "./ideax";
 export * from "./auth-sessions";
 export * from "./ponte-idempotenza";
+export * from "./sport-arena";

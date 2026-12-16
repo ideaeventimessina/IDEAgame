@@ -1,0 +1,827 @@
+<!doctype html>
+<!-- Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Equitazione Arena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --dark0:#080b12; --line:#eaf2f7; --ball:#e0b23c;
+  --p1:#2fc6e2; --p2:#ef5a48;
+  --font-display:'Archivo Black', ui-sans-serif, system-ui, sans-serif;
+  --font-text:'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --e-out:cubic-bezier(0.16,1,0.3,1);
+  --e-back:cubic-bezier(0.34,1.56,0.64,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;background:var(--dark0);
+  color:var(--line);font-family:var(--font-text);-webkit-font-smoothing:antialiased}
+#app{position:fixed;inset:0}
+canvas{display:block;touch-action:none}
+
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#marchio{position:absolute;top:18px;left:22px;font-size:11px;letter-spacing:.22em;
+  font-weight:700;color:rgba(234,242,247,.42);text-decoration:none;pointer-events:auto;cursor:pointer}
+#marchio b{color:var(--ball);font-weight:700}
+#punteggio{position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  font-family:var(--font-display);font-size:clamp(38px,7.5vw,76px);line-height:.95;
+  letter-spacing:-.04em;display:flex;align-items:baseline;gap:.18em;
+  text-shadow:0 6px 26px rgba(0,0,0,.75)}
+#punteggio i{font-style:normal;font-size:.34em;color:rgba(234,242,247,.3);
+  transform:translateY(-.35em);letter-spacing:0}
+#punteggio .p1{color:var(--p1)}
+#punteggio .p2{color:var(--p2)}
+#frase{position:absolute;top:26%;left:50%;transform:translateX(-50%);
+  font-family:var(--font-display);font-size:clamp(20px,4.2vw,40px);letter-spacing:-.02em;
+  opacity:0;transition:opacity .28s var(--e-out);text-shadow:0 4px 30px rgba(0,0,0,.8);
+  white-space:nowrap}
+#aiuto{position:absolute;top:18px;right:22px;text-align:right;
+  font-size:11px;letter-spacing:.16em;font-weight:500;color:rgba(234,242,247,.34);
+  text-transform:uppercase;line-height:1.9}
+
+.velo{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:6px;
+  background:radial-gradient(120% 90% at 50% 40%, rgba(8,11,18,.42) 0%, rgba(8,11,18,.93) 70%);
+  backdrop-filter:blur(2px);text-align:center;padding:24px}
+.velo h1{font-family:var(--font-display);font-size:clamp(44px,11vw,116px);margin:0;
+  letter-spacing:-.045em;line-height:.88;
+  background:linear-gradient(178deg,#ffffff 22%,#8fb6cc 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 10px 40px rgba(47,198,226,.28))}
+.velo h1 em{font-style:normal;display:block;color:var(--ball);
+  -webkit-text-fill-color:var(--ball);font-size:.42em;letter-spacing:.02em;margin-top:.28em}
+.velo .riga{width:64px;height:2px;background:var(--ball);margin:22px 0 4px;
+  box-shadow:0 0 18px 2px rgba(224,178,60,.55)}
+.velo p{font-size:12px;letter-spacing:.2em;text-transform:uppercase;
+  color:rgba(234,242,247,.55);margin:10px 0 0;font-weight:500;line-height:2}
+#overlay{cursor:pointer}
+#tocca{margin-top:20px;font-family:var(--font-display);font-size:15px;letter-spacing:.14em;
+  color:var(--dark0);background:var(--ball);padding:14px 30px;border-radius:4px;
+  box-shadow:0 10px 34px -8px rgba(224,178,60,.6);animation:respira 2.4s ease-in-out infinite}
+@keyframes respira{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+#fine{display:none;opacity:0;transition:opacity .45s var(--e-out)}
+#fine h2{font-family:var(--font-display);font-size:clamp(34px,8vw,74px);margin:0;letter-spacing:-.04em}
+#fine p{font-family:var(--font-display);font-size:clamp(26px,5vw,44px);color:var(--ball);
+  letter-spacing:.04em;margin:6px 0 0}
+#rigioca{margin-top:26px;pointer-events:auto;cursor:pointer;border:0;
+  font-family:var(--font-display);font-size:14px;letter-spacing:.14em;
+  color:var(--dark0);background:var(--line);padding:14px 30px;border-radius:4px;
+  transition:transform .16s var(--e-back)}
+#rigioca:hover{transform:scale(1.05)}
+@media (max-aspect-ratio: 1/1){
+  #marchio{top:14px;left:14px;font-size:10px}
+  #punteggio{top:32px;font-size:clamp(34px,12vw,52px)}
+  #aiuto{top:auto;bottom:18px;left:50%;right:auto;transform:translateX(-50%);
+    text-align:center;font-size:10px;letter-spacing:.14em}
+  #frase{top:19%}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+#coriandoli{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+.coriandolo{position:absolute;top:0;left:0;opacity:0;
+  animation:cadi-coriandolo var(--dur,1.1s) cubic-bezier(0.16,1,0.3,1) forwards}
+@keyframes cadi-coriandolo{
+  0%{opacity:0;transform:translate(0,0) rotate(0deg) scale(.6)}
+  8%{opacity:1}
+  100%{opacity:0;transform:translate(var(--dx,0px),var(--dy,340px)) rotate(var(--rot,420deg)) scale(1)}
+}
+#flash{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;
+  background:radial-gradient(120% 90% at 50% 8%, var(--fc,#e0b23c) 0%, transparent 62%);
+  mix-blend-mode:screen}
+#flash.acceso{animation:flash-arrivo .55s cubic-bezier(0.16,1,0.3,1) forwards}
+@keyframes flash-arrivo{0%{opacity:0}12%{opacity:.55}100%{opacity:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="hud">
+  <a id="marchio" href="/sport-arena" target="_top">EQUITAZIONE <b>ARENA</b></a>
+  <div id="punteggio"><b class="p1">0</b><i>—</i><b class="p2">0</b></div>
+  <div id="frase"></div>
+  <div id="aiuto">Tocca per saltare l'ostacolo al momento giusto<br>Doppio tap: scatto · Migliore di 5 percorsi</div>
+</div>
+
+<div class="velo" id="overlay">
+  <h1>EQUITAZIONE<em>ARENA</em></h1>
+  <div class="riga"></div>
+  <p>Maneggio notturno · Uno contro uno · Migliore di 5</p>
+  <div id="tocca">TOCCA PER GIOCARE</div>
+</div>
+
+<div class="velo" id="fine">
+  <h2>HAI VINTO</h2>
+  <p>0 — 0</p>
+  <button id="rigioca">RIGIOCA</button>
+</div>
+
+<script type="module">
+import * as THREE from '/sport-arena/vendor/three/three.module.js';
+
+/* ==================== costanti ==================== */
+const LUNGHEZZA_PERCORSO = 72;
+const META_PERCORSO = LUNGHEZZA_PERCORSO / 2;
+const CORSIA_P_X = -1.7, CORSIA_O_X = 1.7;
+const LARGO_MANEGGIO = 8.4;
+const VEL_BASE = 5.3;
+const VEL_SCATTO = 1.55;
+const DURATA_SCATTO = 1.5, COOLDOWN_SCATTO = 3.2;
+const START_Z = META_PERCORSO - 1.6, FINISH_Z = -META_PERCORSO + 1.2;
+const FRAZIONI_OSTACOLI = [0.14, 0.3, 0.46, 0.62, 0.78, 0.92];
+const FINESTRA_SALTO = 2.3, RAGGIO_URTO = 0.4;
+const PERCORSI_VITTORIA = 5;
+function curvaX(z){ return Math.sin(z * 0.045) * 1.3 + Math.sin(z * 0.021 + 1.4) * 0.7; }
+
+function gt(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function xt(a, b, t){ return a + (b - a) * t; }
+function Xe(a, b){ return a + Math.random() * (b - a); }
+
+/* ==================== scena ==================== */
+const scena = new THREE.Scene();
+scena.fog = new THREE.Fog(0x0a0c10, 20, 44);
+
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 100);
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 3));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+document.getElementById('app').appendChild(renderer.domElement);
+
+scena.add(new THREE.AmbientLight(0x3a4a5c, 1.15));
+const luna = new THREE.DirectionalLight(0xcfe6ff, 1.4);
+luna.position.set(-7, 15, -9);
+luna.castShadow = true;
+luna.shadow.mapSize.set(2048, 2048);
+luna.shadow.camera.left = -15; luna.shadow.camera.right = 15;
+luna.shadow.camera.top = 15; luna.shadow.camera.bottom = -15;
+luna.shadow.camera.far = 38;
+luna.shadow.bias = -0.0006;
+scena.add(luna);
+
+function faretto(x, z){
+  const l = new THREE.SpotLight(0xeaf2ff, 180, 36, Math.PI / 5, 0.5, 1.4);
+  l.position.set(x, 11, z);
+  l.target.position.set(0, 0, 0);
+  scena.add(l, l.target);
+}
+faretto(-9, -10); faretto(9, -10); faretto(-9, 10); faretto(9, 10);
+
+/* ==================== maneggio ==================== */
+function texturaSabbia(){
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 1024;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#8a6a45'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.strokeStyle = 'rgba(60,42,20,.18)'; ctx.lineWidth = 2;
+  for(let i = 0; i < c.height; i += 30){
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(c.width, i); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(234,242,247,.5)'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(c.width / 2, 0); ctx.lineTo(c.width / 2, c.height); ctx.stroke();
+  return new THREE.CanvasTexture(c);
+}
+const terreno = new THREE.Mesh(
+  new THREE.PlaneGeometry(LARGO_MANEGGIO, LUNGHEZZA_PERCORSO),
+  new THREE.MeshStandardMaterial({ map: texturaSabbia(), roughness: 0.95 })
+);
+terreno.rotation.x = -Math.PI / 2;
+terreno.receiveShadow = true;
+scena.add(terreno);
+
+const bordoScuro = new THREE.Mesh(
+  new THREE.PlaneGeometry(LARGO_MANEGGIO + 14, LUNGHEZZA_PERCORSO + 10),
+  new THREE.MeshStandardMaterial({ color: 0x0a1006, roughness: 1 })
+);
+bordoScuro.rotation.x = -Math.PI / 2;
+bordoScuro.position.y = -0.02;
+bordoScuro.receiveShadow = true;
+scena.add(bordoScuro);
+
+function steccato(x){
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: 0xe8e2d5, roughness: 0.7 });
+  for(let z = -META_PERCORSO; z <= META_PERCORSO; z += 2.2){
+    const palo = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.9, 8), mat);
+    palo.position.set(x, 0.45, z);
+    palo.castShadow = true;
+    g.add(palo);
+  }
+  const traversa = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.09, LUNGHEZZA_PERCORSO + 2), mat);
+  traversa.position.set(x, 0.62, 0);
+  traversa.castShadow = true;
+  g.add(traversa);
+  scena.add(g);
+}
+steccato(-LARGO_MANEGGIO / 2 - 0.15);
+steccato(LARGO_MANEGGIO / 2 + 0.15);
+
+function tribuna(x, specchia){
+  const g = new THREE.Group();
+  for(let i = 0; i < 5; i++){
+    const grad = new THREE.Mesh(
+      new THREE.BoxGeometry(2, 0.3, LUNGHEZZA_PERCORSO + 2 - i * 1.2),
+      new THREE.MeshStandardMaterial({ color: 0x11161f, roughness: 0.95 })
+    );
+    grad.position.set(x + (specchia ? -1 : 1) * i * 0.48, 0.44 + i * 0.56, 0);
+    grad.castShadow = true; grad.receiveShadow = true;
+    g.add(grad);
+  }
+  scena.add(g);
+}
+tribuna(-LARGO_MANEGGIO / 2 - 3.6, false);
+tribuna(LARGO_MANEGGIO / 2 + 3.6, true);
+
+function striscioneTraguardo(z){
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.6 });
+  for(const x of [-LARGO_MANEGGIO / 2, LARGO_MANEGGIO / 2]){
+    const palo = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.2, 10), mat);
+    palo.position.set(x, 1.1, z);
+    palo.castShadow = true;
+    g.add(palo);
+  }
+  const tex = document.createElement('canvas');
+  tex.width = 512; tex.height = 64;
+  const ctx = tex.getContext('2d');
+  ctx.fillStyle = '#e0b23c'; ctx.fillRect(0, 0, 512, 64);
+  ctx.fillStyle = '#12161f'; ctx.font = 'bold 40px Arial'; ctx.textAlign = 'center';
+  ctx.fillText('ARRIVO', 256, 46);
+  const striscione = new THREE.Mesh(
+    new THREE.PlaneGeometry(LARGO_MANEGGIO, 0.5),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(tex), side: THREE.DoubleSide })
+  );
+  striscione.position.set(0, 2, z);
+  g.add(striscione);
+  scena.add(g);
+}
+striscioneTraguardo(FINISH_Z - 0.4);
+
+/* ==================== ostacoli ==================== */
+function texturaBarra(){
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 32;
+  const ctx = c.getContext('2d');
+  for(let i = 0; i < 8; i++){
+    ctx.fillStyle = i % 2 === 0 ? '#ef5a48' : '#f4f6f8';
+    ctx.fillRect(i * 32, 0, 32, 32);
+  }
+  return new THREE.CanvasTexture(c);
+}
+const texBarra = texturaBarra();
+
+function creaOstacolo(x, z){
+  const g = new THREE.Group();
+  const matPalo = new THREE.MeshStandardMaterial({ color: 0x6b4a2f, roughness: 0.8 });
+  for(const dx of [-0.85, 0.85]){
+    const palo = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.95, 8), matPalo);
+    palo.position.set(x + dx, 0.47, z);
+    palo.castShadow = true;
+    g.add(palo);
+  }
+  const barra = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.055, 0.055, 1.9, 12),
+    new THREE.MeshStandardMaterial({ map: texBarra, roughness: 0.5 })
+  );
+  barra.rotation.z = Math.PI / 2;
+  barra.position.set(x, 0.68, z);
+  barra.castShadow = true;
+  g.add(barra);
+  for(const dx of [-0.85, 0.85]){
+    const fiori = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 0.32, 0.32),
+      new THREE.MeshStandardMaterial({ color: 0x2e7d4f, roughness: 0.8 })
+    );
+    fiori.position.set(x + dx, 0.16, z);
+    fiori.castShadow = true;
+    g.add(fiori);
+  }
+  scena.add(g);
+  return { z, barra };
+}
+
+function costruisciOstacoli(x){
+  return FRAZIONI_OSTACOLI.map(f => {
+    const z = xt(START_Z, FINISH_Z, f);
+    creaOstacolo(x + curvaX(z), z);
+    return { z, gestito: false };
+  });
+}
+const ostacoliP = costruisciOstacoli(CORSIA_P_X);
+const ostacoliO = costruisciOstacoli(CORSIA_O_X);
+
+/* ==================== cavallo + fantino ==================== */
+function creaCavallo(colore){
+  const radice = new THREE.Group();
+  const pelo = new THREE.MeshStandardMaterial({ color: 0x6b4326, roughness: 0.7 });
+  const criniera = new THREE.MeshStandardMaterial({ color: 0x2a1c10, roughness: 0.7 });
+  const casacca = new THREE.MeshStandardMaterial({ color: colore, roughness: 0.55 });
+  const pelle = new THREE.MeshStandardMaterial({ color: 0xf2c9a0, roughness: 0.6 });
+
+  const corpo = new THREE.Group();
+  corpo.position.y = 0.72;
+  radice.add(corpo);
+
+  const busto = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.75, 6, 12), pelo);
+  busto.rotation.z = Math.PI / 2;
+  busto.castShadow = true;
+  corpo.add(busto);
+
+  const collo = new THREE.Group();
+  collo.position.set(0, 0.22, -0.62);
+  collo.rotation.x = -0.55;
+  corpo.add(collo);
+  const colloMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.5, 4, 10), pelo);
+  colloMesh.position.y = 0.25;
+  colloMesh.castShadow = true;
+  collo.add(colloMesh);
+  const testa = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.32, 4, 8), pelo);
+  testa.rotation.x = Math.PI / 2.4;
+  testa.position.set(0, 0.53, -0.14);
+  testa.castShadow = true;
+  collo.add(testa);
+  const criniereMesh = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.5, 0.14), criniera);
+  criniereMesh.position.set(0, 0.28, 0.08);
+  collo.add(criniereMesh);
+
+  const coda = new THREE.Group();
+  coda.position.set(0, 0.1, 0.62);
+  coda.rotation.x = 0.5;
+  corpo.add(coda);
+  const codaMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.55, 4, 8), criniera);
+  codaMesh.position.y = -0.28;
+  codaMesh.castShadow = true;
+  coda.add(codaMesh);
+
+  function zampa(lato, avanti){
+    const anca = new THREE.Group();
+    anca.position.set(lato * 0.16, -0.12, avanti * 0.38);
+    corpo.add(anca);
+    const coscia = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.34, 4, 8), pelo);
+    coscia.position.y = -0.18;
+    coscia.castShadow = true;
+    anca.add(coscia);
+    const ginocchio = new THREE.Group();
+    ginocchio.position.y = -0.36;
+    anca.add(ginocchio);
+    const stinco = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.3, 4, 8), pelo);
+    stinco.position.y = -0.16;
+    stinco.castShadow = true;
+    ginocchio.add(stinco);
+    return { anca, ginocchio };
+  }
+  const zAntSx = zampa(-1, -1), zAntDx = zampa(1, -1);
+  const zPostSx = zampa(-1, 1), zPostDx = zampa(1, 1);
+
+  const fantino = new THREE.Group();
+  fantino.position.set(0, 0.34, -0.05);
+  corpo.add(fantino);
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.32, 6, 10), casacca);
+  torso.position.y = 0.24;
+  torso.rotation.x = -0.25;
+  torso.castShadow = true;
+  fantino.add(torso);
+  const testaFant = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 10), pelle);
+  testaFant.position.y = 0.46;
+  testaFant.castShadow = true;
+  fantino.add(testaFant);
+  const casco = new THREE.Mesh(new THREE.SphereGeometry(0.105, 14, 10, 0, 6.3, 0, 1.7), casacca);
+  casco.position.y = 0.48;
+  fantino.add(casco);
+  function braccioFantino(lato){
+    const s = new THREE.Group();
+    s.position.set(lato * 0.13, 0.34, -0.06);
+    fantino.add(s);
+    const arto = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.24, 4, 8), pelle);
+    arto.rotation.x = 1.1;
+    arto.position.set(0, -0.05, -0.13);
+    arto.castShadow = true;
+    s.add(arto);
+    return s;
+  }
+  braccioFantino(-1); braccioFantino(1);
+
+  const anello = new THREE.Mesh(
+    new THREE.RingGeometry(0.4, 0.5, 28),
+    new THREE.MeshBasicMaterial({ color: colore, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  anello.rotation.x = -Math.PI / 2;
+  anello.position.y = 0.012;
+  radice.add(anello);
+
+  radice.userData = {
+    corpo, zAntSx, zAntDx, zPostSx, zPostDx, anello,
+    fase: Math.random() * 6.28, salto: 0, saltoV: 0, inciampo: 0
+  };
+  return radice;
+}
+
+const cavalloP = creaCavallo(0x2fc6e2);
+const cavalloO = creaCavallo(0xef5a48);
+cavalloP.position.set(CORSIA_P_X + curvaX(START_Z), 0, START_Z);
+cavalloO.position.set(CORSIA_O_X + curvaX(START_Z), 0, START_Z);
+scena.add(cavalloP, cavalloO);
+
+/* ==================== camera ==================== */
+function impostaCamera(){
+  const r = innerWidth / innerHeight;
+  camera.aspect = r;
+  camera.fov = r >= 1.3 ? 42 : r >= 0.95 ? 48 : 56;
+  camera.updateProjectionMatrix();
+}
+impostaCamera();
+
+/* ==================== audio ==================== */
+let ctxAudio = null;
+function suono(tipo){
+  if(!ctxAudio) return;
+  const t = ctxAudio.currentTime;
+  if(tipo === 'salto'){
+    const o = ctxAudio.createOscillator(), g = ctxAudio.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(260, t);
+    o.frequency.exponentialRampToValueAtTime(520, t + 0.14);
+    g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    o.connect(g); g.connect(ctxAudio.destination); o.start(t); o.stop(t + 0.2);
+  } else if(tipo === 'urto'){
+    const o = ctxAudio.createOscillator(), g = ctxAudio.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(140, t);
+    o.frequency.exponentialRampToValueAtTime(50, t + 0.2);
+    g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+    o.connect(g); g.connect(ctxAudio.destination); o.start(t); o.stop(t + 0.26);
+  } else if(tipo === 'scatto'){
+    const o = ctxAudio.createOscillator(), g = ctxAudio.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(220, t);
+    o.frequency.exponentialRampToValueAtTime(480, t + 0.16);
+    g.gain.setValueAtTime(0.13, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+    o.connect(g); g.connect(ctxAudio.destination); o.start(t); o.stop(t + 0.22);
+  } else if(tipo === 'arrivo'){
+    [0, 0.09, 0.18].forEach((s, i) => {
+      const o = ctxAudio.createOscillator(), og = ctxAudio.createGain();
+      o.type = 'triangle'; o.frequency.value = [523, 659, 880][i];
+      og.gain.setValueAtTime(0.001, t + s);
+      og.gain.exponentialRampToValueAtTime(0.15, t + s + 0.02);
+      og.gain.exponentialRampToValueAtTime(0.001, t + s + 0.3);
+      o.connect(og); og.connect(ctxAudio.destination); o.start(t + s); o.stop(t + s + 0.32);
+    });
+  }
+}
+
+/* ==================== stato ==================== */
+const S = {
+  fase: 'attesa', pt: [0, 0], velP: VEL_BASE, velO: VEL_BASE, difficolta: 0,
+  scattoCooldownP: 0, scattoTimerP: 0, penalitaP: 0, penalitaO: 0, shake: 0, camZ: START_Z
+};
+const DURATA_PENALITA = 0.9;
+
+function posizioneIniziale(){
+  cavalloP.position.z = START_Z; cavalloO.position.z = START_Z;
+  S.velP = VEL_BASE; S.velO = VEL_BASE;
+  S.scattoCooldownP = 0; S.scattoTimerP = 0;
+  S.penalitaP = 0; S.penalitaO = 0;
+  ostacoliP.forEach(o => o.gestito = false);
+  ostacoliO.forEach(o => o.gestito = false);
+}
+posizioneIniziale();
+
+const elPunteggio = document.getElementById('punteggio');
+const elFrase = document.getElementById('frase');
+const elOverlay = document.getElementById('overlay');
+const elFine = document.getElementById('fine');
+let timerFrase = 0;
+
+function aggiornaPunteggio(chi){
+  elPunteggio.innerHTML = `<b class="p1">${S.pt[0]}</b><i>—</i><b class="p2">${S.pt[1]}</b>`;
+  const el = elPunteggio.querySelector(chi === 'p' ? '.p1' : '.p2');
+  el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.55)' }, { transform: 'scale(1)' }],
+    { duration: 520, easing: 'cubic-bezier(0.34,1.56,0.64,1)' });
+}
+function mostraFrase(testo, colore){
+  if(!testo) return;
+  elFrase.textContent = testo;
+  elFrase.style.color = colore ? '#' + colore.toString(16).padStart(6, '0') : '#e0b23c';
+  elFrase.style.opacity = '1';
+  elFrase.animate([{ transform: 'translateY(14px) scale(0.86)', opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1 }],
+    { duration: 340, easing: 'cubic-bezier(0.16,1,0.3,1)' });
+  timerFrase = 1;
+}
+
+let iniziato = false;
+function avviaPartita(){
+  if(iniziato) return;
+  iniziato = true;
+  if(!ctxAudio){ try{ ctxAudio = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} }
+  elOverlay.style.transition = 'opacity .5s cubic-bezier(0.16,1,0.3,1)';
+  elOverlay.style.opacity = '0';
+  setTimeout(() => elOverlay.style.display = 'none', 520);
+  S.fase = 'gara';
+}
+function finePartita(){
+  S.fase = 'finita';
+  elFine.querySelector('h2').textContent = S.pt[0] > S.pt[1] ? 'HAI VINTO' : 'HAI PERSO';
+  elFine.querySelector('p').textContent = `${S.pt[0]} — ${S.pt[1]}`;
+  elFine.style.display = 'flex';
+  requestAnimationFrame(() => elFine.style.opacity = '1');
+}
+document.getElementById('rigioca').addEventListener('click', () => {
+  S.pt = [0, 0]; S.difficolta = 0;
+  aggiornaPunteggio('p');
+  elFine.style.opacity = '0';
+  setTimeout(() => elFine.style.display = 'none', 400);
+  posizioneIniziale();
+  S.fase = 'gara';
+});
+
+function percorsoVinto(chi){
+  if(S.fase !== 'gara') return;
+  S.fase = 'esito';
+  S.pt[chi === 'p' ? 0 : 1]++;
+  suono('arrivo');
+  aggiornaPunteggio(chi);
+  mostraFrase(chi === 'p' ? 'PERCORSO VINTO!' : 'PERCORSO PERSO', chi === 'p' ? 0x2fc6e2 : 0xef5a48);
+  S.difficolta = Math.min(1, (S.pt[0] + S.pt[1]) / (PERCORSI_VITTORIA * 2 - 1));
+  S.shake = 0.4;
+  setTimeout(() => {
+    if(S.pt[0] >= PERCORSI_VITTORIA || S.pt[1] >= PERCORSI_VITTORIA){ finePartita(); return; }
+    posizioneIniziale();
+    S.fase = 'gara';
+  }, 1300);
+}
+
+/* ==================== salto (tap) ==================== */
+function prossimoOstacolo(lista, z){
+  for(const o of lista) if(!o.gestito && o.z < z) return o;
+  return null;
+}
+let ultimoTentativoSalto = 0;
+function tentaSalto(){
+  if(S.fase !== 'gara') return;
+  const ora = performance.now();
+  if(ora - ultimoTentativoSalto < 220) return;
+  ultimoTentativoSalto = ora;
+  const o = prossimoOstacolo(ostacoliP, cavalloP.position.z);
+  if(!o) return;
+  const dist = cavalloP.position.z - o.z;
+  if(dist > 0 && dist < FINESTRA_SALTO){
+    o.gestito = true;
+    suono('salto');
+    const u = cavalloP.userData;
+    u.saltoV = 6.2; u.salto = 0.001;
+  }
+}
+let ultimoTap = 0;
+function scatta(){
+  if(S.fase !== 'gara' || S.scattoCooldownP > 0) return;
+  S.scattoTimerP = DURATA_SCATTO;
+  S.scattoCooldownP = COOLDOWN_SCATTO;
+  suono('scatto');
+  mostraFrase('SCATTO!', 0x2fc6e2);
+}
+
+addEventListener('keydown', e => {
+  if(e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowUp'){
+    e.preventDefault();
+    avviaPartita();
+    tentaSalto();
+    const ora = performance.now();
+    if(ora - ultimoTap < 380){ scatta(); ultimoTap = 0; }
+    else ultimoTap = ora;
+  }
+});
+addEventListener('pointerdown', e => {
+  if(e.target && e.target.closest && e.target.closest('#rigioca, #marchio')) return;
+  avviaPartita();
+  tentaSalto();
+  const ora = performance.now();
+  if(ora - ultimoTap < 380){ scatta(); ultimoTap = 0; }
+  else ultimoTap = ora;
+}, { passive: true });
+
+/* ==================== animazione ==================== */
+function animaCavallo(radice, velocita, dt){
+  const u = radice.userData;
+  const ritmo = 3 + velocita * 0.85;
+  u.fase += dt * ritmo;
+  const s = Math.sin(u.fase), s2 = Math.sin(u.fase + Math.PI);
+  u.zAntSx.anca.rotation.x = s * 0.9; u.zAntDx.anca.rotation.x = s * 0.9;
+  u.zPostSx.anca.rotation.x = s2 * 0.9; u.zPostDx.anca.rotation.x = s2 * 0.9;
+  u.zAntSx.ginocchio.rotation.x = gt(-s * 0.7, -1, 0.2);
+  u.zAntDx.ginocchio.rotation.x = gt(-s * 0.7, -1, 0.2);
+  u.zPostSx.ginocchio.rotation.x = gt(s2 * 0.7, -0.2, 1);
+  u.zPostDx.ginocchio.rotation.x = gt(s2 * 0.7, -0.2, 1);
+
+  if(u.salto > 0 || u.saltoV !== 0){
+    u.saltoV -= 17 * dt;
+    u.salto += u.saltoV * dt;
+    if(u.salto <= 0){ u.salto = 0; u.saltoV = 0; }
+  }
+  radice.position.y = u.salto;
+  radice.rotation.x = -gt(u.salto * 0.5, 0, 0.35);
+
+  if(u.inciampo > 0){
+    u.inciampo -= dt / 0.5;
+    radice.rotation.z = Math.sin(u.inciampo * 30) * 0.05 * u.inciampo;
+  }
+  u.anello.material.opacity = 0.22 + Math.sin(performance.now() / 1000 * 3 + u.fase) * 0.06;
+}
+
+function urtaOstacolo(radice, colore){
+  const u = radice.userData;
+  u.inciampo = 1;
+  suono('urto');
+  S.shake = Math.max(S.shake, 0.3);
+}
+
+/* ==================== IA ==================== */
+function pensaIA(dt){
+  const o = prossimoOstacolo(ostacoliO, cavalloO.position.z);
+  if(o){
+    const dist = cavalloO.position.z - o.z;
+    const soglia = xt(0.55, 0.85, S.difficolta);
+    if(dist > 0 && dist < soglia && Math.random() < 0.35){
+      o.gestito = true;
+      const u = cavalloO.userData;
+      u.saltoV = 6.2; u.salto = 0.001;
+      suono('salto');
+    }
+  }
+}
+
+/* ==================== loop ==================== */
+let tPrec = performance.now();
+function loop(ora){
+  requestAnimationFrame(loop);
+  const dt = Math.max(0, Math.min(0.033, (ora - tPrec) / 1000));
+  tPrec = ora;
+
+  if(timerFrase > 0){ timerFrase -= dt; if(timerFrase <= 0) elFrase.style.opacity = '0'; }
+  S.scattoCooldownP = Math.max(0, S.scattoCooldownP - dt);
+  S.scattoTimerP = Math.max(0, S.scattoTimerP - dt);
+  S.penalitaP = Math.max(0, S.penalitaP - dt);
+  S.penalitaO = Math.max(0, S.penalitaO - dt);
+
+  if(S.fase === 'gara'){
+    pensaIA(dt);
+
+    const moltP = (1 + (S.scattoTimerP > 0 ? VEL_SCATTO - 1 : 0)) * (S.penalitaP > 0 ? 0.35 : 1);
+    S.velP = VEL_BASE * moltP;
+    S.velO = VEL_BASE * xt(1, 1.12, S.difficolta) * (S.penalitaO > 0 ? 0.35 : 1);
+
+    const oP = prossimoOstacolo(ostacoliP, cavalloP.position.z);
+    if(oP){
+      const dist = cavalloP.position.z - oP.z;
+      if(dist >= -RAGGIO_URTO && dist <= RAGGIO_URTO && cavalloP.userData.salto <= 0.05){
+        oP.gestito = true;
+        urtaOstacolo(cavalloP, 0x2fc6e2);
+        S.penalitaP = DURATA_PENALITA;
+      } else if(dist < -RAGGIO_URTO){
+        oP.gestito = true;
+      }
+    }
+    const oO = prossimoOstacolo(ostacoliO, cavalloO.position.z);
+    if(oO){
+      const dist = cavalloO.position.z - oO.z;
+      if(dist >= -RAGGIO_URTO && dist <= RAGGIO_URTO && cavalloO.userData.salto <= 0.05){
+        oO.gestito = true;
+        urtaOstacolo(cavalloO, 0xef5a48);
+        S.penalitaO = DURATA_PENALITA;
+      } else if(dist < -RAGGIO_URTO){
+        oO.gestito = true;
+      }
+    }
+
+    cavalloP.position.z -= S.velP * dt;
+    cavalloO.position.z -= S.velO * dt;
+    cavalloP.position.x = CORSIA_P_X + curvaX(cavalloP.position.z);
+    cavalloO.position.x = CORSIA_O_X + curvaX(cavalloO.position.z);
+
+    if(cavalloP.position.z <= FINISH_Z) percorsoVinto('p');
+    else if(cavalloO.position.z <= FINISH_Z) percorsoVinto('o');
+  }
+
+  animaCavallo(cavalloP, S.velP, dt);
+  animaCavallo(cavalloO, S.velO, dt);
+
+  S.shake = Math.max(0, S.shake - dt * 3);
+  const puntoAvanti = Math.min(cavalloP.position.z, cavalloO.position.z);
+  S.camZ = xt(S.camZ, puntoAvanti, 1 - Math.pow(0.002, dt));
+  const shk = S.shake * S.shake;
+  const curvaCam = curvaX(S.camZ);
+  camera.position.set(-2.8 + curvaCam + Xe(-1, 1) * shk * 0.3, 3.8 + Xe(-1, 1) * shk * 0.2, S.camZ + 6.2);
+  camera.lookAt(curvaCam, 0.6, S.camZ - 3.8);
+
+  renderer.render(scena, camera);
+}
+requestAnimationFrame(loop);
+
+addEventListener('resize', () => {
+  renderer.setSize(innerWidth, innerHeight);
+  impostaCamera();
+});
+
+window.__equitazione = { S, cavalloP, cavalloO, ostacoliP, ostacoliO, scena, camera, renderer, percorsoVinto, tentaSalto, scatta };
+</script>
+
+<!-- Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M -->
+<script>
+(function(){
+  var hud = document.getElementById('hud');
+  var schermoFine = document.getElementById('fine');
+  if(!hud || !schermoFine) return;
+
+  var contenitore = document.createElement('div');
+  contenitore.id = 'coriandoli';
+  hud.appendChild(contenitore);
+  var flash = document.createElement('div');
+  flash.id = 'flash';
+  hud.appendChild(flash);
+
+  var PALETTE = { 0: ['#2fc6e2', '#8fe9ff', '#eaf2f7'], 1: ['#ef5a48', '#ff9a7a', '#eaf2f7'] };
+
+  function esplosione(origine, palette, quantita, forza){
+    for(var i = 0; i < quantita; i++){
+      var pz = document.createElement('i');
+      pz.className = 'coriandolo';
+      var angolo = Math.random() * Math.PI * 2;
+      var raggio = (40 + Math.random() * 170) * forza;
+      var dx = Math.cos(angolo) * raggio;
+      var dy = Math.abs(Math.sin(angolo)) * raggio * 0.55 + 170 * forza + Math.random() * 130;
+      var colore = palette[(Math.random() * palette.length) | 0];
+      var lato = (5 + Math.random() * 6).toFixed(1) + 'px';
+      pz.style.setProperty('--dx', dx.toFixed(1) + 'px');
+      pz.style.setProperty('--dy', dy.toFixed(1) + 'px');
+      pz.style.setProperty('--rot', ((Math.random() * 640 - 320) | 0) + 'deg');
+      pz.style.setProperty('--dur', (0.8 + Math.random() * 0.6).toFixed(2) + 's');
+      pz.style.left = origine.x + 'px';
+      pz.style.top = origine.y + 'px';
+      pz.style.background = colore;
+      pz.style.width = lato;
+      pz.style.height = lato;
+      if(Math.random() < 0.4) pz.style.borderRadius = '50%';
+      contenitore.appendChild(pz);
+      (function(el){ setTimeout(function(){ el.remove(); }, 1600); })(pz);
+    }
+  }
+  function lampo(colore){
+    flash.style.setProperty('--fc', colore);
+    flash.classList.remove('acceso');
+    void flash.offsetWidth;
+    flash.classList.add('acceso');
+  }
+
+  var punteggio = document.getElementById('punteggio');
+  function leggiPunteggio(){
+    var p1 = punteggio.querySelector('.p1'), p2 = punteggio.querySelector('.p2');
+    return [p1 ? parseInt(p1.textContent, 10) || 0 : 0, p2 ? parseInt(p2.textContent, 10) || 0 : 0];
+  }
+  var precedente = leggiPunteggio();
+  new MutationObserver(function(){
+    var attuale = leggiPunteggio();
+    var giocatore = attuale[0] > precedente[0] ? 0 : (attuale[1] > precedente[1] ? 1 : -1);
+    if(giocatore >= 0){
+      var el = punteggio.querySelector(giocatore === 0 ? '.p1' : '.p2');
+      var rect = el ? el.getBoundingClientRect() : punteggio.getBoundingClientRect();
+      esplosione({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }, PALETTE[giocatore], 22, 1);
+      lampo(PALETTE[giocatore][0]);
+    }
+    precedente = attuale;
+  }).observe(punteggio, { childList: true, subtree: true, characterData: true });
+
+  function nomeGiocatore(){
+    var url = new URLSearchParams(location.search);
+    var n = url.get('nome') || localStorage.getItem('arena_nome') || 'Ospite';
+    return n.slice(0, 24);
+  }
+  function invia(vinto, testo){
+    fetch('/api/sport-arena/punteggio', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nome: nomeGiocatore(), gioco: 'equitazione', vinto: vinto, punteggioTesto: testo })
+    }).catch(function(){});
+  }
+  var giaInviato = false;
+  new MutationObserver(function(){
+    var visibile = schermoFine.style.display === 'flex';
+    if(!visibile){ giaInviato = false; return; }
+    if(giaInviato) return;
+    giaInviato = true;
+    var titolo = schermoFine.querySelector('h2');
+    var testo = schermoFine.querySelector('p');
+    var vinto = !!titolo && /VINTO/.test(titolo.textContent);
+    invia(vinto, testo ? testo.textContent : '');
+    var centro = { x: innerWidth / 2, y: innerHeight * 0.32 };
+    esplosione(centro, vinto ? PALETTE[0].concat(PALETTE[1]) : PALETTE[1], vinto ? 70 : 24, vinto ? 1.6 : 1);
+  }).observe(schermoFine, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+</body>
+</html>

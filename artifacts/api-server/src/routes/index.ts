@@ -59,11 +59,15 @@ import gameMediaSlotsRouter from "./game-media-slots";
 import liveSessionsRouter from "./live-sessions";
 import gestioneBurracoRouter from "./gestione-burraco";
 import gestioneCasinoRouter from "./gestione-casino";
+import sportArenaRouter from "./sport-arena";
 
 const router: IRouter = Router();
 
 // Public routes (no auth) — must come before loadUser
 router.use(networkRouter);
+// Sport Arena: partite libere dal telefono, senza login. Pubblico per scelta,
+// prima di loadUser. (Le scritture restano protette dal CSRF per-Origin globale.)
+router.use(sportArenaRouter);
 // Machine-to-machine, autenticato con token condiviso (X-Mission-Token),
 // non con la sessione utente: deve restare fuori da loadUser/requireRole.
 router.use(missionControlRouter);

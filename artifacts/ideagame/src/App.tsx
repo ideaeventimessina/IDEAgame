@@ -36,6 +36,7 @@ import ProjectorStandby from "@/pages/ProjectorStandby";
 // Home Mode (the PS4 critical path)
 const HomeGame       = lazy(() => import("@/pages/HomeGame"));
 const HomeOrbita     = lazy(() => import("@/pages/HomeOrbita"));
+const SportArena     = lazy(() => import("@/pages/SportArena"));
 const GameHostPage   = lazy(() => import("@/pages/GameHostPage"));
 const KaraokePalcoTV = lazy(() => import("@/sezioni/karaoke/KaraokePalcoTV"));
 const HomeJoin       = lazy(() => import("@/pages/HomeJoin"));
@@ -195,6 +196,10 @@ function Router() {
         {/* NUOVA HOME (fondamenta, 2026-12-15): Jonny al centro + giochi in orbita.
             Costruita ACCANTO alla home attuale, non la sostituisce. ART: docs/ART-home-orbita.md */}
         <Route path="/home-orbita" component={HomeOrbita} />
+        {/* SPORT ARENA (import dal repo "padel", 2026-12-16): hub dei 6 sport 3D.
+            I giochi Three.js sono incapsulati as-is (iframe su /sport-arena/giochi/<id>/),
+            three self-hostato offline, classifiche su /api/sport-arena/*. */}
+        <Route path="/sport-arena" component={SportArena} />
         <Route path="/host/:slug" component={GameHostPage} />
         <Route path="/karaoke-palco" component={KaraokePalcoTV} />
         <Route path="/home/join" component={HomeJoin} />

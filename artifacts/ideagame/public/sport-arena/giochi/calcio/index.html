@@ -1,0 +1,823 @@
+<!doctype html>
+<!-- Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Calcio Arena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --dark0:#080b12; --line:#eaf2f7; --ball:#d8f24a;
+  --p1:#2fc6e2; --p2:#ef5a48; --erba:#0f3a22;
+  --font-display:'Archivo Black', ui-sans-serif, system-ui, sans-serif;
+  --font-text:'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --e-out:cubic-bezier(0.16,1,0.3,1);
+  --e-back:cubic-bezier(0.34,1.56,0.64,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;background:var(--dark0);
+  color:var(--line);font-family:var(--font-text);-webkit-font-smoothing:antialiased}
+#app{position:fixed;inset:0}
+canvas{display:block;touch-action:none}
+
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#marchio{position:absolute;top:18px;left:22px;font-size:11px;letter-spacing:.22em;
+  font-weight:700;color:rgba(234,242,247,.42);text-decoration:none;pointer-events:auto;cursor:pointer}
+#marchio b{color:var(--ball);font-weight:700}
+#punteggio{position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  font-family:var(--font-display);font-size:clamp(38px,7.5vw,76px);line-height:.95;
+  letter-spacing:-.04em;display:flex;align-items:baseline;gap:.18em;
+  text-shadow:0 6px 26px rgba(0,0,0,.75)}
+#punteggio i{font-style:normal;font-size:.34em;color:rgba(234,242,247,.3);
+  transform:translateY(-.35em);letter-spacing:0}
+#punteggio .p1{color:var(--p1)}
+#punteggio .p2{color:var(--p2)}
+#frase{position:absolute;top:26%;left:50%;transform:translateX(-50%);
+  font-family:var(--font-display);font-size:clamp(20px,4.2vw,40px);letter-spacing:-.02em;
+  opacity:0;transition:opacity .28s var(--e-out);text-shadow:0 4px 30px rgba(0,0,0,.8);
+  white-space:nowrap}
+#aiuto{position:absolute;top:18px;right:22px;text-align:right;
+  font-size:11px;letter-spacing:.16em;font-weight:500;color:rgba(234,242,247,.34);
+  text-transform:uppercase;line-height:1.9}
+
+.velo{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:6px;
+  background:radial-gradient(120% 90% at 50% 40%, rgba(8,11,18,.42) 0%, rgba(8,11,18,.93) 70%);
+  backdrop-filter:blur(2px);text-align:center;padding:24px}
+.velo h1{font-family:var(--font-display);font-size:clamp(44px,11vw,116px);margin:0;
+  letter-spacing:-.045em;line-height:.88;
+  background:linear-gradient(178deg,#ffffff 22%,#8fb6cc 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 10px 40px rgba(47,198,226,.28))}
+.velo h1 em{font-style:normal;display:block;color:var(--ball);
+  -webkit-text-fill-color:var(--ball);font-size:.42em;letter-spacing:.02em;margin-top:.28em}
+.velo .riga{width:64px;height:2px;background:var(--ball);margin:22px 0 4px;
+  box-shadow:0 0 18px 2px rgba(216,242,74,.55)}
+.velo p{font-size:12px;letter-spacing:.2em;text-transform:uppercase;
+  color:rgba(234,242,247,.55);margin:10px 0 0;font-weight:500;line-height:2}
+#overlay{cursor:pointer}
+#tocca{margin-top:20px;font-family:var(--font-display);font-size:15px;letter-spacing:.14em;
+  color:var(--dark0);background:var(--ball);padding:14px 30px;border-radius:4px;
+  box-shadow:0 10px 34px -8px rgba(216,242,74,.6);animation:respira 2.4s ease-in-out infinite}
+@keyframes respira{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+#fine{display:none;opacity:0;transition:opacity .45s var(--e-out)}
+#fine h2{font-family:var(--font-display);font-size:clamp(34px,8vw,74px);margin:0;letter-spacing:-.04em}
+#fine p{font-family:var(--font-display);font-size:clamp(26px,5vw,44px);color:var(--ball);
+  letter-spacing:.04em;margin:6px 0 0}
+#rigioca{margin-top:26px;pointer-events:auto;cursor:pointer;border:0;
+  font-family:var(--font-display);font-size:14px;letter-spacing:.14em;
+  color:var(--dark0);background:var(--line);padding:14px 30px;border-radius:4px;
+  transition:transform .16s var(--e-back)}
+#rigioca:hover{transform:scale(1.05)}
+@media (max-aspect-ratio: 1/1){
+  #marchio{top:14px;left:14px;font-size:10px}
+  #punteggio{top:32px;font-size:clamp(34px,12vw,52px)}
+  #aiuto{top:auto;bottom:18px;left:50%;right:auto;transform:translateX(-50%);
+    text-align:center;font-size:10px;letter-spacing:.14em}
+  #frase{top:19%}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+/* ---- festeggiamenti gol ---- */
+#coriandoli{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+.coriandolo{position:absolute;top:0;left:0;opacity:0;
+  animation:cadi-coriandolo var(--dur,1.1s) cubic-bezier(0.16,1,0.3,1) forwards}
+@keyframes cadi-coriandolo{
+  0%{opacity:0;transform:translate(0,0) rotate(0deg) scale(.6)}
+  8%{opacity:1}
+  100%{opacity:0;transform:translate(var(--dx,0px),var(--dy,340px)) rotate(var(--rot,420deg)) scale(1)}
+}
+#flash{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;
+  background:radial-gradient(120% 90% at 50% 8%, var(--fc,#d8f24a) 0%, transparent 62%);
+  mix-blend-mode:screen}
+#flash.acceso{animation:flash-gol .55s cubic-bezier(0.16,1,0.3,1) forwards}
+@keyframes flash-gol{0%{opacity:0}12%{opacity:.55}100%{opacity:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="hud">
+  <a id="marchio" href="/sport-arena" target="_top">CALCIO <b>ARENA</b></a>
+  <div id="punteggio"><b class="p1">0</b><i>—</i><b class="p2">0</b></div>
+  <div id="frase"></div>
+  <div id="aiuto">Trascina verso la palla per tirare<br>Doppio tap: tiro potente · Primo a 5</div>
+</div>
+
+<div class="velo" id="overlay">
+  <h1>CALCIO<em>ARENA</em></h1>
+  <div class="riga"></div>
+  <p>Stadio notturno · Uno contro uno · Primo a 5</p>
+  <div id="tocca">TOCCA PER GIOCARE</div>
+</div>
+
+<div class="velo" id="fine">
+  <h2>HAI VINTO</h2>
+  <p>0 — 0</p>
+  <button id="rigioca">RIGIOCA</button>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "/sport-arena/vendor/three/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from '/sport-arena/vendor/three/jsm/loaders/GLTFLoader.js';
+
+/* ==================== costanti ==================== */
+const G = 18;
+const RAGGIO_PALLA = 0.13;
+const META_LARGO = 6.1;
+const META_LUNGO = 10.2;
+const META_PORTA = 1.55;
+const ALTEZZA_PORTA = 2.05;
+const VEL_MAX_P = 8.4;
+const VEL_MAX_O = 7.4;
+
+const PALETTE = { p1: 0x2fc6e2, p2: 0xef5a48, erba0: 0x0f3a22, erba1: 0x123f26, linea: 0xeaf2f7, palla: 0xd8f24a };
+
+function gt(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function xt(a, b, t){ return a + (b - a) * t; }
+function Xe(a, b){ return a + Math.random() * (b - a); }
+
+/* ==================== scena ==================== */
+const scena = new THREE.Scene();
+scena.fog = new THREE.Fog(0x060a10, 22, 46);
+
+const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 100);
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 3));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+document.getElementById('app').appendChild(renderer.domElement);
+
+scena.add(new THREE.AmbientLight(0x3a4a5c, 1.1));
+const luna = new THREE.DirectionalLight(0xcfe6ff, 1.5);
+luna.position.set(-8, 16, -10);
+luna.castShadow = true;
+luna.shadow.mapSize.set(2048, 2048);
+luna.shadow.camera.left = -14; luna.shadow.camera.right = 14;
+luna.shadow.camera.top = 14; luna.shadow.camera.bottom = -14;
+luna.shadow.camera.far = 40;
+luna.shadow.bias = -0.0006;
+scena.add(luna);
+
+function faretto(x, z){
+  const l = new THREE.SpotLight(0xeaf2ff, 210, 40, Math.PI / 5.2, 0.5, 1.4);
+  l.position.set(x, 12, z);
+  l.target.position.set(0, 0, 0);
+  scena.add(l, l.target);
+}
+faretto(-13, -13); faretto(13, -13); faretto(-13, 13); faretto(13, 13);
+
+/* ==================== campo ==================== */
+function texturaCampo(){
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 640;
+  const ctx = c.getContext('2d');
+  const scalaX = c.width / (META_LARGO * 2), scalaZ = c.height / (META_LUNGO * 2);
+  for(let i = 0; i < 22; i++){
+    ctx.fillStyle = i % 2 === 0 ? '#0f3a22' : '#123f26';
+    ctx.fillRect(0, i * (c.height / 22), c.width, c.height / 22 + 1);
+  }
+  ctx.strokeStyle = 'rgba(234,242,247,.75)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(6, 6, c.width - 12, c.height - 12);
+  ctx.beginPath(); ctx.moveTo(6, c.height / 2); ctx.lineTo(c.width - 6, c.height / 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(c.width / 2, c.height / 2, 70, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = 'rgba(234,242,247,.9)';
+  ctx.beginPath(); ctx.arc(c.width / 2, c.height / 2, 5, 0, Math.PI * 2); ctx.fill();
+  const areaW = META_PORTA * 2.3 * scalaX, areaD = 3.1 * scalaZ;
+  ctx.strokeRect(c.width / 2 - areaW / 2, 6, areaW, areaD);
+  ctx.strokeRect(c.width / 2 - areaW / 2, c.height - 6 - areaD, areaW, areaD);
+  return new THREE.CanvasTexture(c);
+}
+const campo = new THREE.Mesh(
+  new THREE.PlaneGeometry(META_LARGO * 2, META_LUNGO * 2),
+  new THREE.MeshStandardMaterial({ map: texturaCampo(), roughness: 0.92 })
+);
+campo.rotation.x = -Math.PI / 2;
+campo.receiveShadow = true;
+scena.add(campo);
+
+const bordo = new THREE.Mesh(
+  new THREE.PlaneGeometry(META_LARGO * 2 + 6, META_LUNGO * 2 + 6),
+  new THREE.MeshStandardMaterial({ color: 0x081016, roughness: 1 })
+);
+bordo.rotation.x = -Math.PI / 2;
+bordo.position.y = -0.02;
+bordo.receiveShadow = true;
+scena.add(bordo);
+
+function tribuna(x, specchia){
+  const g = new THREE.Group();
+  for(let i = 0; i < 6; i++){
+    const grad = new THREE.Mesh(
+      new THREE.BoxGeometry(2.4, 0.32, META_LUNGO * 2 + 2 - i * 1.4),
+      new THREE.MeshStandardMaterial({ color: 0x11161f, roughness: 0.95 })
+    );
+    grad.position.set(x + (specchia ? -1 : 1) * i * 0.55, 0.5 + i * 0.62, 0);
+    grad.castShadow = true; grad.receiveShadow = true;
+    g.add(grad);
+  }
+  scena.add(g);
+}
+tribuna(-META_LARGO - 2.6, false);
+tribuna(META_LARGO + 2.6, true);
+
+function porta(z, direzione){
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: 0xf2f6fa, roughness: 0.4, metalness: 0.15 });
+  const spessore = 0.07;
+  const palo = (x) => {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(spessore, spessore, ALTEZZA_PORTA, 12), mat);
+    p.position.set(x, ALTEZZA_PORTA / 2, z);
+    p.castShadow = true;
+    g.add(p);
+  };
+  palo(-META_PORTA); palo(META_PORTA);
+  const trasverso = new THREE.Mesh(new THREE.CylinderGeometry(spessore, spessore, META_PORTA * 2, 12), mat);
+  trasverso.rotation.z = Math.PI / 2;
+  trasverso.position.set(0, ALTEZZA_PORTA, z);
+  trasverso.castShadow = true;
+  g.add(trasverso);
+
+  const reteMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, side: THREE.DoubleSide });
+  const rete = new THREE.Mesh(new THREE.PlaneGeometry(META_PORTA * 2, ALTEZZA_PORTA), reteMat);
+  rete.position.set(0, ALTEZZA_PORTA / 2, z + direzione * 0.9);
+  g.add(rete);
+  const reteLato = (x) => {
+    const r = new THREE.Mesh(new THREE.PlaneGeometry(0.9, ALTEZZA_PORTA), reteMat);
+    r.rotation.y = Math.PI / 2;
+    r.position.set(x, ALTEZZA_PORTA / 2, z + direzione * 0.45);
+    g.add(r);
+  };
+  reteLato(-META_PORTA); reteLato(META_PORTA);
+  scena.add(g);
+}
+porta(-META_LUNGO, -1);
+porta(META_LUNGO, 1);
+
+/* ==================== personaggi ==================== */
+function stella(){
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const ctx = c.getContext('2d');
+  const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(255,255,255,.95)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+const texturaGlow = stella();
+
+const loaderGLTF = new GLTFLoader();
+const ALTEZZA_GIOCATORE = 1.62;
+function creaGiocatore(colore, prefisso){
+  const radice = new THREE.Group();
+
+  const anello = new THREE.Mesh(
+    new THREE.RingGeometry(0.3, 0.38, 28),
+    new THREE.MeshBasicMaterial({ color: colore, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  anello.rotation.x = -Math.PI / 2;
+  anello.position.y = 0.012;
+  radice.add(anello);
+
+  radice.userData = {
+    anello, yaw: 0, yawDes: 0, fase: Math.random() * 6.28,
+    mixer: null, azioni: null, statoAnim: 'idle'
+  };
+
+  loaderGLTF.loadAsync(`assets/${prefisso}.glb`).then(gltf => {
+    const modello = gltf.scene;
+    modello.traverse(o => { if(o.isMesh){ o.castShadow = true; o.receiveShadow = true; } });
+    modello.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(modello);
+    const scala = ALTEZZA_GIOCATORE / (box.max.y - box.min.y);
+    modello.scale.setScalar(scala);
+    modello.position.y = -box.min.y * scala;
+    radice.add(modello);
+
+    const mixer = new THREE.AnimationMixer(modello);
+    const trovaClip = (frammento) => gltf.animations.find(a => a.name.includes(frammento));
+    const azioneIdle = mixer.clipAction(trovaClip('Idle'));
+    const azioneRun = mixer.clipAction(trovaClip('running'));
+    const azioneTiro = mixer.clipAction(trovaClip('Kick_a_Soccer_Ball'));
+    azioneTiro.setLoop(THREE.LoopOnce);
+    azioneTiro.clampWhenFinished = true;
+    azioneIdle.play();
+    radice.userData.mixer = mixer;
+    radice.userData.azioni = { idle: azioneIdle, run: azioneRun, tiro: azioneTiro };
+  });
+
+  return radice;
+}
+
+const giocatore = creaGiocatore(PALETTE.p1, 'p1');
+giocatore.position.set(0, 0, META_LUNGO - 2.2);
+scena.add(giocatore);
+
+const avversario = creaGiocatore(PALETTE.p2, 'p2');
+avversario.rotation.y = Math.PI;
+avversario.position.set(0, 0, -(META_LUNGO - 2.2));
+scena.add(avversario);
+
+/* ==================== palla ==================== */
+const palla = new THREE.Mesh(
+  new THREE.SphereGeometry(RAGGIO_PALLA, 24, 18),
+  new THREE.MeshStandardMaterial({ color: PALETTE.palla, roughness: 0.42, emissive: PALETTE.palla, emissiveIntensity: 0.5 })
+);
+palla.castShadow = true;
+scena.add(palla);
+
+const bagliorePalla = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: texturaGlow, color: PALETTE.palla, transparent: true, opacity: 0.75,
+  blending: THREE.AdditiveBlending, depthWrite: false
+}));
+bagliorePalla.scale.setScalar(0.85);
+scena.add(bagliorePalla);
+
+const ombraPalla = new THREE.Mesh(
+  new THREE.CircleGeometry(1, 20),
+  new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.4, depthWrite: false })
+);
+ombraPalla.rotation.x = -Math.PI / 2;
+ombraPalla.position.y = 0.012;
+scena.add(ombraPalla);
+
+/* ==================== camera ==================== */
+const baseCamPos = new THREE.Vector3();
+function impostaCamera(){
+  const r = innerWidth / innerHeight;
+  if(r >= 1.3){ baseCamPos.set(0, 14.5, 15.5); camera.fov = 36; }
+  else if(r >= 0.95){ baseCamPos.set(0, 15.5, 17); camera.fov = 42; }
+  else{ baseCamPos.set(0, 13.5, 16.5); camera.fov = 50; }
+  camera.position.copy(baseCamPos);
+  camera.aspect = r;
+  camera.updateProjectionMatrix();
+}
+impostaCamera();
+const centroSguardo = new THREE.Vector3(0, 0.6, 1.5);
+camera.lookAt(centroSguardo);
+
+/* ==================== audio ==================== */
+let ctxAudio = null;
+function suono(tipo, forza = 1){
+  if(!ctxAudio) return;
+  const t = ctxAudio.currentTime;
+  const g = ctxAudio.createGain();
+  g.connect(ctxAudio.destination);
+  if(tipo === 'calcio'){
+    const o = ctxAudio.createOscillator();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(180, t);
+    o.frequency.exponentialRampToValueAtTime(60, t + 0.09);
+    g.gain.setValueAtTime(0.24 * forza, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    o.connect(g); o.start(t); o.stop(t + 0.16);
+  } else if(tipo === 'palo'){
+    const o = ctxAudio.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(760, t);
+    o.frequency.exponentialRampToValueAtTime(340, t + 0.18);
+    g.gain.setValueAtTime(0.16, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    o.connect(g); o.start(t); o.stop(t + 0.24);
+  } else if(tipo === 'gol'){
+    [0, 0.1, 0.2, 0.34].forEach((s, i) => {
+      const o = ctxAudio.createOscillator(), og = ctxAudio.createGain();
+      o.type = 'triangle';
+      o.frequency.value = [523, 659, 784, 1046][i];
+      og.gain.setValueAtTime(0.001, t + s);
+      og.gain.exponentialRampToValueAtTime(0.15, t + s + 0.02);
+      og.gain.exponentialRampToValueAtTime(0.001, t + s + 0.3);
+      o.connect(og); og.connect(ctxAudio.destination);
+      o.start(t + s); o.stop(t + s + 0.32);
+    });
+  }
+}
+
+/* ==================== stato di gioco ==================== */
+const S = {
+  fase: 'attesa', pt: [0, 0], vel: new THREE.Vector3(), difficolta: 0,
+  targetP: new THREE.Vector2(0, META_LUNGO - 2.2), targetO: new THREE.Vector2(0, -(META_LUNGO - 2.2)),
+  ultimoTocco: null, shake: 0, camX: 0, potenzaTiro: 0
+};
+let velP = new THREE.Vector2(), velO = new THREE.Vector2();
+
+function posizioneIniziale(){
+  palla.position.set(0, RAGGIO_PALLA, 0);
+  S.vel.set(0, 0, 0);
+  giocatore.position.set(0, 0, META_LUNGO - 2.2);
+  avversario.position.set(0, 0, -(META_LUNGO - 2.2));
+  S.targetP.set(0, META_LUNGO - 2.2);
+  S.targetO.set(0, -(META_LUNGO - 2.2));
+  S.ultimoTocco = null;
+}
+posizioneIniziale();
+
+const elPunteggio = document.getElementById('punteggio');
+const elFrase = document.getElementById('frase');
+const elOverlay = document.getElementById('overlay');
+const elFine = document.getElementById('fine');
+let timerFrase = 0;
+
+function aggiornaPunteggio(chi){
+  elPunteggio.innerHTML = `<b class="p1">${S.pt[0]}</b><i>—</i><b class="p2">${S.pt[1]}</b>`;
+  const el = elPunteggio.querySelector(chi === 'p' ? '.p1' : '.p2');
+  el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.55)' }, { transform: 'scale(1)' }],
+    { duration: 520, easing: 'cubic-bezier(0.34,1.56,0.64,1)' });
+}
+function mostraFrase(testo, colore){
+  if(!testo) return;
+  elFrase.textContent = testo;
+  elFrase.style.color = colore ? '#' + colore.toString(16).padStart(6, '0') : '#d8f24a';
+  elFrase.style.opacity = '1';
+  elFrase.animate([{ transform: 'translateY(14px) scale(0.86)', opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1 }],
+    { duration: 340, easing: 'cubic-bezier(0.16,1,0.3,1)' });
+  timerFrase = 1;
+}
+
+let iniziato = false;
+function avviaPartita(){
+  if(iniziato) return;
+  iniziato = true;
+  if(!ctxAudio){ try{ ctxAudio = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} }
+  elOverlay.style.transition = 'opacity .5s cubic-bezier(0.16,1,0.3,1)';
+  elOverlay.style.opacity = '0';
+  setTimeout(() => elOverlay.style.display = 'none', 520);
+  S.fase = 'gioco';
+}
+function finePartita(){
+  S.fase = 'finita';
+  elFine.querySelector('h2').textContent = S.pt[0] > S.pt[1] ? 'HAI VINTO' : 'HAI PERSO';
+  elFine.querySelector('p').textContent = `${S.pt[0]} — ${S.pt[1]}`;
+  elFine.style.display = 'flex';
+  requestAnimationFrame(() => elFine.style.opacity = '1');
+}
+document.getElementById('rigioca').addEventListener('click', () => {
+  S.pt = [0, 0]; S.difficolta = 0;
+  aggiornaPunteggio('p');
+  elFine.style.opacity = '0';
+  setTimeout(() => elFine.style.display = 'none', 400);
+  posizioneIniziale();
+  S.fase = 'gioco';
+});
+
+function segna(chi){
+  if(S.fase !== 'gioco') return;
+  S.fase = 'gol';
+  S.pt[chi === 'p' ? 0 : 1]++;
+  suono('gol');
+  aggiornaPunteggio(chi);
+  mostraFrase(chi === 'p' ? 'GOOOL!' : 'SUBITO GOL', chi === 'p' ? PALETTE.p1 : PALETTE.p2);
+  S.difficolta = Math.min(1, (S.pt[0] + S.pt[1]) / 7);
+  S.shake = 0.5;
+  setTimeout(() => {
+    if(S.pt[0] >= 5 || S.pt[1] >= 5){ finePartita(); return; }
+    posizioneIniziale();
+    S.fase = 'gioco';
+  }, 1300);
+}
+
+/* ==================== input ==================== */
+const tastiPremuti = new Set();
+let ultimaFreccia = 0;
+addEventListener('keydown', e => {
+  tastiPremuti.add(e.code);
+  if(e.code === 'Space' || e.code === 'Enter'){ e.preventDefault(); avviaPartita(); }
+  if(!e.repeat && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){
+    const ora = performance.now();
+    if(ora - ultimaFreccia < 380){ S.potenzaTiro = 0.4; ultimaFreccia = 0; }
+    else ultimaFreccia = ora;
+  }
+});
+addEventListener('keyup', e => tastiPremuti.delete(e.code));
+addEventListener('blur', () => tastiPremuti.clear());
+addEventListener('visibilitychange', () => { if(document.hidden) tastiPremuti.clear(); });
+
+let trascinando = false, mosso = false, giuX = 0, giuY = 0, giuT = 0, ultimoTap = 0;
+function attivo(){ return iniziato && S.fase !== 'finita'; }
+function posaTarget(e){
+  const x = (e.clientX ?? 0) / innerWidth;
+  S.targetP.x = xt(-META_LARGO + 0.6, META_LARGO - 0.6, gt(x, 0, 1));
+}
+addEventListener('pointerdown', e => {
+  if(e.target && e.target.closest && e.target.closest('#rigioca, #marchio')) return;
+  avviaPartita();
+  trascinando = true; mosso = false; giuT = performance.now(); giuX = e.clientX; giuY = e.clientY;
+  if(attivo()) posaTarget(e);
+}, { passive: true });
+addEventListener('pointermove', e => {
+  const mouse = e.pointerType === 'mouse' || e.pointerType === undefined;
+  if(!trascinando && !mouse) return;
+  if(trascinando && Math.hypot(e.clientX - giuX, e.clientY - giuY) > 8) mosso = true;
+  if(attivo()) posaTarget(e);
+}, { passive: true });
+addEventListener('pointerup', () => {
+  if(trascinando && !mosso && performance.now() - giuT < 320 && attivo()){
+    const ora = performance.now();
+    if(ora - ultimoTap < 380){ S.potenzaTiro = 0.4; ultimoTap = 0; }
+    else ultimoTap = ora;
+  }
+  trascinando = false;
+}, { passive: true });
+addEventListener('pointercancel', () => trascinando = false);
+
+/* ==================== animazione personaggio ==================== */
+function animaGiocatore(radice, velocita, dt, guarda){
+  const u = radice.userData;
+  const r = Math.hypot(velocita.x, velocita.z);
+  if(guarda){
+    const dx = guarda.x - radice.position.x, dz = guarda.z - radice.position.z;
+    if(Math.hypot(dx, dz) > 0.3) u.yawDes = Math.atan2(dx, dz);
+  } else if(r > 0.4){
+    u.yawDes = Math.atan2(velocita.x, velocita.z);
+  }
+  let diff = u.yawDes - u.yaw;
+  while(diff > Math.PI) diff -= Math.PI * 2;
+  while(diff < -Math.PI) diff += Math.PI * 2;
+  u.yaw += diff * (1 - Math.pow(5e-4, dt));
+  radice.rotation.y = u.yaw;
+
+  if(u.mixer){
+    u.mixer.update(dt);
+    if(u.statoAnim === 'tiro'){
+      if(!u.azioni.tiro.isRunning()) u.statoAnim = 'idle';
+    } else {
+      const statoDes = r > 0.6 ? 'run' : 'idle';
+      if(statoDes !== u.statoAnim){
+        const uscente = u.azioni[u.statoAnim], entrante = u.azioni[statoDes];
+        entrante.reset().play();
+        entrante.crossFadeFrom(uscente, 0.25, true);
+        u.statoAnim = statoDes;
+      }
+    }
+  }
+  u.anello.material.opacity = 0.24 + Math.sin(performance.now() / 1000 * 3 + u.fase) * 0.06;
+}
+
+function muoviVerso(radice, target, velMax, dt, vel){
+  const dx = target.x - radice.position.x, dz = target.y - radice.position.z;
+  const dist = Math.hypot(dx, dz);
+  let desX = 0, desZ = 0;
+  if(dist > 0.03){
+    const v = Math.min(velMax, dist / Math.max(dt, 0.008) * 0.55);
+    desX = dx / dist * v; desZ = dz / dist * v;
+  }
+  const u = 1 - Math.pow(1e-5, dt);
+  vel.x = xt(vel.x, desX, u); vel.y = xt(vel.y, desZ, u);
+  radice.position.x += vel.x * dt;
+  radice.position.z += vel.y * dt;
+}
+
+/* ==================== IA ==================== */
+function pensaIA(dt){
+  const diff = S.difficolta;
+  const pallaZ = palla.position.z;
+  const propriaMeta = pallaZ < 0;
+  let mx, mz;
+  if(propriaMeta || S.ultimoTocco === 'o'){
+    mx = gt(palla.position.x, -META_LARGO + 0.6, META_LARGO - 0.6);
+    mz = gt(palla.position.z + 0.4, -(META_LUNGO - 0.7), -1.5);
+  } else {
+    mx = gt(palla.position.x * 0.5, -3.2, 3.2);
+    mz = xt(-(META_LUNGO - 2.2), -1.8, 0.4 + diff * 0.3);
+  }
+  S.targetO.set(mx, mz);
+
+  const distPallaO = Math.hypot(palla.position.x - avversario.position.x, palla.position.z - avversario.position.z);
+  if(distPallaO < 0.85 && S.ultimoTocco !== 'o' && palla.position.y < 1.4){
+    const potente = Math.random() < 0.15 + diff * 0.25;
+    tira('o', potente);
+  }
+}
+
+/* ==================== tiro e fisica palla ==================== */
+function tira(chi, potente){
+  const radice = chi === 'p' ? giocatore : avversario;
+  const segno = chi === 'p' ? -1 : 1;
+  const miraX = gt(-radice.position.x * 0.4 + Xe(-1, 1), -META_PORTA + 0.25, META_PORTA - 0.25);
+  const dx = miraX - palla.position.x;
+  const dz = (segno * META_LUNGO) - palla.position.z;
+  const distanza = Math.hypot(dx, dz) || 1;
+  const potenza = potente ? 13.5 : 9.5;
+  S.vel.set(dx / distanza * potenza, (potente ? 5.6 : 3.4) + Xe(0, 0.6), dz / distanza * potenza);
+  S.ultimoTocco = chi;
+  suono('calcio', potente ? 1.3 : 1);
+  S.shake = potente ? 0.5 : 0.26;
+  const u = radice.userData;
+  if(u.azioni){
+    u.azioni.tiro.reset().play();
+    u.azioni.tiro.crossFadeFrom(u.azioni[u.statoAnim] || u.azioni.idle, 0.08, false);
+    u.statoAnim = 'tiro';
+  }
+  if(chi === 'p') mostraFrase(potente ? 'TIRO POTENTE!' : null, PALETTE.p1);
+  else if(potente) mostraFrase('TIRO AVVERSARIO', PALETTE.p2);
+}
+
+function fisicaPalla(dt){
+  if(S.fase !== 'gioco'){
+    palla.position.x += S.vel.x * dt * 0.2;
+    return;
+  }
+  S.vel.y -= G * dt;
+  palla.position.addScaledVector(S.vel, dt);
+
+  if(palla.position.y <= RAGGIO_PALLA && S.vel.y < 0){
+    palla.position.y = RAGGIO_PALLA;
+    S.vel.y = -S.vel.y * 0.4;
+    S.vel.x *= 0.9; S.vel.z *= 0.9;
+    if(Math.abs(S.vel.y) < 1.2) S.vel.y = 0;
+  }
+  if(palla.position.y > 3.4){ palla.position.y = 3.4; S.vel.y = Math.min(S.vel.y, 0); }
+
+  if(Math.abs(palla.position.x) > META_LARGO - RAGGIO_PALLA){
+    palla.position.x = Math.sign(palla.position.x) * (META_LARGO - RAGGIO_PALLA);
+    S.vel.x = -S.vel.x * 0.55;
+  }
+
+  for(const segno of [-1, 1]){
+    const lineaGol = segno * META_LUNGO;
+    if(segno * palla.position.z >= META_LUNGO - RAGGIO_PALLA){
+      const dentroPorta = Math.abs(palla.position.x) < META_PORTA && palla.position.y < ALTEZZA_PORTA;
+      if(dentroPorta){
+        segna(segno === -1 ? 'p' : 'o');
+        return;
+      } else if(!dentroPorta){
+        palla.position.z = lineaGol - segno * RAGGIO_PALLA;
+        S.vel.z = -S.vel.z * 0.55;
+        if(Math.abs(palla.position.x) < META_PORTA + 0.3){ suono('palo'); S.shake = Math.max(S.shake, 0.3); }
+      }
+    }
+  }
+
+  const attritoBase = Math.pow(0.06, dt);
+  if(palla.position.y <= RAGGIO_PALLA + 0.01){ S.vel.x *= attritoBase; S.vel.z *= attritoBase; }
+
+  if(S.ultimoTocco !== 'p' || Math.hypot(S.vel.x, S.vel.z) <= 0.6){
+    const dist = Math.hypot(palla.position.x - giocatore.position.x, palla.position.z - giocatore.position.z);
+    if(dist < 0.55 && palla.position.y < 1.3){
+      tira('p', S.potenzaTiro > 0);
+      S.potenzaTiro = 0;
+    }
+  }
+}
+
+/* ==================== loop ==================== */
+let tPrec = performance.now();
+function loop(ora){
+  requestAnimationFrame(loop);
+  const dt = Math.max(0, Math.min(0.033, (ora - tPrec) / 1000));
+  tPrec = ora;
+
+  S.potenzaTiro = Math.max(0, S.potenzaTiro - dt);
+  if(timerFrase > 0){ timerFrase -= dt; if(timerFrase <= 0) elFrase.style.opacity = '0'; }
+
+  const t7 = 7.6 * dt;
+  if(attivo()){
+    if(tastiPremuti.has('ArrowLeft') || tastiPremuti.has('KeyA')) S.targetP.x -= t7;
+    if(tastiPremuti.has('ArrowRight') || tastiPremuti.has('KeyD')) S.targetP.x += t7;
+    S.targetP.x = gt(S.targetP.x, -META_LARGO + 0.6, META_LARGO - 0.6);
+    S.targetP.y = gt(palla.position.z, META_LUNGO - 6.5, META_LUNGO - 0.6);
+  }
+
+  muoviVerso(giocatore, S.targetP, VEL_MAX_P, dt, velP);
+  if(S.fase === 'gioco'){
+    pensaIA(dt);
+    muoviVerso(avversario, S.targetO, xt(VEL_MAX_O, VEL_MAX_O + 1.2, S.difficolta), dt, velO);
+    fisicaPalla(dt);
+  }
+
+  animaGiocatore(giocatore, { x: velP.x, z: velP.y }, dt, S.fase === 'gioco' ? null : palla.position);
+  animaGiocatore(avversario, { x: velO.x, z: velO.y }, dt, null);
+
+  bagliorePalla.position.copy(palla.position);
+  ombraPalla.position.set(palla.position.x, 0.012, palla.position.z);
+  const scalaOmbra = gt(0.42 - palla.position.y * 0.09, 0.12, 0.42);
+  ombraPalla.scale.setScalar(scalaOmbra);
+  ombraPalla.material.opacity = 0.4 * (1 - gt(palla.position.y / 3.4, 0, 0.7));
+
+  S.shake = Math.max(0, S.shake - dt * 3);
+  S.camX = xt(S.camX, gt(palla.position.x * 0.1, -1, 1), 1 - Math.pow(0.004, dt));
+  const shk = S.shake * S.shake;
+  camera.position.set(baseCamPos.x + S.camX + Xe(-1, 1) * shk * 0.4, baseCamPos.y + Xe(-1, 1) * shk * 0.3, baseCamPos.z);
+  camera.lookAt(centroSguardo.x + S.camX * 0.4, centroSguardo.y, centroSguardo.z);
+
+  renderer.render(scena, camera);
+}
+requestAnimationFrame(loop);
+
+addEventListener('resize', () => {
+  renderer.setSize(innerWidth, innerHeight);
+  impostaCamera();
+});
+
+window.__calcio = { S, palla, giocatore, avversario, scena, camera, renderer, segna, tira };
+</script>
+
+<!-- Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M -->
+<script>
+(function(){
+  var hud = document.getElementById('hud');
+  var schermoFine = document.getElementById('fine');
+  if(!hud || !schermoFine) return;
+
+  var contenitore = document.createElement('div');
+  contenitore.id = 'coriandoli';
+  hud.appendChild(contenitore);
+  var flash = document.createElement('div');
+  flash.id = 'flash';
+  hud.appendChild(flash);
+
+  var PALETTE = { 0: ['#2fc6e2', '#8fe9ff', '#eaf2f7'], 1: ['#ef5a48', '#ff9a7a', '#eaf2f7'] };
+
+  function esplosione(origine, palette, quantita, forza){
+    for(var i = 0; i < quantita; i++){
+      var pz = document.createElement('i');
+      pz.className = 'coriandolo';
+      var angolo = Math.random() * Math.PI * 2;
+      var raggio = (40 + Math.random() * 170) * forza;
+      var dx = Math.cos(angolo) * raggio;
+      var dy = Math.abs(Math.sin(angolo)) * raggio * 0.55 + 170 * forza + Math.random() * 130;
+      var colore = palette[(Math.random() * palette.length) | 0];
+      var lato = (5 + Math.random() * 6).toFixed(1) + 'px';
+      pz.style.setProperty('--dx', dx.toFixed(1) + 'px');
+      pz.style.setProperty('--dy', dy.toFixed(1) + 'px');
+      pz.style.setProperty('--rot', ((Math.random() * 640 - 320) | 0) + 'deg');
+      pz.style.setProperty('--dur', (0.8 + Math.random() * 0.6).toFixed(2) + 's');
+      pz.style.left = origine.x + 'px';
+      pz.style.top = origine.y + 'px';
+      pz.style.background = colore;
+      pz.style.width = lato;
+      pz.style.height = lato;
+      if(Math.random() < 0.4) pz.style.borderRadius = '50%';
+      contenitore.appendChild(pz);
+      (function(el){ setTimeout(function(){ el.remove(); }, 1600); })(pz);
+    }
+  }
+  function lampo(colore){
+    flash.style.setProperty('--fc', colore);
+    flash.classList.remove('acceso');
+    void flash.offsetWidth;
+    flash.classList.add('acceso');
+  }
+
+  var punteggio = document.getElementById('punteggio');
+  function leggiPunteggio(){
+    var p1 = punteggio.querySelector('.p1'), p2 = punteggio.querySelector('.p2');
+    return [p1 ? parseInt(p1.textContent, 10) || 0 : 0, p2 ? parseInt(p2.textContent, 10) || 0 : 0];
+  }
+  var precedente = leggiPunteggio();
+  new MutationObserver(function(){
+    var attuale = leggiPunteggio();
+    var giocatore = attuale[0] > precedente[0] ? 0 : (attuale[1] > precedente[1] ? 1 : -1);
+    if(giocatore >= 0){
+      var el = punteggio.querySelector(giocatore === 0 ? '.p1' : '.p2');
+      var rect = el ? el.getBoundingClientRect() : punteggio.getBoundingClientRect();
+      esplosione({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }, PALETTE[giocatore], 26, 1);
+      lampo(PALETTE[giocatore][0]);
+    }
+    precedente = attuale;
+  }).observe(punteggio, { childList: true, subtree: true, characterData: true });
+
+  function nomeGiocatore(){
+    var url = new URLSearchParams(location.search);
+    var n = url.get('nome') || localStorage.getItem('arena_nome') || 'Ospite';
+    return n.slice(0, 24);
+  }
+  function invia(vinto, testo){
+    fetch('/api/sport-arena/punteggio', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nome: nomeGiocatore(), gioco: 'calcio', vinto: vinto, punteggioTesto: testo })
+    }).catch(function(){});
+  }
+  var giaGestito = false;
+  new MutationObserver(function(){
+    var visibile = schermoFine.style.display === 'flex';
+    if(!visibile){ giaGestito = false; return; }
+    if(giaGestito) return;
+    giaGestito = true;
+    var titolo = schermoFine.querySelector('h2');
+    var testo = schermoFine.querySelector('p');
+    var vinto = !!titolo && /VINTO/.test(titolo.textContent);
+    invia(vinto, testo ? testo.textContent : '');
+    var centro = { x: innerWidth / 2, y: innerHeight * 0.32 };
+    esplosione(centro, vinto ? PALETTE[0].concat(PALETTE[1]) : PALETTE[1], vinto ? 70 : 24, vinto ? 1.6 : 1);
+  }).observe(schermoFine, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+</body>
+</html>
