@@ -8163,170 +8163,175 @@ function KaraokeLiveBoard({ sessionId, state, players }: {
     const nextInQueue = waitingQueue[0];
     const nextIsReady = backstageStatus === 'ready' && nextInQueue?.videoId === backstageReadyVideoId;
 
+    // ── CANTO: video YouTube a TUTTO SCHERMO (per leggere il testo), cornice blu,
+    //    like che volano + punteggi in sovrimpressione. TV display-only, controlli discreti. ──
+    const KBLU = '#2BA7FF';
     return (
-      <div className="flex h-full gap-5 p-4">
-        <div className="flex flex-[3] flex-col gap-4">
-          <div className="flex items-center gap-4 shrink-0">
-            <div className="h-12 w-12 rounded-full flex items-center justify-center text-xl font-black text-black"
-              style={{ background: currentItem.avatarColor }}>{currentItem.nickname[0]?.toUpperCase()}</div>
-            <div>
-              <div className="text-display text-2xl font-black text-white">{currentItem.nickname}</div>
-              <div className="text-sm text-white/50">{currentItem.title}</div>
-              {currentItem.dedicationTargetNickname && (
-                <div className="text-xs mt-0.5" style={{ color: KK }}>❤️ dedicato a {currentItem.dedicationTargetNickname}</div>
-              )}
+      <div className="relative w-full overflow-hidden" style={{ background: '#05070F', aspectRatio: '16 / 9' }}>
+        {/* ── Video a tutto schermo (dual-slot) ── */}
+        <div className="absolute inset-0">
+          {/* Slot A */}
+          {slotAUrl && (
+            <iframe
+              key={`slot-a-${slotAVideoId}-${reloadNonce}`}
+              ref={slotARef}
+              src={slotAUrl}
+              className="absolute inset-0 w-full h-full"
+              style={liveSlot === 'A'
+                ? { visibility: 'visible' }
+                : { position: 'absolute', left: '-99999px', width: '1px', height: '1px', opacity: 0 }}
+              allow="autoplay; encrypted-media"
+              allowFullScreen
+              title="karaoke-live-a"
+            />
+          )}
+          {/* Slot B — on PS4, skip backstage iframe; only render when it's the live slot */}
+          {slotBUrl && (!IS_PS4 || liveSlot === 'B') && (
+            <iframe
+              key={`slot-b-${slotBVideoId}-${reloadNonce}`}
+              ref={slotBRef}
+              src={slotBUrl}
+              className="absolute inset-0 w-full h-full"
+              style={liveSlot === 'B'
+                ? { visibility: 'visible' }
+                : { position: 'absolute', left: '-99999px', width: '1px', height: '1px', opacity: 0 }}
+              allow="autoplay; encrypted-media"
+              allowFullScreen
+              title="karaoke-live-b"
+            />
+          )}
+        </div>
+
+        {/* ── Cornice blu (identità karaoke, non copre il video) ── */}
+        <div className="pointer-events-none absolute inset-0 z-20" style={{
+          border: `4px solid ${KBLU}`, borderRadius: 14,
+          boxShadow: `inset 0 0 70px rgba(43,167,255,0.28), 0 0 34px rgba(43,167,255,0.35)`,
+        }} />
+
+        {/* ── Alto-sx: cantante + brano (chip translucido) ── */}
+        <div className="absolute top-4 left-5 z-30 flex items-center gap-3 rounded-2xl px-4 py-2.5"
+          style={{ background: 'rgba(6,10,22,0.56)', border: `1px solid ${KBLU}66`, backdropFilter: 'blur(6px)' }}>
+          <div className="h-11 w-11 rounded-full flex items-center justify-center text-lg font-black text-black shrink-0"
+            style={{ background: currentItem.avatarColor }}>{currentItem.nickname[0]?.toUpperCase()}</div>
+          <div className="min-w-0">
+            <div className="text-display text-xl font-black text-white leading-tight truncate max-w-[42vw]">{currentItem.nickname}</div>
+            <div className="text-xs text-white/55 truncate max-w-[42vw]">🎤 {currentItem.title}</div>
+            {currentItem.dedicationTargetNickname && (
+              <div className="text-[11px] mt-0.5" style={{ color: KBLU }}>❤️ dedicato a {currentItem.dedicationTargetNickname}</div>
+            )}
+          </div>
+        </div>
+
+        {/* ── Alto-dx: controlli host discreti ── */}
+        <div className="absolute top-4 right-5 z-30 flex gap-2">
+          <button onClick={retryLiveVideo}
+            className="rounded-xl px-3 py-2 text-xs font-black"
+            style={{ background: 'rgba(74,222,128,0.18)', border: '1px solid rgba(74,222,128,0.5)', color: '#4ade80', backdropFilter: 'blur(6px)' }}>
+            🔄
+          </button>
+          <button onClick={() => void post('/karaoke/open-voting')}
+            className="rounded-xl px-4 py-2 text-xs font-black"
+            style={{ background: `${KBLU}30`, border: `1px solid ${KBLU}`, color: '#fff', backdropFilter: 'blur(6px)' }}>
+            ⭐ Apri Voto
+          </button>
+          <button onClick={() => void post('/karaoke/end-session')}
+            className="rounded-xl px-3 py-2 text-xs font-black text-white/55"
+            style={{ background: 'rgba(8,10,20,0.5)', border: '1px solid rgba(255,255,255,0.15)', backdropFilter: 'blur(6px)' }}>
+            Fine
+          </button>
+        </div>
+
+        {/* ── Basso-sx: tempo + prossimo in coda ── */}
+        <div className="absolute bottom-4 left-5 z-30 flex items-center gap-3 rounded-2xl px-4 py-2"
+          style={{ background: 'rgba(6,10,22,0.56)', border: `1px solid ${KBLU}44`, backdropFilter: 'blur(6px)' }}>
+          <span className="text-display text-lg font-black tabular-nums" style={{ color: KBLU }}>{formatCountdown(remaining)}</span>
+          {waitingQueue[0] && (
+            <>
+              <span className="text-white/25 text-xs">·</span>
+              <span className="text-xs text-white/55 font-bold">Prossimo:</span>
+              <span className="h-6 w-6 rounded-full flex items-center justify-center text-[11px] font-black text-black"
+                style={{ background: waitingQueue[0].avatarColor }}>{waitingQueue[0].nickname[0]?.toUpperCase()}</span>
+              <span className="text-xs font-bold text-white/80 truncate max-w-[16vw]">{waitingQueue[0].nickname}</span>
+              <span className="text-[10px]">{nextIsReady ? '🟢' : '⏳'}</span>
+              {waitingQueue.length > 1 && <span className="text-[10px] text-white/35">+{waitingQueue.length - 1}</span>}
+            </>
+          )}
+        </div>
+
+        {/* ── Basso-dx: punteggi che appaiono (classifica compatta) ── */}
+        {sortedResults.length > 0 && (
+          <div className="absolute bottom-4 right-5 z-30 rounded-2xl px-4 py-2.5 min-w-[180px]"
+            style={{ background: 'rgba(6,10,22,0.56)', border: `1px solid ${KBLU}44`, backdropFilter: 'blur(6px)' }}>
+            <div className="text-[10px] uppercase tracking-widest text-white/40 mb-1.5">🏆 Classifica</div>
+            <AnimatePresence initial={false}>
+              {sortedResults.slice(0, 4).map((r, i) => (
+                <motion.div key={r.queueItemId} layout
+                  initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}
+                  className="flex items-center gap-2 py-0.5">
+                  <span className="text-xs text-white/25 w-3">{i + 1}</span>
+                  <span className="flex-1 text-xs font-bold text-white/75 truncate">{r.nickname}</span>
+                  <span className="text-sm font-black tabular-nums" style={{ color: KBLU }}>{r.score}</span>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </div>
+        )}
+
+        {/* ── Like che volano ── */}
+        {!IS_PS4 && (
+          <div className="particle-layer absolute inset-0 pointer-events-none overflow-hidden z-20">
+            <AnimatePresence>
+              {floatingEmojis.map(e => (
+                <motion.div key={e.id}
+                  initial={{ y: '100%', opacity: 1, scale: 0.8 }}
+                  animate={{ y: '-120%', opacity: 0, scale: 1.2 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 2.5, ease: 'easeOut' }}
+                  className="absolute bottom-0 text-5xl"
+                  style={{ left: `${e.x}%` }}>
+                  {e.emoji}
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </div>
+        )}
+
+        {/* ── YouTube error fallback overlay ── */}
+        {videoError && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 text-center z-40"
+            style={{ background: 'rgba(5,7,15,0.92)', border: '2px solid rgba(239,68,68,0.45)' }}>
+            <div className="text-4xl">⚠️</div>
+            <div className="text-lg font-black text-white leading-snug px-6">
+              Questo video non può essere<br/>riprodotto nell'app
             </div>
-            <div className="ml-auto flex gap-2">
+            {videoError.title && (
+              <div className="text-sm text-white/45 px-6">"{videoError.title}"</div>
+            )}
+            <div className="flex gap-3 flex-wrap justify-center px-4">
               <button onClick={retryLiveVideo}
-                className="rounded-xl px-4 py-2 text-sm font-black"
-                style={{ background: 'rgba(74,222,128,0.18)', border: '1px solid rgba(74,222,128,0.5)', color: '#4ade80' }}>
+                className="rounded-xl px-5 py-3 text-sm font-black text-black"
+                style={{ background: '#4ade80', boxShadow: '0 0 20px rgba(74,222,128,0.5)' }}>
                 🔄 Riprova
               </button>
               <button onClick={() => void post('/karaoke/open-voting')}
-                className="rounded-xl px-4 py-2 text-sm font-black"
-                style={{ background: `${KK}25`, border: `1px solid ${KK}55`, color: KK }}>
-                ⭐ Apri Voto
+                className="rounded-xl px-5 py-3 text-sm font-black"
+                style={{ background: `${KBLU}20`, border: `1px solid ${KBLU}50`, color: KBLU }}>
+                ⭐ Salta e vota
               </button>
-              <button onClick={() => void post('/karaoke/end-session')}
-                className="rounded-xl px-4 py-2 text-sm font-black text-white/40"
+              <a href={`https://www.youtube.com/watch?v=${videoError.videoId}`}
+                target="_blank" rel="noopener noreferrer"
+                className="rounded-xl px-5 py-3 text-sm font-black text-white"
+                style={{ background: '#FF0000', border: '1px solid rgba(255,0,0,0.5)' }}>
+                ▶ Apri su YouTube
+              </a>
+              <button onClick={() => setVideoError(null)}
+                className="rounded-xl px-5 py-3 text-sm font-black text-white/40"
                 style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)' }}>
-                Fine Serata
+                ✕ Chiudi avviso
               </button>
             </div>
           </div>
-
-          {/* ── Dual-slot video player ── */}
-          <div className="flex-1 rounded-2xl overflow-hidden relative" style={{ minHeight: 0 }}>
-            {/* Slot A */}
-            {slotAUrl && (
-              <iframe
-                key={`slot-a-${slotAVideoId}-${reloadNonce}`}
-                ref={slotARef}
-                src={slotAUrl}
-                className="absolute inset-0 w-full h-full"
-                style={liveSlot === 'A'
-                  ? { visibility: 'visible' }
-                  : { position: 'absolute', left: '-99999px', width: '1px', height: '1px', opacity: 0 }}
-                allow="autoplay; encrypted-media"
-                allowFullScreen
-                title="karaoke-live-a"
-              />
-            )}
-            {/* Slot B — on PS4, skip backstage iframe; only render when it's the live slot */}
-            {slotBUrl && (!IS_PS4 || liveSlot === 'B') && (
-              <iframe
-                key={`slot-b-${slotBVideoId}-${reloadNonce}`}
-                ref={slotBRef}
-                src={slotBUrl}
-                className="absolute inset-0 w-full h-full"
-                style={liveSlot === 'B'
-                  ? { visibility: 'visible' }
-                  : { position: 'absolute', left: '-99999px', width: '1px', height: '1px', opacity: 0 }}
-                allow="autoplay; encrypted-media"
-                allowFullScreen
-                title="karaoke-live-b"
-              />
-            )}
-            {/* ── YouTube error fallback overlay ── */}
-            {videoError && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 text-center z-10 rounded-2xl"
-                style={{ background: 'rgba(13,6,0,0.92)', border: '2px solid rgba(239,68,68,0.45)' }}>
-                <div className="text-4xl">⚠️</div>
-                <div className="text-lg font-black text-white leading-snug px-6">
-                  Questo video non può essere<br/>riprodotto nell'app
-                </div>
-                {videoError.title && (
-                  <div className="text-sm text-white/45 px-6">"{videoError.title}"</div>
-                )}
-                <div className="flex gap-3 flex-wrap justify-center px-4">
-                  <button onClick={retryLiveVideo}
-                    className="rounded-xl px-5 py-3 text-sm font-black text-black"
-                    style={{ background: '#4ade80', boxShadow: '0 0 20px rgba(74,222,128,0.5)' }}>
-                    🔄 Riprova
-                  </button>
-                  <button onClick={() => void post('/karaoke/open-voting')}
-                    className="rounded-xl px-5 py-3 text-sm font-black"
-                    style={{ background: `${KK}20`, border: `1px solid ${KK}50`, color: KK }}>
-                    ⭐ Salta e vota
-                  </button>
-                  <a href={`https://www.youtube.com/watch?v=${videoError.videoId}`}
-                    target="_blank" rel="noopener noreferrer"
-                    className="rounded-xl px-5 py-3 text-sm font-black text-white"
-                    style={{ background: '#FF0000', border: '1px solid rgba(255,0,0,0.5)' }}>
-                    ▶ Apri su YouTube
-                  </a>
-                  <button onClick={() => setVideoError(null)}
-                    className="rounded-xl px-5 py-3 text-sm font-black text-white/40"
-                    style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)' }}>
-                    ✕ Chiudi avviso
-                  </button>
-                </div>
-              </div>
-            )}
-            {/* Floating emoji reactions — hidden on PS4 */}
-            {!IS_PS4 && (
-            <div className="particle-layer absolute inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 1 }}>
-              <AnimatePresence>
-                {floatingEmojis.map(e => (
-                  <motion.div key={e.id}
-                    initial={{ y: '100%', opacity: 1, scale: 0.8 }}
-                    animate={{ y: '-120%', opacity: 0, scale: 1.2 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 2.5, ease: 'easeOut' }}
-                    className="absolute bottom-0 text-4xl"
-                    style={{ left: `${e.x}%` }}>
-                    {e.emoji}
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
-            )}
-          </div>
-        </div>
-
-        <div className="flex flex-[1] flex-col gap-3 min-w-[180px] max-w-[220px]">
-          <div className="rounded-xl p-3" style={{ background: `${KK}12`, border: `1px solid ${KK}30` }}>
-            <div className="text-xs uppercase tracking-widest mb-2" style={{ color: `${KK}88` }}>Tempo sessione</div>
-            <div className="text-display text-xl font-black tabular-nums" style={{ color: KK }}>{formatCountdown(remaining)}</div>
-          </div>
-          {waitingQueue.length > 0 && (
-            <div className="rounded-xl p-3 flex-1 overflow-hidden" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)' }}>
-              <div className="text-xs uppercase tracking-widest text-white/30 mb-2">Coda ({waitingQueue.length})</div>
-              <div className="space-y-2 overflow-y-auto max-h-40">
-                {waitingQueue.slice(0, 6).map((item, i) => {
-                  const isNext = i === 0;
-                  const itemReady = isNext && nextIsReady;
-                  return (
-                    <div key={item.id} className="flex items-center gap-2">
-                      <span className="text-xs text-white/20 w-3">{i + 1}</span>
-                      <div className="h-6 w-6 rounded-full flex items-center justify-center text-xs font-black text-black shrink-0"
-                        style={{ background: item.avatarColor }}>{item.nickname[0]?.toUpperCase()}</div>
-                      <span className="text-xs font-bold text-white/60 truncate flex-1">{item.nickname}</span>
-                      {isNext && (
-                        <span className="text-[9px] font-black shrink-0 rounded px-1 py-0.5"
-                          style={itemReady
-                            ? { background: 'rgba(34,197,94,0.2)', color: '#4ade80', border: '1px solid rgba(34,197,94,0.4)' }
-                            : { background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.25)', border: '1px solid rgba(255,255,255,0.1)' }}>
-                          {itemReady ? '🟢' : '⏳'}
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-          <div className="rounded-xl p-3 mt-auto" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
-            <div className="text-xs uppercase tracking-widest text-white/25 mb-2">Classifica</div>
-            {sortedResults.slice(0, 4).map((r, i) => (
-              <div key={r.queueItemId} className="flex items-center gap-2 py-1">
-                <span className="text-xs text-white/20 w-3">{i + 1}</span>
-                <span className="flex-1 text-xs font-bold text-white/60 truncate">{r.nickname}</span>
-                <span className="text-xs font-black tabular-nums" style={{ color: KK }}>{r.score}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+        )}
       </div>
     );
   }
