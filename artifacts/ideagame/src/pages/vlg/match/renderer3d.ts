@@ -32,12 +32,16 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
+import { clone as clonaConScheletro } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { ACROBAZIA, AEREO, BALL, PITCH, PLAYER, SUPER, TICK_HZ } from '../sim/constants.ts'
+import { coloriDi } from '../club.ts'
 import { clamp } from '../sim/math.ts'
 import { Particelle } from './particelle.ts'
 import type { Effetto, Posa, PosaGiocatore } from './regia.ts'
 import type { MotoreGrafico, OpzioniRender } from './motore.ts'
-import { creaCalciatore, type Officina, type Rig } from './calciatore.ts'
+import { creaCalciatore, CORPO, type Officina, type Rig } from './calciatore.ts'
 
 /** Ogni quanti fotogrammi si rifà il calcolo della folla: non serve a 60Hz. */
 const FOLLA_OGNI = 3
@@ -49,6 +53,20 @@ const FUOCO_DURATA = 1.3
 /** Ogni quanti metri se ne lascia una. */
 const FUOCO_PASSO = 0.42
 const BRACE = new THREE.Color()
+
+/** Un calciatore vero (modello 3D riggato) addosso a un giocatore. */
+interface AvatarGioc {
+  radice: THREE.Group
+  mixer: THREE.AnimationMixer
+  idle: THREE.AnimationAction
+  corsa: THREE.AnimationAction
+  tiro: THREE.AnimationAction
+  azione: THREE.AnimationAction
+  /** Orologio fino a cui dura il tiro in corso (0 = non sta tirando). */
+  tiroFino: number
+  /** Aveva la palla il fotogramma prima: serve a far scattare il tiro. */
+  avevaPalla: boolean
+}
 
 export class RendererStadio implements MotoreGrafico, Officina {
   private renderer: THREE.WebGLRenderer
@@ -64,6 +82,26 @@ export class RendererStadio implements MotoreGrafico, Officina {
   private veloCtx: CanvasRenderingContext2D
 
   private rig: Rig[] = []
+
+  /**
+   * L'AVATAR 3D riggato (modello vero, non il manichino procedurale).
+   *
+   * Per ora lo indossa un giocatore solo: quello che stai comandando. Il modello
+   * generato + riggato (Rodin) vive dentro `avatarRadice`, scalato ad altezza
+   * uomo e col mixer che fonde idle↔corsa secondo la velocità. Quando il
+   * comando passa a un altro giocatore, il manichino di quello precedente
+   * torna visibile. È il primo passo per sostituire tutti i manichini.
+   */
+  /** Il modello base, già scalato ad altezza uomo: si clona per ogni giocatore. */
+  private avatarBase: THREE.Group | null = null
+  private avatarClips: THREE.AnimationClip[] = []
+  /** Un avatar per giocatore (indice = id). Il portiere resta manichino. */
+  private avatars: (AvatarGioc | null)[] = []
+  /** Chi ha la palla in questo fotogramma: per far scattare il tiro. */
+  private portatoreCorrente = -1
+  /** Correzione di rotazione del modello (il suo davanti guarda +Z). */
+  private readonly AVATAR_GIRO = 0
+
   private palla: THREE.Mesh
   private alonePalla: THREE.Sprite
   private lampoMesh: THREE.Mesh
@@ -72,6 +110,11 @@ export class RendererStadio implements MotoreGrafico, Officina {
   /** Corpi e teste della folla: stessa trasformazione, colori diversi. */
   private corpiFolla: THREE.InstancedMesh | null = null
   private testeFolla: THREE.InstancedMesh | null = null
+  /** Due pose del tifoso: braccia lungo i fianchi e braccia alzate a V. Sul gol
+   * si scambia la geometria dell'InstancedMesh e tutti alzano le mani. */
+  private corpoGiu: THREE.BufferGeometry | null = null
+  private corpoSu: THREE.BufferGeometry | null = null
+  private bracciaAlzate = false
   private postiFolla = new Float32Array(0)
   private festa = 0
   private contaFotogrammi = 0
@@ -139,20 +182,22 @@ export class RendererStadio implements MotoreGrafico, Officina {
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFShadowMap
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
-    this.renderer.toneMappingExposure = 1.02
+    this.renderer.toneMappingExposure = 1.3
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
 
-    this.scena.fog = new THREE.Fog(0x06101b, 46, 140)
+    // Foschia CHIARA di giornata: azzurro-latte spinto lontano, così non ingrigisce
+    // il campo ma dà solo aria luminosa sul fondo. (Prima era una notte cupa.)
+    this.scena.fog = new THREE.Fog(0xdfeefb, 85, 230)
 
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.4, 300)
     this.camera.position.set(-PITCH.halfLength - 10, 9, 0)
 
-    // Luce NOTTURNA da stadio: un cielo freddo e basso che riempie appena le
-    // ombre, più un faro bianco-azzurro dall'alto che le disegna nette. Il
-    // contrasto (poco riempimento, molta chiave) è ciò che dà l'aria da diretta
-    // notturna invece del mezzogiorno piatto.
-    this.scena.add(new THREE.HemisphereLight(0x9ebde6, 0x0e1a13, 0.68))
-    const sole = new THREE.DirectionalLight(0xeaf2ff, 1.7)
+    // Luce di MEZZOGIORNO CELESTIALE: cielo azzurro luminoso che riempie
+    // generosamente le ombre, rimbalzo caldo dell'erba da terra, più un sole
+    // caldo e forte dall'alto. Tanto riempimento + chiave calda = l'aria chiara
+    // e "paradiso" di una partita in pieno giorno (non la notte cupa di prima).
+    this.scena.add(new THREE.HemisphereLight(0xeaf6ff, 0x8a9a6a, 1.45))
+    const sole = new THREE.DirectionalLight(0xfff4e2, 2.7)
     sole.position.set(-14, 30, 12)
     sole.castShadow = true
     sole.shadow.mapSize.set(1024, 1024)
@@ -174,6 +219,7 @@ export class RendererStadio implements MotoreGrafico, Officina {
     this.costruisciPorte()
     this.costruisciTribune()
     this.costruisciFolla()
+    this.caricaAvatar()
 
     this.palla = this.costruisciPalla()
     this.scena.add(this.palla)
@@ -240,7 +286,9 @@ export class RendererStadio implements MotoreGrafico, Officina {
     // poi l'OutputPass applica il tone-map ACES e lo spazio colore in uscita.
     // Soglia alta (0.9): brillano solo i pixel davvero luminosi, non tutto il campo.
     const rp = new RenderPass(this.scena, this.camera)
-    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.6, 0.55, 0.9)
+    // Soglia ALTA: brilla solo ciò che è davvero sovraesposto (cielo, sole), non
+    // i bianchi solo illuminati come i pali della porta. Prima la porta "bruciava".
+    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.5, 0.5, 1.15)
     const out = new OutputPass()
     const comp = new EffectComposer(this.renderer)
     comp.addPass(rp)
@@ -266,11 +314,13 @@ export class RendererStadio implements MotoreGrafico, Officina {
     c.width = 4
     c.height = 256
     const x = c.getContext('2d')!
+    // Cielo di giorno: azzurro pieno in alto che schiarisce verso un orizzonte
+    // bianco-caldo e luminoso. (Prima era un cielo notturno quasi nero.)
     const g = x.createLinearGradient(0, 0, 0, 256)
-    g.addColorStop(0, '#050a12')
-    g.addColorStop(0.55, '#0e2033')
-    g.addColorStop(0.82, '#1b3a50')
-    g.addColorStop(1, '#28506a')
+    g.addColorStop(0, '#4f93d6')
+    g.addColorStop(0.5, '#8cc0ea')
+    g.addColorStop(0.82, '#cfe6f6')
+    g.addColorStop(1, '#f3f7fb')
     x.fillStyle = g
     x.fillRect(0, 0, 4, 256)
 
@@ -301,6 +351,124 @@ export class RendererStadio implements MotoreGrafico, Officina {
       undefined,
       () => pmrem.dispose(),
     )
+  }
+
+  /**
+   * Carica il calciatore 3D vero (modello generato + riggato) e prepara il
+   * mixer. È asincrono: finché non è pronto, tutti restano manichini. Se il file
+   * manca non succede niente. Clip attese: idle (human_000093), sprint
+   * (human_000118), tiro (human_000076).
+   */
+  private caricaAvatar(): void {
+    // Il modello è compresso con Draco: senza il decoder il GLB non si apre.
+    const draco = new DRACOLoader()
+    draco.setDecoderPath(`${import.meta.env.BASE_URL}vlg/draco/`)
+    const loader = new GLTFLoader()
+    loader.setDRACOLoader(draco)
+    loader.load(
+      `${import.meta.env.BASE_URL}vlg/calciatore_rig.glb`,
+      (gltf) => {
+        const modello = gltf.scene
+        modello.traverse((n) => {
+          if ((n as THREE.Mesh).isMesh) {
+            n.castShadow = true
+            ;(n as THREE.Mesh).frustumCulled = false
+          }
+        })
+        // Scala ad altezza uomo (≈ testaY + testa). Si misura dopo un update,
+        // perché uno skinned mesh in bind pose dà una scatola fuorviante.
+        modello.updateWorldMatrix(true, true)
+        const box = new THREE.Box3().setFromObject(modello)
+        const h = box.getSize(new THREE.Vector3()).y || 1.8
+        const s = (CORPO.testaY + CORPO.testaR + 0.03) / h
+        modello.scale.setScalar(s)
+        modello.position.set(
+          -box.getCenter(new THREE.Vector3()).x * s,
+          -box.min.y * s,
+          -box.getCenter(new THREE.Vector3()).z * s,
+        )
+
+        // Il modello base NON entra in scena: è lo stampo da cui si clona un
+        // avatar per ogni giocatore (geometria e texture restano condivise).
+        const base = new THREE.Group()
+        base.add(modello)
+        this.avatarBase = base
+        this.avatarClips = gltf.animations || []
+      },
+      undefined,
+      () => {
+        /* senza file, restano i manichini */
+      },
+    )
+  }
+
+  /**
+   * Veste un giocatore col modello vero: clona lo stampo (scheletro compreso),
+   * tinge la maglia col colore del club e prepara idle/corsa/tiro.
+   */
+  private costruisciAvatar(g: PosaGiocatore): AvatarGioc {
+    const radice = clonaConScheletro(this.avatarBase!) as THREE.Group
+    const club = new THREE.Color(coloriDi(g.squadraReale).primo).convertSRGBToLinear()
+    radice.traverse((n) => {
+      const mesh = n as THREE.Mesh
+      if (mesh.isMesh && mesh.material) {
+        // Materiale per-giocatore (le texture restano condivise), così ognuno
+        // può avere la sua tinta senza duplicare le immagini.
+        const mat = (mesh.material as THREE.Material).clone() as THREE.MeshStandardMaterial
+        this.tingiMaglia(mat, club)
+        mesh.material = mat
+      }
+    })
+    this.scena.add(radice)
+
+    const clips = this.avatarClips
+    const mixer = new THREE.AnimationMixer(radice)
+    const trova = (re: RegExp, i: number) =>
+      clips.find((c) => re.test(c.name)) || clips[i] || clips[0]!
+    const idle = mixer.clipAction(trova(/093|idle/i, 1))
+    const corsa = mixer.clipAction(trova(/118|sprint|run|cors/i, 2))
+    const tiro = mixer.clipAction(trova(/076|kick|tiro/i, 0))
+    tiro.setLoop(THREE.LoopOnce, 1)
+    tiro.clampWhenFinished = true
+    tiro.timeScale = 2.3
+    idle.play()
+    return { radice, mixer, idle, corsa, tiro, azione: idle, tiroFino: 0, avevaPalla: false }
+  }
+
+  /**
+   * Il completo è un'unica texture (pelle + maglia + scarpe insieme): non si può
+   * colorare per materiale. Allora in shader si trova il BLU della maglia e lo si
+   * ruota verso il colore del club, lasciando intatti pelle e bordi bianchi.
+   */
+  private tingiMaglia(mat: THREE.MeshStandardMaterial, club: THREE.Color): void {
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uClub = { value: club }
+      shader.fragmentShader =
+        'uniform vec3 uClub;\n' +
+        shader.fragmentShader.replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          {
+            float bluDom = clamp((diffuseColor.b - max(diffuseColor.r, diffuseColor.g)) * 4.5, 0.0, 1.0);
+            float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+            vec3 tinta = uClub * clamp(lum * 1.9, 0.0, 1.0);
+            diffuseColor.rgb = mix(diffuseColor.rgb, tinta, bluDom);
+          }`,
+        )
+    }
+    mat.customProgramCacheKey = () => 'vlg-tingi-maglia'
+    mat.needsUpdate = true
+  }
+
+  /** Fonde un avatar verso l'azione giusta con una dissolvenza corta. */
+  private avatarVai(av: AvatarGioc, nuova: THREE.AnimationAction): void {
+    if (nuova === av.azione) return
+    nuova.reset()
+    nuova.enabled = true
+    nuova.setEffectiveWeight(1)
+    nuova.play()
+    av.azione.crossFadeTo(nuova, 0.18, false)
+    av.azione = nuova
   }
 
   private costruisciCampo(): void {
@@ -420,7 +588,7 @@ export class RendererStadio implements MotoreGrafico, Officina {
   }
 
   private costruisciPorte(): void {
-    const bianco = this.tieni(new THREE.MeshStandardMaterial({ color: 0xf2f5f2, roughness: 0.4 }))
+    const bianco = this.tieni(new THREE.MeshStandardMaterial({ color: 0xccd2cc, roughness: 0.55 }))
     const g = PITCH.goalHalfWidth
     const h = PITCH.goalHeight
     const prof = 1.5
@@ -587,8 +755,10 @@ export class RendererStadio implements MotoreGrafico, Officina {
     this.postiFolla = new Float32Array(posti)
     const quanti = posti.length / 4
 
+    this.corpoGiu = this.tieni(corpoDiTifoso(false))
+    this.corpoSu = this.tieni(corpoDiTifoso(true))
     this.corpiFolla = new THREE.InstancedMesh(
-      this.tieni(corpoDiTifoso()),
+      this.corpoGiu,
       this.tieni(new THREE.MeshLambertMaterial()),
       quanti,
     )
@@ -616,6 +786,13 @@ export class RendererStadio implements MotoreGrafico, Officina {
     const teste = this.testeFolla
     if (!corpi || !teste) return
 
+    // Sul gol tutta la folla alza le braccia: si scambia la geometria dei corpi.
+    const vuoiSu = this.festa > 0.3
+    if (vuoiSu !== this.bracciaAlzate && this.corpoSu && this.corpoGiu) {
+      corpi.geometry = vuoiSu ? this.corpoSu : this.corpoGiu
+      this.bracciaAlzate = vuoiSu
+    }
+
     const p = this.postiFolla
     const quanti = p.length / 4
     this.tmp.scale.setScalar(1)
@@ -628,7 +805,7 @@ export class RendererStadio implements MotoreGrafico, Officina {
       const salto =
         Math.sin(this.orologio * 1.7 + fase) * 0.025 +
         (this.festa > 0
-          ? Math.max(0, Math.sin(this.orologio * 9 + fase)) * this.festa * 0.34
+          ? Math.max(0, Math.sin(this.orologio * 9 + fase)) * this.festa * 0.46
           : 0)
 
       this.tmp.position.set(x, y + salto, z)
@@ -758,6 +935,9 @@ export class RendererStadio implements MotoreGrafico, Officina {
     this.lampo = Math.max(0, this.lampo - dt * 2.4)
     this.festa = Math.max(0, this.festa - dt * 0.22)
 
+    // Chi ha la palla ora: serve a far scattare il tiro dell'avatar giusto
+    // dentro aggiornaRig (ogni avatar fa avanzare il proprio mixer lì).
+    this.portatoreCorrente = posa.portatore
     for (const g of posa.giocatori) this.aggiornaRig(g, dt, opz)
 
     this.palla.position.set(posa.bx, BALL.radius + posa.bz, posa.by)
@@ -885,6 +1065,45 @@ export class RendererStadio implements MotoreGrafico, Officina {
     if (mio) {
       r.freccia.position.y = 2.25 + Math.sin(this.orologio * 4.5) * 0.08
       r.freccia.rotation.y = this.orologio * 1.6
+    }
+
+    // AVATAR 3D vero per OGNI giocatore di movimento (il portiere resta
+    // manichino: ha il tuffo, che il modello non sa ancora fare). Nascondo solo
+    // il corpo procedurale; freccia e cerchio-squadra restano.
+    // Avatar 3D vero per TUTTI (portiere compreso), ma SOLO nel gioco normale e
+    // nello scatto: per tuffo, contrasto, rovesciata, esultanza & co. torna il
+    // manichino, che quelle mosse le sa fare (il modello no). Così il portiere è
+    // un giocatore vero quando sta in piedi e si tuffa bene quando para.
+    const speciale = g.stato !== 'normale' && g.stato !== 'scatto'
+    const puoAvatar = !!this.avatarBase && !speciale
+    r.corpo.visible = !puoAvatar
+    const esistente = this.avatars[g.id]
+    if (puoAvatar) {
+      let av = esistente
+      if (!av) {
+        av = this.costruisciAvatar(g)
+        this.avatars[g.id] = av
+      }
+      av.radice.visible = true
+      av.radice.position.set(g.x, salto, g.y)
+      av.radice.rotation.y = Math.PI / 2 - g.angolo + this.AVATAR_GIRO
+      // Il tiro scatta nel momento in cui il giocatore perde la palla: l'ha
+      // appena calciata. Dura un lampo, poi torna a idle o corsa.
+      const hoPalla = this.portatoreCorrente === g.id
+      if (av.avevaPalla && !hoPalla && this.orologio >= av.tiroFino) {
+        av.tiro.reset().play()
+        av.azione.crossFadeTo(av.tiro, 0.08, false)
+        av.azione = av.tiro
+        av.tiroFino = this.orologio + 0.42
+      }
+      av.avevaPalla = hoPalla
+      if (this.orologio >= av.tiroFino) {
+        this.avatarVai(av, velocita > 0.8 ? av.corsa : av.idle)
+      }
+      av.mixer.update(dt)
+    } else if (esistente) {
+      esistente.radice.visible = false
+      esistente.avevaPalla = this.portatoreCorrente === g.id
     }
   }
 
@@ -1264,17 +1483,33 @@ function gradino(g: number): { X: number; Z: number; alto: number } {
 }
 
 /** Un tifoso: busto e due braccia, fusi in una geometria sola da istanziare. */
-function corpoDiTifoso(): THREE.BufferGeometry {
-  const busto = new THREE.BoxGeometry(0.3, 0.56, 0.22)
-  busto.translate(0, 0.28, 0)
-  const sinistro = new THREE.BoxGeometry(0.085, 0.44, 0.085)
-  sinistro.translate(-0.19, 0.3, 0)
-  const destro = new THREE.BoxGeometry(0.085, 0.44, 0.085)
-  destro.translate(0.19, 0.3, 0)
-  const insieme = mergeGeometries([busto, sinistro, destro], false)
-  busto.dispose()
-  sinistro.dispose()
-  destro.dispose()
+/**
+ * Il corpo di un tifoso: busto + due braccia. Con `alzate` le braccia salgono a
+ * V sopra la testa — è la posa dell'esultanza, che sul gol sostituisce quella a
+ * riposo per tutta la folla insieme.
+ */
+function corpoDiTifoso(alzate = false): THREE.BufferGeometry {
+  const parti: THREE.BufferGeometry[] = []
+  const busto = new THREE.BoxGeometry(0.3, 0.5, 0.22)
+  busto.translate(0, 0.27, 0)
+  parti.push(busto)
+
+  for (const lato of [-1, 1] as const) {
+    const braccio = new THREE.BoxGeometry(0.095, 0.4, 0.095)
+    if (alzate) {
+      // Base del braccio all'origine (spalla), poi lo inclino verso l'alto-fuori
+      // e lo attacco alla spalla: due braccia a V sopra il busto.
+      braccio.translate(0, 0.2, 0)
+      braccio.rotateZ(lato * -0.95)
+      braccio.translate(lato * 0.17, 0.46, 0)
+    } else {
+      braccio.translate(lato * 0.21, 0.25, 0)
+    }
+    parti.push(braccio)
+  }
+
+  const insieme = mergeGeometries(parti, false)
+  for (const p of parti) p.dispose()
   return insieme ?? new THREE.BoxGeometry(0.3, 0.56, 0.22)
 }
 
