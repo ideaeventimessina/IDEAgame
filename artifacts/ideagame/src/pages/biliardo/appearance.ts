@@ -60,6 +60,17 @@ function isStripe(numero: number): boolean {
   return numero >= 9 && numero <= 15;
 }
 
+/** Schiarisce (amount>0) o scurisce (amount<0) un colore esadecimale. */
+function shade(hex: string, amount: number): string {
+  const h = hex.replace('#', '');
+  const n = parseInt(h.length === 3 ? h.replace(/(.)/g, '$1$1') : h, 16);
+  const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
+  const r = clamp(((n >> 16) & 255) + 255 * amount);
+  const g = clamp(((n >> 8) & 255) + 255 * amount);
+  const b = clamp((n & 255) + 255 * amount);
+  return `rgb(${r},${g},${b})`;
+}
+
 /**
  * Genera la texture equirettangolare (512x256) di una pallina numerata.
  * `numero` 0 = bianca (nessun decal). 1..15 = palle oggetto.
@@ -87,31 +98,48 @@ export function ballTexture(numero: number): THREE.CanvasTexture {
   const stripe = isStripe(numero);
 
   if (stripe) {
-    // sfera bianca con fascia colorata sull'equatore
-    ctx.fillStyle = "#f6f1e3";
+    // sfera bianca con FASCIA colorata sull'equatore (poli bianchi). Bordi netti,
+    // proporzione da biliardo vero (~1/3 centrale), con un filo di sfumatura ai
+    // bordi della fascia per non sembrare un adesivo piatto.
+    ctx.fillStyle = "#f4efe0";
     ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = col;
-    // la fascia copre le righe centrali (poli bianchi)
-    ctx.fillRect(0, H * 0.3, W, H * 0.4);
+    const y0 = H * 0.34, y1 = H * 0.66;
+    const g = ctx.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, shade(col, -0.12));
+    g.addColorStop(0.5, col);
+    g.addColorStop(1, shade(col, -0.18));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, y0, W, y1 - y0);
   } else {
-    // liscia (o 8): colore pieno
-    ctx.fillStyle = col;
+    // liscia (o 8): colore pieno con leggerissima sfumatura verticale (volume)
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, shade(col, 0.1));
+    g.addColorStop(0.5, col);
+    g.addColorStop(1, shade(col, -0.16));
+    ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
   }
 
-  // due dischi bianchi col numero, a 1/4 e 3/4 della circonferenza (fronte/retro)
+  // due dischi bianchi col numero (fronte/retro). Cerchio netto con un sottile
+  // anello d'ombra = pastiglia incassata, non adesivo appiccicato.
   const drawNumberDisc = (cx: number) => {
     const cy = H / 2;
-    const r = 44;
+    const r = 50;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0,0,0,0.16)";
+    ctx.fill();
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = "#f6f1e3";
+    ctx.fillStyle = "#f7f2e6";
     ctx.fill();
-    ctx.fillStyle = "#1a1a1a";
-    ctx.font = "bold 52px 'Outfit', system-ui, sans-serif";
+    ctx.fillStyle = "#15130f";
+    ctx.font = "900 56px 'Outfit', system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(String(numero), cx, cy + 3);
+    ctx.fillText(String(numero), cx, cy + 4);
+    ctx.restore();
   };
   drawNumberDisc(W * 0.25);
   drawNumberDisc(W * 0.75);

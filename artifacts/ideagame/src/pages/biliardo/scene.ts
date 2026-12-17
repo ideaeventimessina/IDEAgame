@@ -46,6 +46,7 @@ export interface Scene3D {
   ballMeshes: Map<number, THREE.Mesh>;
   cueStick: THREE.Group;
   aimLine: THREE.Line;
+  cueLine: THREE.Line;
   ghostBall: THREE.Mesh;
   /** Posizioni 3D delle 6 buche (centro bocca). */
   pocketsWorld: THREE.Vector3[];
@@ -92,23 +93,34 @@ export function createScene3D(
     (hall) => {
       hall.mapping = THREE.EquirectangularReflectionMapping;
       hall.colorSpace = THREE.SRGBColorSpace;
+      // La sala serve SOLO come ambiente (riflessi veri su palline/oro). Lo SFONDO
+      // resta il velluto verde del mockup: vista a picco pulita, non il pub dietro.
       scene.environment = pmrem.fromEquirectangular(hall).texture;
-      scene.background = hall; // la sala calda visibile dietro il tavolo
-      scene.backgroundBlurriness = 0.22; // un filo sfocata: profondità, il tavolo resta protagonista
-      scene.backgroundIntensity = 0.85;
     },
   );
 
   // ── Camera ────────────────────────────────────────────────────────────────
   // IN PARTITA: perpendicolare al tavolo (a picco), come 8 Ball Pool su monitor
   // touch. L'asse lungo del tavolo (x, 10 unità) orizzontale → up lungo -Z.
-  // Il tavolo misura 10×5; a y≈8.2 con fov 42° su 16:9 ci sta tutto con margine.
+  // Il tavolo-mockup misura TABLE_PLANE_W×TABLE_PLANE_H in mondo; la telecamera a
+  // picco calcola l'altezza che lo fa entrare TUTTO (sponde corte comprese) a
+  // QUALUNQUE aspect del riquadro → niente più bordi tagliati su schermi non-16:9.
+  const TABLE_PLANE_W = 1536 * (9.32 / 1355); // ≈10.56 (larghezza mockup in mondo)
+  const TABLE_PLANE_H = 1024 * (9.32 / 1355); // ≈7.04 (altezza mockup in mondo)
   const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.05, 100);
   camera.up.set(0, 0, -1);
-  const gameCameraPose = () => ({
-    pos: new THREE.Vector3(0, 8.9, 0),
-    target: new THREE.Vector3(0, 0, 0),
-  });
+  const gameCameraPose = () => {
+    const halfFov = THREE.MathUtils.degToRad(camera.fov) / 2;
+    const aspect = camera.aspect || 16 / 9;
+    const margin = 1.05; // un filo d'aria attorno al tavolo
+    const t = 2 * Math.tan(halfFov);
+    const yForH = (TABLE_PLANE_H * margin) / t;        // per far entrare l'altezza
+    const yForW = (TABLE_PLANE_W * margin) / aspect / t; // per far entrare la larghezza
+    return {
+      pos: new THREE.Vector3(0, Math.max(yForH, yForW), 0),
+      target: new THREE.Vector3(0, 0, 0),
+    };
+  };
   const pose = gameCameraPose();
   camera.position.copy(pose.pos);
   camera.lookAt(pose.target);
@@ -316,6 +328,36 @@ export function createScene3D(
     addCushion(x, 0, railThick, 2 * noseZ - pocketGapW);
   }
 
+  // ── GANASCE angolate: a ogni bocca le sponde si aprono a imbuto verso il foro.
+  // Agli angoli = canale diagonale a 45°; ai lati = una V. Danno alla buca la
+  // forma vera "da sala", non due teste tozze con un buco in mezzo.
+  const SQ = Math.SQRT1_2; // cos45 = sin45
+  const jawLen = pocketGapW * 0.8;
+  const addJaw = (ix: number, iz: number, dx: number, dz: number) => {
+    // ix,iz = estremo INTERNO (attaccato alla testa della sponda); dx,dz = verso
+    const jaw = new THREE.Mesh(
+      new THREE.BoxGeometry(jawLen, cushionH, railThick * 0.95),
+      cushionMat,
+    );
+    jaw.position.set(ix + dx * jawLen * 0.5, cushionH / 2, iz + dz * jawLen * 0.5);
+    jaw.rotation.y = Math.atan2(-dz, dx);
+    jaw.castShadow = true;
+    jaw.receiveShadow = true;
+    tableGroup.add(jaw);
+  };
+  // buche d'angolo: due ganasce parallele lungo la diagonale (sx,sz)
+  for (const sx of [-1, 1] as const) {
+    for (const sz of [-1, 1] as const) {
+      addJaw(sx * (noseX - pocketGapW / 2), sz * noseZ, sx * SQ, sz * SQ); // testa sponda lunga
+      addJaw(sx * noseX, sz * (noseZ - pocketGapW / 2), sx * SQ, sz * SQ); // testa sponda corta
+    }
+  }
+  // buche centrali (lato lungo, x≈0): due ganasce a V che si aprono verso il campo
+  for (const sz of [-1, 1] as const) {
+    addJaw(-pocketGapW / 2, sz * noseZ, -SQ, sz * SQ);
+    addJaw(pocketGapW / 2, sz * noseZ, SQ, sz * SQ);
+  }
+
   // ── Buche + rete ────────────────────────────────────────────────────────
   const pocketsWorld: THREE.Vector3[] = [];
   const pocketMat = new THREE.MeshStandardMaterial({
@@ -329,26 +371,94 @@ export function createScene3D(
     metalness: 0.2,
     side: THREE.DoubleSide,
   });
-  const pocketRW = POCKET_R * WORLD_SCALE * BUCA_MUL; // foro visivo = cattura (BUCA_MUL)
+  const pocketRW = POCKET_R * WORLD_SCALE * BUCA_MUL; // raggio di CATTURA (fisica)
+  const holeRW = pocketRW * 1.08; // foro visivo ~ cattura (pulito, non gigante)
+  // CUOIO della buca: bordo in rilievo (toro schiacciato) che incornicia il foro
+  // e COPRE le teste tozze delle sponde → la buca sembra vera, non un adesivo
+  // nero piatto sul feltro (feedback: "sembrano adesivi").
+  const leatherMat = new THREE.MeshStandardMaterial({
+    color: 0x17100a,
+    roughness: 0.5,
+    metalness: 0.08,
+    envMapIntensity: 0.7,
+  });
+  const linerMat = new THREE.MeshStandardMaterial({ color: 0x040404, roughness: 1 });
   for (const p of pockets()) {
     const w = toWorld(p.x, p.y, 0);
     pocketsWorld.push(w.clone());
-    // bocca scura
-    const mouth = new THREE.Mesh(
-      new THREE.CircleGeometry(pocketRW * 0.92, 24),
-      pocketMat,
+    // anello di cuoio in rilievo (il "bumper" della buca): preso dalla luce della
+    // sala, dà un filo di lucido in cima → legge come pelle, non come disco piatto
+    const cap = new THREE.Mesh(
+      new THREE.TorusGeometry(holeRW * 0.98, holeRW * 0.46, 16, 30),
+      leatherMat,
     );
-    mouth.rotation.x = -Math.PI / 2;
-    mouth.position.set(w.x, 0.02, w.z);
-    pocketMarkers.add(mouth);
-    // rete (cono rovescio sotto il piano)
+    cap.rotation.x = Math.PI / 2;
+    cap.position.set(w.x, cushionH * 0.42, w.z);
+    cap.castShadow = true;
+    cap.receiveShadow = true;
+    pocketMarkers.add(cap);
+    // foro scuro netto, appena sotto il bordo del cuoio
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(holeRW * 1.02, 32), pocketMat);
+    hole.rotation.x = -Math.PI / 2;
+    hole.position.set(w.x, cushionH * 0.18, w.z);
+    pocketMarkers.add(hole);
+    // gola verticale sotto il foro (profondità)
+    const liner = new THREE.Mesh(
+      new THREE.CylinderGeometry(holeRW * 1.02, holeRW * 0.72, BALL_R_W * 2.4, 24, 1, true),
+      linerMat,
+    );
+    liner.position.set(w.x, cushionH * 0.18 - BALL_R_W * 1.2, w.z);
+    pocketMarkers.add(liner);
+    // sacca (cono sotto il piano)
     const net = new THREE.Mesh(
-      new THREE.ConeGeometry(pocketRW * 0.95, pocketRW * 2.0, 16, 1, true),
+      new THREE.ConeGeometry(holeRW * 0.95, pocketRW * 2.4, 18, 1, true),
       netMat,
     );
-    net.position.set(w.x, -pocketRW, w.z);
+    net.position.set(w.x, cushionH * 0.18 - BALL_R_W * 2.6, w.z);
     pocketMarkers.add(net);
   }
+
+  // ── TAVOLO = IL MOCKUP (mockup-replica) ─────────────────────────────────────
+  // Il tavolo È il mockup fotoreale public/biliardo/tavolo.png usato come piano-
+  // texture. Nascondo TUTTA la geometria procedurale qui sopra (feltro, sponde,
+  // ganasce, buche, legno, oro): la "pittura" è il tavolo, il 3D vivo (palline,
+  // stecca, mira, ombre) ci sta SOPRA. La scala è calibrata sulle 6 buche del
+  // mockup (misurate: |dx|≈595.75px→|x|=4.66, |dy|≈416.75px→|z|=2.16 su 1536×1024)
+  // = le 6 buche della fisica → cattura e grafica coincidono al pixel.
+  tableGroup.visible = false;
+  pocketMarkers.visible = false;
+  const mockGroup = new THREE.Group();
+  scene.add(mockGroup);
+  const MOCK_W = 1536, MOCK_H = 1024;
+  // Misure della SUPERFICIE DI GIOCO nel mockup (px) e del CAMPO FISICO (mondo).
+  const PLAY_W_PX = 1355, PLAY_H_PX = 662; // 2.05:1 (tavolo ~2:1)
+  const PLAY_CX = 767, PLAY_CY = 491;      // centro superficie di gioco
+  const NOSE_W = 2 * 4.66;                  // larghezza campo fisico (sponde) = 9.32
+  // SCALA UNIFORME (uguale su X e Z) → il mockup NON si schiaccia. Aggancio la
+  // larghezza di gioco al campo fisico; l'immagine resta nelle sue proporzioni 3:2.
+  const MK = NOSE_W / PLAY_W_PX;
+  void PLAY_H_PX;
+  const mockImg = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}biliardo/tavolo.png`);
+  mockImg.colorSpace = THREE.SRGBColorSpace;
+  mockImg.anisotropy = 16;
+  const mockTop = new THREE.Mesh(
+    new THREE.PlaneGeometry(MOCK_W * MK, MOCK_H * MK),
+    new THREE.MeshBasicMaterial({ map: mockImg }), // non illuminato: resa = mockup
+  );
+  mockTop.rotation.x = -Math.PI / 2;
+  mockTop.position.set((MOCK_W / 2 - PLAY_CX) * MK, 0, (MOCK_H / 2 - PLAY_CY) * MK);
+  mockGroup.add(mockTop);
+  // piano cattura-ombre: appoggia le ombre delle bilie sul panno del mockup
+  const mockShadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(MOCK_W * MK, MOCK_H * MK),
+    new THREE.ShadowMaterial({ opacity: 0.3 }),
+  );
+  mockShadow.rotation.x = -Math.PI / 2;
+  mockShadow.position.y = 0.004;
+  mockShadow.receiveShadow = true;
+  mockGroup.add(mockShadow);
+  // sfondo = velluto verde scuro del mockup (attorno al tavolo nella vista a picco)
+  scene.background = new THREE.Color(0x12241a);
 
   // ── Palline ────────────────────────────────────────────────────────────────
   const ballMeshes = new Map<number, THREE.Mesh>();
@@ -356,11 +466,11 @@ export function createScene3D(
   for (let n = 0; n <= 15; n++) {
     const mat = new THREE.MeshPhysicalMaterial({
       map: ballTexture(n),
-      roughness: 0.12,
+      roughness: 0.08,
       metalness: 0.0,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
-      envMapIntensity: 1.1,
+      clearcoatRoughness: 0.04,
+      envMapIntensity: 1.6,
     });
     const mesh = new THREE.Mesh(ballGeo, mat);
     mesh.castShadow = true;
@@ -375,18 +485,36 @@ export function createScene3D(
   const cueStick = buildCueStick();
   scene.add(cueStick);
 
-  // ── Linea di mira + pallina fantasma ──────────────────────────────────────
-  const aimMat = new THREE.LineBasicMaterial({
+  // ── Linee di mira ──────────────────────────────────────────────────────────
+  // BIANCA (il "pallino") → linea TRATTEGGIATA: dove andrà la biglia bianca.
+  const cueMat = new THREE.LineDashedMaterial({
     color: 0xffffff,
     transparent: true,
-    opacity: 0.55,
+    opacity: 0.85,
+    dashSize: BALL_R_W * 0.9,
+    gapSize: BALL_R_W * 0.7,
+  });
+  const cueGeom = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(),
+    new THREE.Vector3(),
+  ]);
+  const cueLine = new THREE.Line(cueGeom, cueMat);
+  cueLine.renderOrder = 10;
+  cueLine.visible = false;
+  scene.add(cueLine);
+
+  // COLPITA (la palla che sto per colpire) → linea CONTINUA: dove andrà lei.
+  const aimMat = new THREE.LineBasicMaterial({
+    color: 0xffe08a,
+    transparent: true,
+    opacity: 0.92,
   });
   const aimGeom = new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(),
     new THREE.Vector3(),
   ]);
   const aimLine = new THREE.Line(aimGeom, aimMat);
-  aimLine.renderOrder = 10;
+  aimLine.renderOrder = 11;
   scene.add(aimLine);
 
   const ghostBall = new THREE.Mesh(
@@ -427,6 +555,12 @@ export function createScene3D(
     const hh = Math.max(1, Math.floor(h));
     camera.aspect = ww / hh;
     camera.updateProjectionMatrix();
+    // riadatta l'altezza della camera al nuovo aspect, così il tavolo intero
+    // (sponde corte comprese) resta sempre inquadrato. La moviola, se attiva,
+    // riprende il controllo al frame successivo.
+    const gp = gameCameraPose();
+    camera.position.copy(gp.pos);
+    camera.lookAt(gp.target);
     renderer.setSize(ww, hh, true);
     composer.setSize(ww, hh);
     bloom.setSize(ww, hh);
@@ -457,6 +591,7 @@ export function createScene3D(
     ballMeshes,
     cueStick,
     aimLine,
+    cueLine,
     ghostBall,
     pocketsWorld,
     toWorld,

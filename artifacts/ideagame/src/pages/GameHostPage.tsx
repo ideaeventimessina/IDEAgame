@@ -25,12 +25,15 @@ import { ricordaHostHome } from '@/lib/gettoni';
 
 const BG = `${import.meta.env.BASE_URL}home-orbita-bg.png`;
 
-type Tipo = 'home-session' | 'wizard' | 'gestione' | 'in-arrivo';
+type Tipo = 'home-session' | 'wizard' | 'gestione' | 'diretto' | 'in-arrivo';
 
 function tipoDi(g: GiocoOrbita): Tipo {
   if (g.stato === 'in-arrivo') return 'in-arrivo';
   if (g.slug === 'serata-live') return 'wizard';
   if (g.rotta && g.rotta.startsWith('/gestione')) return 'gestione';
+  // Giochi single-device (VLG, Biliardo, Sport Arena): la bolla apre dritto il
+  // gioco sulla sua rotta, senza creare una sessione di gruppo.
+  if (g.rotta) return 'diretto';
   return 'home-session';
 }
 
@@ -194,6 +197,13 @@ export default function GameHostPage() {
             <>
               <div style={{ fontSize: 13, opacity: 0.62 }}>Apri la regìa dedicata per avviare e gestire i tavoli.</div>
               {CTA(`Apri ${gioco.nome}`, () => navigate(gioco.rotta!))}
+            </>
+          )}
+
+          {tipo === 'diretto' && gioco.rotta && (
+            <>
+              <div style={{ fontSize: 13, opacity: 0.62 }}>Un solo dispositivo: parte subito, si gioca a schermo.</div>
+              {CTA(`Gioca · ${gioco.nome}`, () => navigate(gioco.rotta!))}
             </>
           )}
 

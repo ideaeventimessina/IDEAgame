@@ -140,7 +140,8 @@ function RootRoute() {
   const isProjector = !!params.get('e');
   if (isProjector) return <Hub />;
   if (typeof window !== 'undefined') {
-    window.location.replace('/home-v4');
+    // Porta d'ingresso del sito: la NUOVA home planetario (Jonny al centro).
+    window.location.replace('/home-orbita');
   }
   return null;
 }

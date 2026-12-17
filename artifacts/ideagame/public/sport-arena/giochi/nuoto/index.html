@@ -133,6 +133,10 @@ canvas{display:block;touch-action:none}
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from '/sport-arena/vendor/three/jsm/loaders/GLTFLoader.js';
+import { EffectComposer } from '/sport-arena/vendor/three/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from '/sport-arena/vendor/three/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from '/sport-arena/vendor/three/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from '/sport-arena/vendor/three/jsm/postprocessing/OutputPass.js';
 
 /* ==================== costanti ==================== */
 const LUNGHEZZA_VASCA = 46;
@@ -162,6 +166,17 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;
 document.getElementById('app').appendChild(renderer.domElement);
+
+/* Bloom: un alone gentile solo sui punti più luminosi (riflessi sull'acqua,
+   galleggianti chiari, scia bianca) per il "pop" da Switch Sports. Soglia alta
+   e forza bassa: deve dare brillantezza al lucido della piscina, non slavare i
+   riflessi. Catena: RenderPass → UnrealBloom → OutputPass (tone-map ACES in uscita). */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scena, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.32, 0.5, 0.9);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+composer.setSize(innerWidth, innerHeight);
 
 scena.add(new THREE.AmbientLight(0x3a4a5c, 1.2));
 const luna = new THREE.DirectionalLight(0xcfe6ff, 1.4);
@@ -553,12 +568,13 @@ function loop(ora){
   camera.position.set(-2.6 + Xe(-1, 1) * shk * 0.3, 3.6 + Xe(-1, 1) * shk * 0.2, S.camZ + 5.4);
   camera.lookAt(0, 0.4, S.camZ - 3.5);
 
-  renderer.render(scena, camera);
+  composer.render();
 }
 requestAnimationFrame(loop);
 
 addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
+  composer.setSize(innerWidth, innerHeight);
   impostaCamera();
 });
 

@@ -83,6 +83,9 @@ const FOUL_IT: Record<string, string> = {
 
 // durata della spinta della stecca al rilascio (secondi)
 const STRIKE_DUR = 0.13;
+// Velocità del replay del tiro: >1 = più scattante (arcade, "8 Ball Pool").
+// La simulazione resta a 1/60 reale; qui si accelera solo la riproduzione.
+const ANIM_SPEED = 1.4;
 // inclinazione della stecca (calcio alzato) così non attraversa le altre palle
 // e si LEGGE dall'alto: più marcata (richiesta "stecca più evidente").
 const CUE_ELEV = 0.52; // ~30°
@@ -295,6 +298,7 @@ export default function BiliardoTavolo() {
     const cue = ballsRef.current.find((b) => b.id === CUE_ID);
     if (!cue || cue.imbucata) {
       s3d.aimLine.visible = false;
+      s3d.cueLine.visible = false;
       s3d.cueStick.visible = false;
       s3d.ghostBall.visible = false;
       return;
@@ -313,9 +317,19 @@ export default function BiliardoTavolo() {
       effetto: englishRef.current,
       temperatura01: temperaturaRef.current,
     });
-    const pts = prev.bianca.map((p) => s3d.toWorld(p.x, p.y, BALL_R_W));
-    if (pts.length >= 2) {
-      s3d.aimLine.geometry.setFromPoints(pts);
+    // BIANCA → linea TRATTEGGIATA (dove andrà il pallino, deflessione compresa)
+    const ptsBianca = prev.bianca.map((p) => s3d.toWorld(p.x, p.y, BALL_R_W));
+    if (ptsBianca.length >= 2) {
+      s3d.cueLine.geometry.setFromPoints(ptsBianca);
+      s3d.cueLine.computeLineDistances(); // obbligatorio per il tratteggio
+      s3d.cueLine.visible = true;
+    } else {
+      s3d.cueLine.visible = false;
+    }
+    // COLPITA → linea CONTINUA (dove andrà la palla che sto per colpire)
+    const ptsColpita = prev.colpita.map((p) => s3d.toWorld(p.x, p.y, BALL_R_W));
+    if (ptsColpita.length >= 2) {
+      s3d.aimLine.geometry.setFromPoints(ptsColpita);
       s3d.aimLine.visible = true;
     } else {
       s3d.aimLine.visible = false;
@@ -354,14 +368,30 @@ export default function BiliardoTavolo() {
     const s3d = s3dRef.current;
     const tiro = tiroRef.current;
     if (!s3d || !tiro) return;
-    animTRef.current += dt * 60; // frames a 60fps = tempo reale
+    animTRef.current += dt * 60 * ANIM_SPEED; // base 60fps, accelerato per snappiness
+    const frames = tiro.frames;
+    const ultimo = frames.length - 1;
     const idx = Math.floor(animTRef.current);
-    if (idx >= tiro.frames.length - 1) {
-      applyFrame(s3d, tiro.frames[tiro.frames.length - 1]);
+    if (idx >= ultimo) {
+      applyFrame(s3d, frames[ultimo]);
       finalizzaTiro(s3d, tiro);
       return;
     }
-    applyFrame(s3d, tiro.frames[idx]);
+    // INTERPOLAZIONE tra frame idx e idx+1: il moto è fluido a qualsiasi refresh
+    // e a qualsiasi velocità della palla (prima scattava, "non fluido").
+    const f = animTRef.current - idx;
+    const a = frames[idx].balls;
+    const b = frames[idx + 1].balls;
+    const interp = a.map((ba, i) => {
+      const bb = b[i] ?? ba;
+      return {
+        id: ba.id,
+        imbucata: ba.imbucata,
+        x: ba.x + (bb.x - ba.x) * f,
+        y: ba.y + (bb.y - ba.y) * f,
+      };
+    });
+    applyFrame(s3d, { balls: interp });
   }
 
   // ── a fine animazione: applica le regole, decide la moviola ────────────────

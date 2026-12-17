@@ -129,13 +129,8 @@ export function createLobbyScene(container: HTMLElement): LobbyScene {
     frame(g.scene, 3.0, 0, true);
     scene.add(g.scene);
   });
-  loader.load(`${import.meta.env.BASE_URL}biliardo/models/cue.glb`, (g) => {
-    if (disposed) return;
-    frame(g.scene, 3.2, 2.6, false);
-    g.scene.position.y = 1.25;
-    g.scene.rotation.y = 0.35;
-    scene.add(g.scene);
-  });
+  // La stecca Rodin che fluttuava sul tavolo era brutta: tolta. La lobby mostra
+  // il tavolo premium angolato con bloom, da solo (scatto-eroe).
 
   // lenta orbita automatica: la scena "respira" sotto l'overlay.
   const clock = new THREE.Clock();

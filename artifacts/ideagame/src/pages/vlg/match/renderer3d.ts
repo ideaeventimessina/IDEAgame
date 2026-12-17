@@ -1070,12 +1070,11 @@ export class RendererStadio implements MotoreGrafico, Officina {
     // AVATAR 3D vero per OGNI giocatore di movimento (il portiere resta
     // manichino: ha il tuffo, che il modello non sa ancora fare). Nascondo solo
     // il corpo procedurale; freccia e cerchio-squadra restano.
-    // Avatar 3D vero per TUTTI (portiere compreso), ma SOLO nel gioco normale e
-    // nello scatto: per tuffo, contrasto, rovesciata, esultanza & co. torna il
-    // manichino, che quelle mosse le sa fare (il modello no). Così il portiere è
-    // un giocatore vero quando sta in piedi e si tuffa bene quando para.
-    const speciale = g.stato !== 'normale' && g.stato !== 'scatto'
-    const puoAvatar = !!this.avatarBase && !speciale
+    // Avatar 3D vero per TUTTI, SEMPRE. Niente più scambio col manichino durante
+    // contrasti/tuffi/scivolate: quello scambio faceva "trasformare" i giocatori
+    // nei vecchi manichini e cadere a terra (il conflitto segnalato). L'avatar
+    // resta in piedi in idle/corsa anche in quegli stati: nessun popping.
+    const puoAvatar = !!this.avatarBase
     r.corpo.visible = !puoAvatar
     const esistente = this.avatars[g.id]
     if (puoAvatar) {

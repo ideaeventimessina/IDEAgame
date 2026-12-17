@@ -77,10 +77,12 @@ export const GIOCHI_ORBITA: GiocoOrbita[] = [
     perche: 'Sfide osé 18+: contenuto riservato e personale, vive sul telefono, mai in TV.' },
 
   // ── Famiglia TOUCHSCREEN: un solo dispositivo a sfioramento (80"/tavolo) ───────
-  { slug: 'biliardo', nome: 'Biliardo Club', famiglia: 'touch', colore: '#2DD4BF', stato: 'in-arrivo',
+  { slug: 'biliardo', nome: 'Biliardo Club', famiglia: 'touch', colore: '#2DD4BF', stato: 'attivo', rotta: '/biliardo-tavolo',
     perche: 'Flagship: tavolo 3D su monitor 80", stecca dal telefono. Esperienza da sala, single-device.' },
-  { slug: 'sport-arena', nome: 'Sport Arena', famiglia: 'touch', colore: '#FACC15', stato: 'in-arrivo',
+  { slug: 'sport-arena', nome: 'Sport Arena', famiglia: 'touch', colore: '#FACC15', stato: 'attivo', rotta: '/sport-arena',
     perche: 'Hub di 6 sport (padel/calcio/basket/nuoto/equitazione/ostacoli): single-device touch.' },
+  { slug: 'vlg', nome: 'VLG · Verso la Gloria', famiglia: 'touch', colore: '#2563EB', stato: 'attivo', rotta: '/vlg',
+    perche: 'Calcio 3D semi-realistico: partita a schermo, controlli sul dispositivo. Single-device.' },
   { slug: 'casino-tavoli', nome: 'Casinò · Tavoli', famiglia: 'touch', colore: '#4ADE80', stato: 'attivo', rotta: '/gestione/casino',
     perche: 'Roulette/blackjack/7½/cavalli sugli 80": si tocca il tavolo, si punta dal telefono.' },
   { slug: 'burraco', nome: 'Burraco', famiglia: 'touch', colore: '#38BDF8', stato: 'attivo', rotta: '/gestione/burraco',
@@ -92,7 +94,7 @@ export const ICONE_GIOCHI: Record<string, string> = {
   'serata-live': '🎉', quizzone: '❓', saramusica: '🎵', 'sfida-ballo': '💃',
   lockdown: '🔒', 'karaoke-battle': '🎤', 'nomi-cose-citta': '✏️', 'gioco-coppie': '💞',
   'parola-alle-spalle': '🗣️', 'adult-only': '🔥', biliardo: '🎱',
-  'sport-arena': '⚽', 'casino-tavoli': '🎰', burraco: '🃏',
+  'sport-arena': '⚽', 'casino-tavoli': '🎰', burraco: '🃏', vlg: '🏆',
 };
 
 /** Raggruppa i giochi per famiglia mantenendo l'ordine di dichiarazione. */
