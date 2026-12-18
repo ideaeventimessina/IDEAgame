@@ -89,7 +89,7 @@ export default function SportArena() {
     <div style={styles.page}>
       <style>{CSS}</style>
       <header style={styles.header}>
-        <button type="button" onClick={() => navigate('/home-v4')} style={styles.backLink} aria-label="Torna alla home">
+        <button type="button" onClick={() => navigate('/home-orbita')} style={styles.backLink} aria-label="Torna alla home">
           <ArrowLeft size={18} />
         </button>
         <div style={{ flex: 1 }}>

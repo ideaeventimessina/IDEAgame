@@ -99,7 +99,7 @@ export default function Vlg() {
 
   return (
     <div className="vlg-home">
-      <button className="vlg-torna" type="button" onClick={() => navigate('/home-v4')}>
+      <button className="vlg-torna" type="button" onClick={() => navigate('/home-orbita')}>
         &#8249; Esci
       </button>
 

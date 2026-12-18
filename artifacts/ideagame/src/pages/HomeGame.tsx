@@ -624,12 +624,12 @@ export default function HomeGame() {
   // non si accavalla col proiettore. L'audio esce solo dalla TV.
   const isMuted = urlParams.get('mute') === '1';
 
-  // No sessionId → redirect to home-v4 (generic entry); sessionId present → wait for load effect
+  // No sessionId → redirect to the current home (planetario); sessionId present → wait for load effect
   const [phase, setPhase] = useState<Phase>('board');
   useEffect(() => {
     if (!urlSessionId) {
-      _log('[RoutingCheck] /home without session redirected to /home-v4');
-      navigate('/home-v4');
+      _log('[RoutingCheck] /home without session redirected to /home-orbita');
+      navigate('/home-orbita');
     }
   }, []);  // eslint-disable-line react-hooks/exhaustive-deps
   const [session, setSession] = useState<HomeSession | null>(null);
@@ -1475,6 +1475,29 @@ export default function HomeGame() {
     void selectGame('lockdown');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lockdownRoom, phase, session?.gameSlug]);
+
+  // Gioco singolo lanciato DIRETTO (dalla bolla della home / dopo il QR): la stanza ha
+  // un solo gioco selezionato → NIENTE ruota di scelta. Appena si arriva al tabellone,
+  // si avvia subito quell'unico gioco, come fa Lockdown. La SERATA LIVE (più giochi) e
+  // Lockdown (effetto dedicato sopra) restano invariati. Fonte: selectedGames.length === 1.
+  const singleGameSlug = useMemo<string | null>(() => {
+    const sel = (session?.gameConfig?.selectedGames as string[] | undefined) ?? [];
+    if (sel.length !== 1) return null;
+    if (sel[0] === 'lockdown') return null; // già gestito dall'auto-start Lockdown
+    return sel[0] ?? null;
+  }, [session]);
+
+  const singleGameAutostarted = useRef(false);
+  useEffect(() => {
+    if (!singleGameSlug) return;
+    if (session?.gameSlug === singleGameSlug) { singleGameAutostarted.current = true; return; }
+    // Avvia appena il tabellone è attivo (board, o playing senza gioco in corso).
+    if (phase !== 'board' && phase !== 'playing') return;
+    if (singleGameAutostarted.current || selectingGame) return;
+    singleGameAutostarted.current = true;
+    void selectGame(singleGameSlug);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [singleGameSlug, phase, session?.gameSlug]);
 
   // Musica DEDICATA della stanza Lockdown (prima mancava del tutto): ambient inquietante
   // in attesa, tensione urgente quando il gioco è in corso. File: audio/jonny-world/lockdown/.
