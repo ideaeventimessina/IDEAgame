@@ -5,13 +5,18 @@ import App from "./App";
 import "./index.css";
 import { installaGettoni } from "./lib/gettoni";
 import { installaPausaNascosta } from "./lib/pausa-nascosta";
+import { installaRiposo, paginaARiposo } from "./lib/riposo-inattivita";
 import { scollegaSocket, ricollegaSocket } from "./hooks/useEventSocket";
 
 // Gettoni di regia/organizzatore/giocatore aggiunti alle chiamate API (lib/gettoni.ts).
 installaGettoni();
 
 // Una scheda dimenticata in sottofondo non tiene più acceso il server (lib/pausa-nascosta.ts).
-installaPausaNascosta(scollegaSocket, ricollegaSocket);
+// Se la pagina è già a riposo, tornare visibile non deve riaprire il collegamento.
+installaPausaNascosta(scollegaSocket, () => { if (!paginaARiposo()) ricollegaSocket(); });
+
+// Né una TV o una regia lasciata accesa senza serata in corso (lib/riposo-inattivita.ts).
+installaRiposo(scollegaSocket, ricollegaSocket);
 
 // ── iOS viewport-zoom reset ────────────────────────────────────────────────────
 // When an iOS keyboard dismisses it can leave the viewport zoomed in.

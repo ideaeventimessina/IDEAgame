@@ -23,6 +23,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { useTableMusic } from '@/audio/useTableMusic';
 import { ScreenFit } from '@/components/ScreenFit';
 import { CasPhone, Hero } from '../casino-ui/kit';
+import { useRiposo, useSerataCasinoFerma } from '@/hooks/useRiposo';
 
 const BASE = (import.meta.env.BASE_URL as string) || '/';
 const API = BASE + 'api';
@@ -52,6 +53,10 @@ type PoolState = { table: PoolTbl; sessionId: string };
 
 function usePool(code: string, ms = 400): PoolState | null {
   const [st, setSt] = useState<PoolState | null>(null);
+  // Riposo: conta la serata intera (hooks/useRiposo.ts) e, dato che qui si gioca anche
+  // contro la CPU senza iscritti, il tavolo non deve avere una partita aperta.
+  const serataFerma = useSerataCasinoFerma(st?.sessionId);
+  useRiposo(serataFerma && !!st && st.table.status !== 'playing');
   useEffect(() => {
     let on = true;
     const load = () => fetch(`${API}/gestione/casino/pool/${code}`).then(r => r.ok ? r.json() : null).then(d => { if (on && d?.table) setSt(d); }).catch(() => {});

@@ -82,6 +82,7 @@ import {
   vincitoreSolo, scadenzaMancheDaRiprendere, attiviAdult, registraRifiuti, sceltaTemaCoppie, decidiRientro,
 } from "../lib/regole-serata";
 import { mutaRoundPayload } from "../lib/round-payload-db";
+import { musicheInCache, ricordaMusiche } from "../lib/cache-musiche";
 
 /* Gettoni d'organizzatore e dei giocatori (lib/gettoni-home.ts). */
 const gettoni = () => creaGettoni(process.env["SESSION_SECRET"] ?? "");
@@ -1168,6 +1169,11 @@ router.get("/home/quiz-topics", async (_req, res): Promise<void> => {
 // Audio slugs are game-specific and don't conflict between tenants.
 router.get("/home/music-config", async (req, res): Promise<void> => {
   try {
+    // In cache per 5 minuti: questa rotta la chiamano tutte le pagine aperte e non
+    // deve risvegliare il database ogni volta (lib/cache-musiche.ts).
+    const inCache = musicheInCache();
+    if (inCache) { res.json({ musicPaths: inCache }); return; }
+
     const rows = await db
       .select()
       .from(systemSettingsTable)
@@ -1181,6 +1187,7 @@ router.get("/home/music-config", async (req, res): Promise<void> => {
       if (paths) Object.assign(merged, paths);
     }
 
+    ricordaMusiche(merged);
     res.json({ musicPaths: merged });
   } catch (err) {
     req.log.error({ err }, 'home/music-config error');

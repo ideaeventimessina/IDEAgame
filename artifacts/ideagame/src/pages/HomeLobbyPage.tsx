@@ -14,6 +14,7 @@ import { ChevronLeft, Users, Loader2 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { ScreenFit } from '@/components/ScreenFit';
 import { giocoPerSlug } from '@/data/orbita-giochi';
+import { useRiposo } from '@/hooks/useRiposo';
 
 const BASE = (import.meta.env.BASE_URL as string) ?? '/';
 function pub(path: string) {
@@ -204,6 +205,8 @@ export default function HomeLobbyPage() {
   const [session, setSession]         = useState<HomeSession | null>(null);
   const [players, setPlayers]         = useState<HomePlayer[]>([]);
   const [notFound, setNotFound]       = useState(false);
+  // Riposo (lib/riposo-inattivita.ts): serata inesistente, chiusa, o lobby senza nessun iscritto.
+  useRiposo(notFound || (!!session && (session.status === 'ended' || (session.status === 'lobby' && players.length === 0))));
   const [starting, setStarting]       = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(true);
   const [joinPulse, setJoinPulse]     = useState(false);

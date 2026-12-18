@@ -40,6 +40,7 @@ import { playCue } from '@/jonny/orchestrator';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
 import { useAudioSettings } from '@/contexts/AudioContext';
 import { IS_LOW_POWER, IS_PS4 } from '@/hooks/useLowPower';
+import { useRiposo } from '@/hooks/useRiposo';
 
 // Gate verbose logs in production
 const _log: typeof console.log = import.meta.env.DEV ? console.log.bind(console) : () => {};
@@ -639,6 +640,13 @@ export default function HomeGame() {
   const showSessionQR = !!session && !(session.gameSlug === 'karaoke-battle' &&
     ((session.gameConfig as Record<string,unknown>)?.karaokeHomeState as {version?:number}|undefined)?.version === 3);
   const [players, setPlayers] = useState<HomePlayer[]>([]);
+  // Riposo (lib/riposo-inattivita.ts): serata chiusa, o in attesa senza nessun iscritto.
+  // Una partita "in corso" non riposa mai, salvo sia ferma da 12 ore (mai chiusa): la
+  // data vale solo in partita, perché in lobby gli ingressi non la aggiornano.
+  useRiposo(
+    !!session && (session.status === 'ended' || (session.status === 'lobby' && players.length === 0)),
+    session?.status === 'playing' ? (session as { updatedAt?: string }).updatedAt : null,
+  );
   const [loading, setLoading] = useState(false);
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);

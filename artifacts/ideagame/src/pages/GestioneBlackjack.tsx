@@ -15,6 +15,7 @@ import { useTableMusic } from '@/audio/useTableMusic';
 import { ScreenFit } from '@/components/ScreenFit';
 import { CasPhone, Hero } from '../casino-ui/kit';
 import { DealerFab } from '../casino-ui/DealerFab';
+import { useRiposo, useSerataCasinoFerma } from '@/hooks/useRiposo';
 
 const API = ((import.meta.env.BASE_URL as string) || '/') + 'api';
 const ORIGIN = window.location.origin + ((import.meta.env.BASE_URL as string) || '/');
@@ -73,6 +74,8 @@ function useCountdown(iso: string | null): number {
 }
 function useBjTable(code: string, ms = 900): BjState | null {
   const [st, setSt] = useState<BjState | null>(null);
+  // Riposo: per un tavolo conta la serata intera, non il tavolo vuoto (hooks/useRiposo.ts).
+  useRiposo(useSerataCasinoFerma(st?.sessionId));
   useEffect(() => {
     let on = true;
     const load = () => fetch(`${API}/gestione/casino/bj/${code}`).then(r => r.ok ? r.json() : null).then(d => { if (on && d && d.table) setSt(d); }).catch(() => {});

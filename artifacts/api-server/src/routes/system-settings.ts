@@ -6,6 +6,7 @@ import { db, systemSettingsTable } from "@workspace/db";
 import { ListSystemSettingsResponse, UpsertSystemSettingBody } from "@workspace/api-zod";
 import { type AuthedRequest, requireAuth, requireRole } from "../middlewares/auth";
 import { audit } from "../lib/audit";
+import { svuotaCacheMusiche } from "../lib/cache-musiche";
 
 const router: IRouter = Router();
 
@@ -41,6 +42,8 @@ router.put("/system-settings", requireRole("super_admin", "tenant_owner"), async
       updatedBy: me.id,
     }).returning();
   }
+  // Le musiche stanno in queste impostazioni: la prossima lettura deve vedere il valore nuovo.
+  svuotaCacheMusiche();
   await audit(req, "system_setting.upsert", "system_setting", row!.id, { key: parsed.data.key });
   res.json(row);
 });

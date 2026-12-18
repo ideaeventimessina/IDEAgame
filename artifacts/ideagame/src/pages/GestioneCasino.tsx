@@ -25,6 +25,7 @@ import { IppodromoSprintMonitor, IppodromoSprintPhone, IppodromoSprintRegia } fr
 import { SetteMezzoMonitor, SetteMezzoPhone, SetteMezzoRegia, SetteMezzoTablesView, SetteMezzoDealer } from './GestioneSetteMezzo';
 import { BiliardoMonitor, BiliardoPhone } from './GestioneBiliardo';
 import { ScreenFit } from '@/components/ScreenFit';
+import { useRiposo, useSerataCasinoFerma } from '@/hooks/useRiposo';
 
 // Numero che "sale" con un tween quando cambia (cassa, saldi). Niente dipendenze.
 function AnimatedNumber({ value }: { value: number }) {
@@ -216,6 +217,8 @@ function useCasinoState(sessionId: string, ms = 2000) {
     pull(); const t = setInterval(pull, ms);
     return () => { alive = false; clearInterval(t); };
   }, [sessionId, ms]);
+  // Riposo (lib/riposo-inattivita.ts): serata chiusa o senza nessun iscritto.
+  useRiposo(!!state && (state.session.status === 'ended' || state.players.length === 0));
   return state;
 }
 
@@ -1538,6 +1541,8 @@ export function RouletteTableView({ displayCode }: { displayCode: string }) {
   useFullscreenOnFirstGesture();
   useTableMusic('casino', 'lobby_loop');
   const [st, setSt] = useState<GameTableState | null>(null);
+  // Riposo: per un tavolo conta la serata intera, non il tavolo vuoto (hooks/useRiposo.ts).
+  useRiposo(useSerataCasinoFerma(st?.sessionId));
   const [dim, setDim] = useState({ w: typeof window !== 'undefined' ? window.innerWidth : 1280, h: typeof window !== 'undefined' ? window.innerHeight : 800 });
   const spinning = useRef(false);
   const spinG = useRef<SVGGElement | null>(null);
@@ -1732,6 +1737,8 @@ export function RouletteTableView({ displayCode }: { displayCode: string }) {
 function SeatController({ seatCode }: { seatCode: string }) {
   useFullscreenOnFirstGesture();
   const [st, setSt] = useState<GameTableState | null>(null);
+  // Riposo: per un tavolo conta la serata intera, non il tavolo vuoto (hooks/useRiposo.ts).
+  useRiposo(useSerataCasinoFerma(st?.sessionId));
   const [me, setMe] = useState<{ seatNo: string; nickname: string; fishBalance: number } | null>(null);
   const [err, setErr] = useState('');
   const [chip, setChip] = useState(25);
@@ -1923,6 +1930,8 @@ function betWinAmount(b: { kind: string; numbers: number[]; amount: number }, r:
 //    (digitale, RNG) o scrive il numero uscito (ibrido, ruota fisica), e vede i pagamenti. ──
 function RouletteDealerView({ dealerCode }: { dealerCode: string }) {
   const [st, setSt] = useState<GameTableState | null>(null);
+  // Riposo: per un tavolo conta la serata intera, non il tavolo vuoto (hooks/useRiposo.ts).
+  useRiposo(useSerataCasinoFerma(st?.sessionId));
   const [err, setErr] = useState('');
   const [num, setNum] = useState('');
   const [busy, setBusy] = useState(false);

@@ -32,6 +32,7 @@ import { PlayerAvatar, fileToAvatarDataUrl } from '@/components/PlayerAvatar';
 import PressToTalkAnswer, { type AnswerResult } from '@/components/PressToTalkAnswer';
 import { IS_LOW_POWER } from '@/hooks/useLowPower';
 import { ScreenFit } from '@/components/ScreenFit';
+import { useRiposo } from '@/hooks/useRiposo';
 
 // Gate verbose logs in production
 const _log: typeof console.log = import.meta.env.DEV ? console.log.bind(console) : () => {};
@@ -134,6 +135,13 @@ function HomeJoinInner() {
   const [session, setSession] = useState<HomeSession | null>(null);
   const [player, _setPlayer] = useState<HomePlayer | null>(null);
   const [players, setPlayers] = useState<HomePlayer[]>([]);
+  // Riposo (lib/riposo-inattivita.ts): telefono fermo al codice/nome, o serata chiusa.
+  // In lobby il giocatore sta aspettando l'inizio: resta sveglio. In partita riposa
+  // solo se la serata è ferma da 12 ore (mai chiusa).
+  useRiposo(
+    phase === 'code' || phase === 'nickname' || phase === 'ended' || session?.status === 'ended',
+    session?.status === 'playing' ? (session as { updatedAt?: string }).updatedAt : null,
+  );
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [timeLeft, setTimeLeft] = useState<number | null>(null);

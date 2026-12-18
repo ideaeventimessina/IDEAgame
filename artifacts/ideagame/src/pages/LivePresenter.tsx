@@ -7,6 +7,7 @@
  */
 import { useEffect, useState, useRef, useCallback, type ChangeEvent } from 'react';
 import { getSocket } from '@/hooks/useEventSocket';
+import { useRiposo } from '@/hooks/useRiposo';
 import { toast } from 'sonner';
 import { QRCodeSVG } from 'qrcode.react';
 import {
@@ -106,6 +107,9 @@ type View = 'dashboard' | 'coppie';
 export default function LivePresenter() {
   const code = useRef(getCode()).current;
   const [session, setSession]           = useState<LiveSession | null>(null);
+  // Riposo (lib/riposo-inattivita.ts): solo finché non c'è una serata agganciata.
+  // Con una serata aperta la regia resta sempre sveglia.
+  useRiposo(!session);
   const [runtimeState, setRuntimeState] = useState<LiveRuntimeState | null>(null);
   const [view, setView]                 = useState<View>('dashboard');
   const [loading, setLoading]           = useState(true);

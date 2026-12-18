@@ -25,6 +25,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { ScreenFit } from '@/components/ScreenFit';
 import { LightDealerBind } from './GestioneDealerLeggero';
 import { CasPhone, Hero } from '../casino-ui/kit';
+import { useRiposo, useSerataCasinoFerma } from '@/hooks/useRiposo';
 
 const BASE = (import.meta.env.BASE_URL as string) || '/';
 const API = BASE + 'api';
@@ -72,6 +73,10 @@ const api = (path: string, body?: unknown) =>
 // ri-schedulo in base allo stato appena ricevuto.
 function useSprint(code: string, idleMs = 450, raceMs = 150): SprintState | null {
   const [st, setSt] = useState<SprintState | null>(null);
+  // Riposo: conta la serata intera (hooks/useRiposo.ts) e, dato che i posti liberi li
+  // guida la CPU anche senza iscritti, il tavolo deve essere fermo in attesa.
+  const serataFerma = useSerataCasinoFerma(st?.sessionId);
+  useRiposo(serataFerma && !!st && st.table.status === 'lobby');
   useEffect(() => {
     let on = true; let timer: ReturnType<typeof setTimeout>;
     const tick = () => fetch(`${API}/gestione/casino/sprint/${code}`).then(r => r.ok ? r.json() : null).then(d => {

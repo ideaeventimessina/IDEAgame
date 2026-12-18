@@ -20,6 +20,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { ScreenFit } from '@/components/ScreenFit';
 import { LightDealerBind } from './GestioneDealerLeggero';
 import { CasPhone, Hero } from '../casino-ui/kit';
+import { useRiposo, useSerataCasinoFerma } from '@/hooks/useRiposo';
 
 const BASE = (import.meta.env.BASE_URL as string) || '/';
 const API = BASE + 'api';
@@ -69,6 +70,8 @@ const FONT = `@font-face{font-family:"Baskerville Casino";font-weight:400;src:ur
 
 function useSicTable(code: string, ms = 800): SicState | null {
   const [st, setSt] = useState<SicState | null>(null);
+  // Riposo: per un tavolo conta la serata intera, non il tavolo vuoto (hooks/useRiposo.ts).
+  useRiposo(useSerataCasinoFerma(st?.sessionId));
   useEffect(() => { let on = true; const load = () => fetch(`${API}/gestione/casino/sicilia/${code}`).then(r => r.ok ? r.json() : null).then(d => { if (on && d?.table) setSt(d); }).catch(() => {}); load(); const t = setInterval(load, ms); return () => { on = false; clearInterval(t); }; }, [code, ms]);
   return st;
 }

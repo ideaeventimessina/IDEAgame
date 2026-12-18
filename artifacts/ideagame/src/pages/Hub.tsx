@@ -17,6 +17,7 @@ import { IS_PS4 } from '@/hooks/useLowPower';
 import { useAudioOrchestrator } from '@/contexts/AudioOrchestrator';
 import { AudioManager } from '@/audio/AudioManager';
 import { PlayerLanding } from '@/pages/PlayerLanding';
+import { useRiposo } from '@/hooks/useRiposo';
 // ── Theme-park ambient particles ─────────────────────────────────────────────
 const CONFETTI_PALETTE = ['#F5B642','#FF69B4','#60A5FA','#A78BFA','#34D399','#F87171','#F472B6'];
 
@@ -301,6 +302,14 @@ export default function Hub() {
   });
   const liveEvent: PublicEvent | null = user ? (authEvent as PublicEvent ?? null) : publicEvent;
   const liveEventId = liveEvent?.id ?? '';
+
+  // Riposo (lib/riposo-inattivita.ts): niente in corso = nessun evento, oppure in
+  // modalità pubblica evento senza partita attiva e chiuso o senza iscritti.
+  // Con un evento aperto da utente loggato (regia) non c'è un segnale sicuro: sveglia.
+  useRiposo(user
+    ? (!eventLoading && !liveEvent)
+    : (!activeCode || !!codeError
+        || (!!publicEvent && !publicSessionActive && (publicEvent.status === 'ended' || publicPlayers.length === 0))));
 
   const { data: authPlayers = [] } = useListPlayers(
     liveEventId,

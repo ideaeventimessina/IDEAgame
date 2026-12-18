@@ -12,6 +12,7 @@ import { useTableMusic } from '@/audio/useTableMusic';
 import { motion, AnimatePresence } from 'framer-motion';
 import { QRCodeSVG } from 'qrcode.react';
 import { ScreenFit } from '@/components/ScreenFit';
+import { useRiposo } from '@/hooks/useRiposo';
 
 /* ── Palette (dal mockup) ── */
 const GOLD = '#E8B24C';
@@ -83,6 +84,8 @@ function useBurracoState(sessionId: string, ms = 2000) {
     pull(); const t = setInterval(pull, ms);
     return () => { alive = false; clearInterval(t); };
   }, [sessionId, ms]);
+  // Riposo (lib/riposo-inattivita.ts): torneo chiuso, o non ancora partito e senza coppie.
+  useRiposo(!!state && (state.session.status === 'ended' || (state.session.status === 'lobby' && state.pairs.length === 0)));
   return state;
 }
 
