@@ -11,7 +11,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef, type ReactNode } from 'react';
 import { AudioManager } from '@/audio/AudioManager';
 import { useAudioSettings } from '@/contexts/AudioContext';
-import { getSocket } from '@/hooks/useEventSocket';
+import { socketSenzaCollegare } from '@/hooks/useEventSocket';
 
 const BASE = (import.meta.env.BASE_URL as string) ?? '/';
 
@@ -102,6 +102,8 @@ async function loadMusicOverrides() {
   } catch { /* silent */ }
 }
 
+const RILEGGI_MUSICHE_MS = 10 * 60 * 1000;
+
 const LS_ACTIVE    = 'ideagame:projector:active';
 const LS_SLUG      = 'ideagame:projector:slug';
 const LS_UNLOCKED  = 'ideagame:audio:unlocked';
@@ -185,11 +187,19 @@ export function AudioOrchestratorProvider({ children }: { children: ReactNode })
 
   const { settings, setMasterVolume } = useAudioSettings();
 
-  // Load tenant music overrides from DB on mount (and every 30s to pick up changes)
+  // Musiche del tenant: una lettura al montaggio, poi ogni 10 minuti e solo a
+  // scheda visibile, più una quando la scheda torna visibile. Prima era ogni 30 s
+  // su OGNI pagina: ogni lettura è una SELECT, e una sola scheda aperta bastava a
+  // non far mai sospendere il database (che si paga a ore di veglia).
   useEffect(() => {
-    void loadMusicOverrides();
-    const id = setInterval(() => { void loadMusicOverrides(); }, 30_000);
-    return () => clearInterval(id);
+    let ultima = Date.now();
+    const rileggi = () => { ultima = Date.now(); void loadMusicOverrides(); };
+    rileggi();
+    const id = setInterval(() => { if (!document.hidden) rileggi(); }, RILEGGI_MUSICHE_MS);
+    // Il minimo di 30 s evita una raffica di letture a chi passa veloce fra le schede.
+    const alRitorno = () => { if (!document.hidden && Date.now() - ultima >= 30_000) rileggi(); };
+    document.addEventListener('visibilitychange', alRitorno);
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', alRitorno); };
   }, []);
 
   // Poll AudioManager every 2s for missing-loop warnings (regia/presenter only).
@@ -207,8 +217,12 @@ export function AudioOrchestratorProvider({ children }: { children: ReactNode })
   }, [settings]);
 
   // Listen for remote volume changes (from VolumeFab on presenter's phone)
+  // Qui ci si mette solo in ascolto, SENZA aprire il collegamento: questo provider
+  // sta alla radice, quindi anche su home/vetrina/login/admin, dove un socket aperto
+  // terrebbe sveglio il server per niente. Lo aprono le pagine di gioco/TV/regia
+  // (getSocket / useEventSocket); il volume arriva comunque solo a chi è in una stanza.
   useEffect(() => {
-    const socket = getSocket();
+    const socket = socketSenzaCollegare();
     const handler = (data: { volume: number }) => {
       if (typeof data?.volume === 'number') {
         setMasterVolume(data.volume);

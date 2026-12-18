@@ -19,7 +19,8 @@ import { chiaveIdeax, segnaContatto, prendiLavori, consegna, statoIdeax } from "
    a lungo prima di ri-chiamare. Senza connessioni tenute aperte, l'Autoscale di Replit
    riesce a scalare a zero quando non gioca nessuno (prima restava sveglio 24/7). */
 const PONTE_ATTIVO = () => process.env.IDEAX_ABILITATO === "1";
-const PAUSA_RITENTA_S = 300; // il client di casa dorme 5 min quando il ponte è in pausa
+// 1 ora: con 5 minuti quella sola richiesta bastava a non far mai dormire l'istanza.
+const PAUSA_RITENTA_S = 3600;
 
 const router: IRouter = Router();
 

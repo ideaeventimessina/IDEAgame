@@ -130,7 +130,9 @@ async function resetStaleConnections(): Promise<void> {
   try {
     const result = await db
       .update(playersTable)
-      .set({ isConnected: false });
+      .set({ isConnected: false })
+      // Solo le righe ancora "connesse": stesso effetto, senza riscrivere tutta la tabella a ogni avvio.
+      .where(eq(playersTable.isConnected, true));
     logger.info({ rowCount: (result as unknown as { rowCount?: number }).rowCount ?? "?" }, "startup: reset stale player connections");
   } catch (err) {
     logger.error({ err }, "startup: failed to reset stale player connections (non-fatal)");

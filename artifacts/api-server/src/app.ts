@@ -49,6 +49,9 @@ app.use(
       // table.sql di connect-pg-simple non esiste dentro il bundle esbuild.
       createTableIfMissing: false,
       tableName: "user_sessions",
+      // Pulizia delle sessioni scadute una volta al giorno (default: ogni 15 min).
+      // Ogni pulizia è una DELETE che risveglia il database anche senza traffico.
+      pruneSessionInterval: 60 * 60 * 24,
     }),
     name: "ideagame.sid",
     secret: sessionSecret,

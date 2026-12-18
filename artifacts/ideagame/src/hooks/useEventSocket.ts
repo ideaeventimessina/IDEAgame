@@ -5,13 +5,20 @@ import { io, type Socket } from "socket.io-client";
 
 // Singleton socket shared across the entire app
 let _socket: Socket | null = null;
+// Vero dal momento in cui una pagina ha chiesto davvero il collegamento.
+let _richiesto = false;
 
-/** Access the shared Socket.IO singleton — connect-on-demand. */
-export function getSocket(): Socket {
+/**
+ * Il socket condiviso, creato ma NON collegato: serve a chi vuole solo mettersi
+ * in ascolto (AudioOrchestrator, montato alla radice su ogni pagina). Così home,
+ * vetrina, login e admin non aprono un collegamento che tiene sveglio il server.
+ */
+export function socketSenzaCollegare(): Socket {
   if (!_socket) {
     _socket = io(window.location.origin, {
       path: "/socket.io",
       withCredentials: true,
+      autoConnect: false,
       reconnection: true,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 5000,
@@ -22,9 +29,22 @@ export function getSocket(): Socket {
   return _socket;
 }
 
-/** Per la pausa delle schede nascoste: agiscono solo se il collegamento esiste già. */
-export function scollegaSocket(): void { _socket?.disconnect(); }
-export function ricollegaSocket(): void { _socket?.connect(); }
+/** Access the shared Socket.IO singleton — connect-on-demand. */
+export function getSocket(): Socket {
+  const socket = socketSenzaCollegare();
+  // Si collega alla prima richiesta di una pagina di gioco/TV/regia, come prima
+  // faceva da solo alla creazione. Una volta sola: non deve riaprire un socket
+  // che la pausa delle schede nascoste ha appena staccato.
+  if (!_richiesto) {
+    _richiesto = true;
+    socket.connect();
+  }
+  return socket;
+}
+
+/** Per la pausa delle schede nascoste: agiscono solo se una pagina ha chiesto il collegamento. */
+export function scollegaSocket(): void { if (_richiesto) _socket?.disconnect(); }
+export function ricollegaSocket(): void { if (_richiesto) _socket?.connect(); }
 
 // Track which rooms we are currently subscribed to so we can re-join on reconnect
 const _rooms = new Set<string>();
