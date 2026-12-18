@@ -10,6 +10,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 import { useEventSocket, getSocket } from '@/hooks/useEventSocket';
 
 interface NccCategoria { id: string; etichetta: string; }
@@ -72,6 +73,12 @@ export default function GameNomiCoseCitta() {
   const categorie = state?.giro?.categorie ?? state?.categorie.map((c) => c.id) ?? [];
   const etichetta = (id: string) => state?.categorie.find((c) => c.id === id)?.etichetta ?? id;
 
+  // URL che i telefoni inquadrano per entrare in partita
+  const joinUrl = sessionId && typeof window !== 'undefined'
+    ? `${window.location.origin}/nomi-cose-citta/telefono?s=${sessionId}`
+    : '';
+  const mostraQr = !!sessionId && state?.fase !== 'finita';
+
   return (
     <div style={S.page}>
       <header style={S.header}>
@@ -110,6 +117,13 @@ export default function GameNomiCoseCitta() {
         )}
       </main>
 
+      {mostraQr && (
+        <div style={S.qrBox}>
+          <QRCodeSVG value={joinUrl} size={104} bgColor="#ffffff" fgColor="#0b1020" level="M" includeMargin />
+          <span style={S.qrLabel}>Inquadra per entrare</span>
+        </div>
+      )}
+
       {isHost && (
         <footer style={S.footer}>
           <button style={S.btn} onClick={() => void api(`/nomi-cose-citta/sessions/${sessionId}/init`, { livello: state?.livello ?? 'esperti' }).then(carica)}>Reset</button>
@@ -137,6 +151,8 @@ const S: Record<string, React.CSSProperties> = {
   riepH: { fontSize: '3vh', margin: '0 0 2vh', textAlign: 'center' },
   classifica: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '1vh', overflow: 'auto' },
   rigaClassifica: { display: 'flex', justifyContent: 'space-between', padding: '1.2vh 2vw', background: '#131c35', borderRadius: '1vh', fontSize: '2.2vh' },
+  qrBox: { position: 'absolute', right: '2.4vw', bottom: '2.4vh', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.6vh', padding: '1.1vh', background: '#ffffff', borderRadius: '1.2vh', boxShadow: '0 0.6vh 2vh rgba(0,0,0,0.4)' },
+  qrLabel: { fontSize: '1.3vh', fontWeight: 700, color: '#0b1020' },
   footer: { display: 'flex', gap: '1vw', justifyContent: 'center', padding: '2vh', borderTop: '1px solid #1e2a4a' },
   btn: { fontSize: '1.9vh', padding: '1vh 2vw', borderRadius: '1vh', border: '1px solid #3b4d7a', background: '#1b2744', color: '#eef2ff', cursor: 'pointer' },
 };

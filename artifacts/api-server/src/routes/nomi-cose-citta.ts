@@ -27,6 +27,7 @@ import {
   calcolaPunteggioGiro,
   verdettoLocale,
   nelVocabolario,
+  norm,
   type CategoriaId,
   type LivelloId,
   type Giro,
@@ -208,7 +209,14 @@ router.post("/nomi-cose-citta/giudica", async (req, res) => {
   // Giudice INTERNO (locale e definitivo): elenchi curati per categoria +
   // vocabolario italiano + prestiti. NESSUNA chiamata AI → zero costo a partita.
   // È una scelta di Andrea: il gioco usa il giudice addestrato, non paga l'AI.
-  const esito: boolean[] = voci.map((v) => verdettoLocale(v.c, v.p, diz) === "ok");
+  // La parola DEVE iniziare con la lettera del giro (accenti ignorati): è la
+  // regola base del gioco. Senza questo gate una parola giusta ma di un'altra
+  // lettera passava (bug: "cane" accettato con la lettera I).
+  const lett = norm(lettera).charAt(0);
+  const iniziaBene = voci.map((v) => norm(v.p).charAt(0) === lett);
+  const esito: boolean[] = voci.map(
+    (v, i) => iniziaBene[i] && verdettoLocale(v.c, v.p, diz) === "ok",
+  );
   let fonte: "locale" | "ai" = "locale";
 
   // Giudice AI OPZIONALE, spento di default. Si accende solo con
@@ -227,7 +235,7 @@ router.post("/nomi-cose-citta/giudica", async (req, res) => {
     if (aiRes) {
       fonte = "ai";
       aiRes.forEach((r, i) => {
-        esito[i] = r === true;
+        esito[i] = iniziaBene[i] && r === true; // il gate lettera vale anche sopra l'AI
       });
     }
   }

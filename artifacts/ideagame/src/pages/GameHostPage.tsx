@@ -25,12 +25,15 @@ import { ricordaHostHome } from '@/lib/gettoni';
 
 const BG = `${import.meta.env.BASE_URL}home-orbita-bg.png`;
 
-type Tipo = 'home-session' | 'wizard' | 'gestione' | 'diretto' | 'in-arrivo';
+type Tipo = 'home-session' | 'wizard' | 'gestione' | 'diretto' | 'ncc' | 'in-arrivo';
 
 function tipoDi(g: GiocoOrbita): Tipo {
   if (g.stato === 'in-arrivo') return 'in-arrivo';
   if (g.slug === 'serata-live') return 'wizard';
   if (g.rotta && g.rotta.startsWith('/gestione')) return 'gestione';
+  // Nomi Cose Città: flusso-isola (crea sessione + inizializza + va alla sua TV,
+  // che fa da console host e mostra il QR per i telefoni).
+  if (g.slug === 'nomi-cose-citta') return 'ncc';
   // Giochi single-device (VLG, Biliardo, Sport Arena): la bolla apre dritto il
   // gioco sulla sua rotta, senza creare una sessione di gruppo.
   if (g.rotta) return 'diretto';
@@ -98,6 +101,34 @@ export default function GameHostPage() {
       const s = await res.json() as { id: string; joinCode: string; hostToken?: string };
       if (s.hostToken) ricordaHostHome(s.id, s.hostToken);
       navigate(`/home-lobby/${s.joinCode}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Errore di rete.');
+      setLoading(false);
+    }
+  };
+
+  // Nomi Cose Città (flusso-isola): crea la sessione, inizializza lo stato del
+  // gioco e porta alla TV dedicata in modalità host (?host=1), che mostra il QR.
+  const avviaNcc = async () => {
+    if (!hostName.trim()) { setError('Inserisci il nome del conduttore.'); return; }
+    setError(''); setLoading(true);
+    try {
+      const res = await fetch('/api/home/sessions', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hostName: hostName.trim(), selectedGames: ['nomi-cose-citta'] }),
+      });
+      if (!res.ok) throw new Error('Errore nella creazione della partita.');
+      const s = await res.json() as { id: string; joinCode: string; hostToken?: string };
+      if (s.hostToken) ricordaHostHome(s.id, s.hostToken);
+      await fetch(`/api/nomi-cose-citta/sessions/${s.id}/init`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ livello: 'esperti' }),
+      });
+      navigate(`/nomi-cose-citta?s=${s.id}&host=1`);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Errore di rete.');
       setLoading(false);
@@ -183,6 +214,21 @@ export default function GameHostPage() {
               )}
               {error && <div style={{ color: '#FCA5A5', fontSize: 13 }}>{error}</div>}
               {CTA('▶  Avvia partita', avviaSessione)}
+            </>
+          )}
+
+          {tipo === 'ncc' && (
+            <>
+              <input
+                value={hostName}
+                onChange={(e) => setHostName(e.target.value)}
+                placeholder="Nome del conduttore"
+                onKeyDown={(e) => { if (e.key === 'Enter') avviaNcc(); }}
+                style={inputStyle}
+              />
+              <div style={{ fontSize: 13, opacity: 0.62 }}>Il tabellone va in TV; i telefoni entrano col QR. Giudice interno, senza costi AI.</div>
+              {error && <div style={{ color: '#FCA5A5', fontSize: 13 }}>{error}</div>}
+              {CTA('▶  Avvia partita', avviaNcc)}
             </>
           )}
 

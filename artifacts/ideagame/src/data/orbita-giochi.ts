@@ -65,8 +65,8 @@ export const GIOCHI_ORBITA: GiocoOrbita[] = [
     perche: 'Deduzione sociale: la villa e gli indizi vivono sul grande schermo, i ruoli sul telefono.' },
   { slug: 'karaoke-battle', nome: 'Karaoke', famiglia: 'tv', colore: '#FF2EA6', stato: 'attivo',
     perche: 'Diventa sezione a sé ("palco elettrico"): testo che scorre in TV, microfono sul telefono.' },
-  { slug: 'nomi-cose-citta', nome: 'Nomi Cose Città', famiglia: 'tv', colore: '#F97316', stato: 'in-arrivo',
-    perche: 'Import: tabellone condiviso in TV, risposte dal telefono (multi-device QR/SSE).' },
+  { slug: 'nomi-cose-citta', nome: 'Nomi Cose Città', famiglia: 'tv', colore: '#F97316', stato: 'attivo', rotta: '/nomi-cose-citta',
+    perche: 'Tabellone in TV, risposte dal telefono; giudice interno (vocabolario 675k forme), zero costo AI.' },
 
   // ── Famiglia APP: il telefono di ciascuno È il gioco ──────────────────────────
   { slug: 'gioco-coppie', nome: 'Gioco delle Coppie', famiglia: 'app', colore: '#F472B6', stato: 'attivo',
