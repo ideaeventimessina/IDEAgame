@@ -97,6 +97,29 @@ export const ICONE_GIOCHI: Record<string, string> = {
   'sport-arena': '⚽', 'casino-tavoli': '🎰', burraco: '🃏', vlg: '🏆',
 };
 
+/** Immagine-icona (badge cosmico generato con AI) per ogni gioco. Fonte unica: home in orbita + host.
+ *  Se manca il file, la UI ricade sull'emoji di ICONE_GIOCHI. */
+export const IMMAGINI_GIOCHI: Record<string, string> = {
+  'serata-live': '/icone/serata-live.png', quizzone: '/icone/quizzone.png',
+  saramusica: '/icone/saramusica.png', 'sfida-ballo': '/icone/sfida-ballo.png',
+  lockdown: '/icone/lockdown.png', 'karaoke-battle': '/icone/karaoke-battle.png',
+  'nomi-cose-citta': '/icone/nomi-cose-citta.png', 'gioco-coppie': '/icone/gioco-coppie.png',
+  'parola-alle-spalle': '/icone/parola-alle-spalle.png', 'adult-only': '/icone/adult-only.png',
+  biliardo: '/icone/biliardo.png', 'sport-arena': '/icone/sport-arena.png',
+  'casino-tavoli': '/icone/casino-tavoli.png', burraco: '/icone/burraco.png', vlg: '/icone/vlg.png',
+};
+
+/** Giochi GRATIS: girano in tier demo (costo di esercizio ~0: giudice interno o contenuto statico).
+ *  Tutti gli altri sono PREMIUM e richiedono FULL (sbloccato per serata col tasto PayPal nel gestionale). */
+export const GIOCHI_GRATIS: ReadonlySet<string> = new Set<string>([
+  'quizzone', 'nomi-cose-citta', 'gioco-coppie', 'sfida-ballo', 'parola-alle-spalle', 'sport-arena',
+]);
+
+/** True se il gioco è giocabile gratis (in demo); false = premium (serve FULL/PayPal per serata). */
+export function isGiocoGratis(slug: string): boolean {
+  return GIOCHI_GRATIS.has(slug);
+}
+
 /** Raggruppa i giochi per famiglia mantenendo l'ordine di dichiarazione. */
 export function giochiPerFamiglia(f: FamigliaGioco): GiocoOrbita[] {
   return GIOCHI_ORBITA.filter((g) => g.famiglia === f);

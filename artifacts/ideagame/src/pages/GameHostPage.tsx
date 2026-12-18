@@ -18,6 +18,8 @@ import { useRoute, useLocation } from 'wouter';
 import {
   FAMIGLIE,
   ICONE_GIOCHI,
+  IMMAGINI_GIOCHI,
+  isGiocoGratis,
   giocoPerSlug,
   type GiocoOrbita,
 } from '@/data/orbita-giochi';
@@ -80,6 +82,8 @@ export default function GameHostPage() {
   const tipo = tipoDi(gioco);
   const col = gioco.colore;
   const icona = ICONE_GIOCHI[slug] ?? '✨';
+  const iconaImg = IMMAGINI_GIOCHI[slug];
+  const gratis = isGiocoGratis(slug);
   const fam = FAMIGLIE[gioco.famiglia];
 
   const avviaSessione = async () => {
@@ -150,8 +154,25 @@ export default function GameHostPage() {
             fontSize: 66, lineHeight: 1,
           }}
         >
-          <span style={{ filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.4))' }}>{icona}</span>
+          {iconaImg ? (
+            <img
+              src={iconaImg}
+              alt=""
+              style={{ width: '82%', height: '82%', borderRadius: '50%', objectFit: 'cover', filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.45))' }}
+              onError={(e) => {
+                const el = e.currentTarget as HTMLImageElement;
+                el.outerHTML = `<span style="font-size:66px;line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.4))">${icona}</span>`;
+              }}
+            />
+          ) : (
+            <span style={{ filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.4))' }}>{icona}</span>
+          )}
         </div>
+
+        <span style={{
+          padding: '3px 12px', borderRadius: 999, fontSize: 12, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase',
+          color: gratis ? '#0b1f12' : '#2a1206', background: gratis ? '#53e08a' : '#f5c451',
+        }}>{gratis ? 'Gratis' : 'Premium'}</span>
 
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12.5, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: col }}>
           <span style={{ width: 8, height: 8, borderRadius: 99, background: col, boxShadow: `0 0 10px ${col}` }} />

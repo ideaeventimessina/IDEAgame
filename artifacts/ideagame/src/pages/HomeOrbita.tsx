@@ -14,6 +14,8 @@ import {
   FAMIGLIE,
   giochiPerFamiglia,
   ICONE_GIOCHI,
+  IMMAGINI_GIOCHI,
+  isGiocoGratis,
   type FamigliaGioco,
 } from '@/data/orbita-giochi';
 
@@ -74,6 +76,25 @@ function iconaTextura(emoji: string): THREE.CanvasTexture {
   ctx.fillText(emoji, s / 2, s / 2 + 6);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; return t;
+}
+
+function iconaImgTextura(url: string, emoji: string): THREE.CanvasTexture {
+  // Mostra subito l'emoji come fallback; quando l'immagine (badge AI) carica, ridisegna la stessa texture.
+  const s = 128;
+  const c = document.createElement('canvas');
+  c.width = s; c.height = s;
+  const ctx = c.getContext('2d')!;
+  ctx.font = '84px "Apple Color Emoji","Segoe UI Emoji",system-ui,sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(emoji, s / 2, s / 2 + 6);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true;
+  if (url) {
+    const img = new Image();
+    img.onload = () => { ctx.clearRect(0, 0, s, s); ctx.drawImage(img, 0, 0, s, s); t.needsUpdate = true; };
+    img.src = url;
+  }
+  return t;
 }
 
 function etichettaTextura(nome: string): THREE.CanvasTexture {
@@ -186,7 +207,7 @@ export default function HomeOrbita() {
         scene.add(halo);
 
         const icona = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: iconaTextura(ICONE_GIOCHI[gioco.slug] ?? '✨'), transparent: true,
+          map: iconaImgTextura(IMMAGINI_GIOCHI[gioco.slug] ?? '', ICONE_GIOCHI[gioco.slug] ?? '✨'), transparent: true,
           depthWrite: false, depthTest: false,
         }));
         icona.scale.set(base * 1.7, base * 1.7, 1);
@@ -412,8 +433,21 @@ export default function HomeOrbita() {
                     cursor: 'pointer', backdropFilter: 'blur(8px)', boxShadow: '0 8px 26px rgba(0,0,0,0.4)',
                   }}
                 >
-                  <span style={{ fontSize: 20, lineHeight: 1 }}>{ICONE_GIOCHI[g.slug] ?? '🎮'}</span>
+                  <img
+                    src={IMMAGINI_GIOCHI[g.slug] ?? ''}
+                    alt=""
+                    width={28}
+                    height={28}
+                    style={{ width: 28, height: 28, borderRadius: 7, objectFit: 'cover', flexShrink: 0 }}
+                    onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+                  />
                   {g.nome}
+                  <span style={{
+                    marginLeft: 4, padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 800,
+                    letterSpacing: 0.3, textTransform: 'uppercase',
+                    color: isGiocoGratis(g.slug) ? '#0b1f12' : '#2a1206',
+                    background: isGiocoGratis(g.slug) ? '#53e08a' : '#f5c451',
+                  }}>{isGiocoGratis(g.slug) ? 'Gratis' : 'Premium'}</span>
                 </button>
               ))}
             </div>
