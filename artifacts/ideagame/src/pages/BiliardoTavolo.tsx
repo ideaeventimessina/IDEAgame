@@ -22,11 +22,16 @@ import * as THREE from "three";
 import {
   type Ball,
   copiaBall,
+  pockets,
+  BALL_R,
 } from "../../../../packages/pool-physics/src/index.ts";
 import {
   type GameState,
   type GameEvent,
+  type Group,
+  type ShotOutcome,
   EIGHT_ID,
+  SOLID_IDS,
   createClassicGame,
   applyShot as applyRegole,
   remainingOfGroup,
@@ -115,7 +120,10 @@ export default function BiliardoTavolo() {
   const temperaturaRef = useRef(1.0); // panno SEMPRE CALDO = sempre veloce
   const aimDirtyRef = useRef(true);
   const draggingRef = useRef(false);
+  const avversarioRef = useRef<"cpu" | "umano">("cpu"); // standalone: di default vs CPU
+  const cpuPensaRef = useRef(false);
 
+  const [avversario, setAvversario] = useState<"cpu" | "umano">("cpu");
   const [vista, setVista] = useState<Vista>("lobby");
   const [power, setPower] = useState(0.6);
   const [carica, setCarica] = useState(false); // sto trascinando per caricare → mostra potenziometro
@@ -139,6 +147,8 @@ export default function BiliardoTavolo() {
   // avvia una partita nella modalità scelta e passa alla vista di gioco
   function avvia(modalita: Modalita) {
     modalitaRef.current = modalita;
+    avversarioRef.current = avversario;
+    cpuPensaRef.current = false;
     ballsRef.current = creaRack();
     gameRef.current = createClassicGame();
     ultimiEventiRef.current = [];
@@ -212,6 +222,8 @@ export default function BiliardoTavolo() {
         return;
       }
       if (faseRef.current !== "aim" || gameRef.current.phase === "over") return;
+      // turno della CPU: l'umano non comanda
+      if (avversarioRef.current === "cpu" && gameRef.current.currentPlayer === 1) return;
       const p = pointToWorld(e);
       if (!p) return;
       draggingRef.current = true;
@@ -244,6 +256,21 @@ export default function BiliardoTavolo() {
 
       if (faseRef.current === "aim") {
         aggiornaMira(s3d);
+        // turno CPU (standalone vs CPU): pensa un attimo, poi tira
+        if (
+          avversarioRef.current === "cpu" &&
+          gameRef.current.currentPlayer === 1 &&
+          gameRef.current.phase !== "over" &&
+          !cpuPensaRef.current
+        ) {
+          cpuPensaRef.current = true;
+          window.setTimeout(() => {
+            if (faseRef.current === "aim" && gameRef.current.currentPlayer === 1 && gameRef.current.phase !== "over") {
+              tiroCpu();
+            }
+            cpuPensaRef.current = false;
+          }, 800);
+        }
       } else if (faseRef.current === "strike") {
         avanzaStecca(s3d, dt);
       } else if (faseRef.current === "anim") {
@@ -505,6 +532,98 @@ export default function BiliardoTavolo() {
     leggiHudLocal();
   }
 
+  // ── CPU (standalone vs CPU, niente QR) ──────────────────────────────────────
+  // Sceglie il tiro SIMULANDO candidati con lo stesso motore deterministico
+  // (ghost-ball per ogni bersaglio × ogni buca) e prendendo il punteggio migliore.
+  function bersagliCpu(): number[] {
+    const g = gameRef.current;
+    const vivi = ballsRef.current.filter((b) => !b.imbucata && b.id !== CUE_ID);
+    const idsVivi = new Set(vivi.map((b) => b.id));
+    if (g.phase === "assigned") {
+      const mio = g.groups[g.currentPlayer];
+      if (mio) {
+        const rem = remainingOfGroup(mio, g.pocketed).filter((id) => idsVivi.has(id));
+        if (rem.length) return rem;
+        if (idsVivi.has(EIGHT_ID)) return [EIGHT_ID]; // gruppo pulito → l'8
+      }
+    }
+    const nonOtto = vivi.filter((b) => b.id !== EIGHT_ID).map((b) => b.id);
+    return nonOtto.length ? nonOtto : [EIGHT_ID];
+  }
+
+  function valutaOutcome(o: ShotOutcome, mioGruppo: Group | null, puntoOtto: boolean): number {
+    let s = 0;
+    if (o.cuePocketed) s -= 14; // scratch
+    for (const id of o.pocketed ?? []) {
+      if (id === EIGHT_ID) { s += puntoOtto && !o.cuePocketed ? 60 : -40; continue; }
+      const liscia = SOLID_IDS.includes(id);
+      const mia = mioGruppo === null ? true : mioGruppo === "solids" ? liscia : !liscia;
+      s += mia ? 12 : -7;
+    }
+    const fc = o.firstContact;
+    if (fc === null) s -= 20; // nessun contatto = fallo
+    else if (puntoOtto) { if (fc !== EIGHT_ID) s -= 15; }
+    else if (mioGruppo !== null) {
+      const liscia = SOLID_IDS.includes(fc);
+      const mia = mioGruppo === "solids" ? liscia : !liscia;
+      if (!mia && fc !== EIGHT_ID) s -= 15;
+    }
+    return s;
+  }
+
+  function tiroCpu() {
+    const s3d = s3dRef.current;
+    if (!s3d || faseRef.current !== "aim" || gameRef.current.phase === "over") return;
+    const balls = ballsRef.current;
+    const cue = balls.find((b) => b.id === CUE_ID && !b.imbucata);
+    if (!cue) return;
+    const g = gameRef.current;
+    const mioGruppo: Group | null = g.phase === "assigned" ? g.groups[g.currentPlayer] : null;
+    const bersagli = bersagliCpu();
+    const puntoOtto = bersagli.length === 1 && bersagli[0] === EIGHT_ID;
+    const buche = pockets();
+    const R2 = BALL_R * 2;
+
+    type Cand = { angle: number; power: number; score: number };
+    const cand: Cand[] = [];
+    for (const tid of bersagli) {
+      const t = balls.find((b) => b.id === tid && !b.imbucata);
+      if (!t) continue;
+      for (const p of buche) {
+        const tpx = p.x - t.x, tpy = p.y - t.y;
+        const tpl = Math.hypot(tpx, tpy) || 1;
+        const ux = tpx / tpl, uy = tpy / tpl;
+        // ghost = centro bianca al contatto: T sul lato opposto alla buca
+        const gx = t.x - ux * R2, gy = t.y - uy * R2;
+        const ang = Math.atan2(gy - cue.y, gx - cue.x);
+        const dCue = Math.hypot(gx - cue.x, gy - cue.y) || 1;
+        const dot = ((gx - cue.x) / dCue) * ux + ((gy - cue.y) / dCue) * uy;
+        if (dot < 0.1) continue; // taglio troppo estremo o palla dietro la buca
+        for (const pw of [0.55, 0.72, 0.9]) {
+          const tiro = eseguiTiro(balls, { angle: ang, power: pw, effetto: { dx: 0, dy: 0 }, temperatura01: temperaturaRef.current });
+          cand.push({ angle: ang, power: pw, score: valutaOutcome(tiro.outcome, mioGruppo, puntoOtto) + dot * 2 });
+        }
+      }
+    }
+
+    let scelto: Cand;
+    if (cand.length === 0) {
+      const t = bersagli.map((id) => balls.find((b) => b.id === id && !b.imbucata)).find(Boolean) as Ball | undefined;
+      const ang = t ? Math.atan2(t.y - cue.y, t.x - cue.x) : angleRef.current;
+      scelto = { angle: ang, power: 0.7, score: 0 };
+    } else {
+      cand.sort((a, b) => b.score - a.score);
+      const top = cand.slice(0, Math.min(3, cand.length)); // un po' di imperfezione
+      scelto = top[Math.floor(Math.random() * top.length)];
+    }
+    angleRef.current = scelto.angle + (Math.random() - 0.5) * 0.02; // leggera imprecisione
+    powerRef.current = scelto.power;
+    englishRef.current = { dx: 0, dy: 0 };
+    setPower(scelto.power);
+    aimDirtyRef.current = true;
+    tira();
+  }
+
   // ── sincronizza i ref con i controlli React ─────────────────────────────────
   useEffect(() => { powerRef.current = power; aimDirtyRef.current = true; }, [power]);
   useEffect(() => { englishRef.current = english; aimDirtyRef.current = true; }, [english]);
@@ -521,7 +640,24 @@ export default function BiliardoTavolo() {
           <div style={{ fontWeight: 900, fontSize: "clamp(34px,7vw,74px)", lineHeight: 1.02, marginTop: 6, textShadow: "0 4px 24px rgba(0,0,0,0.6)" }}>Biliardo</div>
           <div style={{ fontSize: "clamp(13px,1.8vw,17px)", opacity: 0.75, marginTop: 8, maxWidth: 440 }}>Scegli come giocare. Trascini dalla biglia bianca per mirare, rilasci per tirare.</div>
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "clamp(12px,2vw,20px)", justifyContent: "center", marginTop: "clamp(22px,4vw,40px)" }}>
+          {/* avversario: standalone gioca contro la CPU (niente QR), oppure 2 giocatori a turni */}
+          <div style={{ display: "inline-flex", gap: 6, marginTop: "clamp(16px,2.6vw,26px)", padding: 5, borderRadius: 999, background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.14)" }}>
+            {([["cpu", "🤖 Contro la CPU"], ["umano", "👥 2 giocatori"]] as const).map(([v, label]) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => setAvversario(v)}
+                style={{
+                  padding: "8px 16px", borderRadius: 999, border: "none", cursor: "pointer",
+                  font: "inherit", fontWeight: 800, fontSize: "clamp(12px,1.5vw,15px)",
+                  color: avversario === v ? "#11131f" : "#EAF0FF",
+                  background: avversario === v ? "#d9b866" : "transparent",
+                }}
+              >{label}</button>
+            ))}
+          </div>
+
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "clamp(12px,2vw,20px)", justifyContent: "center", marginTop: "clamp(18px,3vw,30px)" }}>
             <BottoneModalita
               titolo="8-Ball vero"
               sotto="Regole classiche · lisce e strisciate"
@@ -561,7 +697,7 @@ export default function BiliardoTavolo() {
             <div style={{ fontSize: 12, color: "#ff9a9a", marginTop: 3 }}>Fallo: {hud.falli.map((f) => FOUL_IT[f] ?? f).join(", ")}</div>
           )}
         </div>
-        <PanelloGiocatore attivo={hud.turno === 1} nome="Giocatore 2" gruppo={hud.gruppo1} rimaste={hud.rimaste1} />
+        <PanelloGiocatore attivo={hud.turno === 1} nome={avversario === "cpu" ? "CPU" : "Giocatore 2"} gruppo={hud.gruppo1} rimaste={hud.rimaste1} />
       </div>
 
       {/* Eventi dell'ultimo tiro */}
