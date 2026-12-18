@@ -337,8 +337,13 @@ class _AudioManager {
    * Play a loop. Loads from MP3 file.
    * If no file exists for the slug, tries global/ fallback, then stays silent.
    */
-  /** Returns true if the loop started, false if blocked by browser autoplay policy or settings. */
-  async playLoop(slug: AudioSlug | string, type: AudioType | string = 'round_loop'): Promise<boolean> {
+  /**
+   * Returns true if the loop started, false if blocked by browser autoplay policy or settings.
+   * `allowProceduralBed`: when no real (uploaded/Suno) track exists, fall back to the synthesized
+   * procedural bed. Tavoli Casinò/sala (classifica) pass `false` → silenzio invece del beep finto,
+   * perché Andrea non vuole suoni procedurali su quelle schermate.
+   */
+  async playLoop(slug: AudioSlug | string, type: AudioType | string = 'round_loop', allowProceduralBed = true): Promise<boolean> {
     console.log('[AudioTrace] playLoop called', { slug, type });
     // Hard block only on musicEnabled=false. muted=true still creates element (silently) so
     // applySettings can resume it instantly when unmuted — no file reload needed.
@@ -399,7 +404,7 @@ class _AudioManager {
       // No uploaded/Suno track. For LOOPS we no longer stay silent: a themed
       // procedural bed plays so there is ALWAYS music. Stingers/SFX stay silent.
       this.currentLoopSrc = null;
-      if (isLoopType(String(type))) {
+      if (allowProceduralBed && isLoopType(String(type))) {
         console.log('[AudioTrace] no file — starting procedural bed', { slug, type });
         ProceduralMusic.start(String(slug), this.loopVol());
         this.proceduralActive = true;
