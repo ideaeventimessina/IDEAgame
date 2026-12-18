@@ -102,6 +102,10 @@ export class RendererStadio implements MotoreGrafico, Officina {
   private avatars: (AvatarGioc | null)[] = []
   /** Chi ha la palla in questo fotogramma: per far scattare il tiro. */
   private portatoreCorrente = -1
+  /** Reti delle due porte: si nascondono quando la telecamera è a ridosso di
+   * una porta, altrimenti la rete semitrasparente si spiaccica sul prato e
+   * sembra un reticolo quadrato a terra davanti alla porta. */
+  private portaRete: { x: number; grp: THREE.Group }[] = []
   /** Correzione di rotazione del modello (il suo davanti guarda +Z). */
   private readonly AVATAR_GIRO = 0
 
@@ -650,21 +654,26 @@ export class RendererStadio implements MotoreGrafico, Officina {
       traversa.castShadow = true
       gruppo.add(traversa)
 
+      // Le maglie della rete in un sotto-gruppo, così si può nascondere la rete
+      // (lasciando pali e traversa) quando la telecamera le è addosso.
+      const reteGrp = new THREE.Group()
       const fondo = new THREE.Mesh(this.tieni(new THREE.PlaneGeometry(g * 2, h)), rete)
       fondo.rotation.y = lato * Math.PI * 0.5
       fondo.position.set(x + lato * prof, h / 2, 0)
-      gruppo.add(fondo)
+      reteGrp.add(fondo)
 
       for (const s of [-1, 1] as const) {
         const fianco = new THREE.Mesh(this.tieni(new THREE.PlaneGeometry(prof, h)), rete)
         fianco.position.set(x + (lato * prof) / 2, h / 2, s * g)
-        gruppo.add(fianco)
+        reteGrp.add(fianco)
       }
       const tetto = new THREE.Mesh(this.tieni(new THREE.PlaneGeometry(prof, g * 2)), rete)
       tetto.rotation.x = Math.PI / 2
       tetto.rotation.z = Math.PI / 2
       tetto.position.set(x + (lato * prof) / 2, h, 0)
-      gruppo.add(tetto)
+      reteGrp.add(tetto)
+      gruppo.add(reteGrp)
+      this.portaRete.push({ x, grp: reteGrp })
 
       this.scena.add(gruppo)
     }
@@ -1418,6 +1427,13 @@ export class RendererStadio implements MotoreGrafico, Officina {
       this.camPos.z,
     )
     this.camera.lookAt(this.camMira)
+
+    // Nascondi la rete della porta che la telecamera ha troppo vicina: da lì la
+    // rete semitrasparente si spiaccica sul prato e sembra un reticolo a terra.
+    // Pali e traversa restano sempre: la porta non sparisce.
+    for (const p of this.portaRete) {
+      p.grp.visible = Math.abs(this.camera.position.x - p.x) > 10
+    }
 
     // Il sole segue l'azione: la mappa d'ombra è piccola, e se resta ferma sul
     // centro chi gioca vicino alla bandierina perde l'ombra sotto i piedi.
