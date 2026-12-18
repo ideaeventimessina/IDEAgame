@@ -217,8 +217,10 @@ function useCasinoState(sessionId: string, ms = 2000) {
     pull(); const t = setInterval(pull, ms);
     return () => { alive = false; clearInterval(t); };
   }, [sessionId, ms]);
-  // Riposo (lib/riposo-inattivita.ts): serata chiusa o senza nessun iscritto.
-  useRiposo(!!state && (state.session.status === 'ended' || state.players.length === 0));
+  // Riposo (lib/riposo-inattivita.ts): serata chiusa.
+  // Una sala d'attesa VUOTA non riposa: è la TV accesa prima che arrivino gli ospiti,
+  // e la schermata di pausa coprirebbe il QR d'ingresso.
+  useRiposo(!!state && state.session.status === 'ended');
   return state;
 }
 

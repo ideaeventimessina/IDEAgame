@@ -640,11 +640,13 @@ export default function HomeGame() {
   const showSessionQR = !!session && !(session.gameSlug === 'karaoke-battle' &&
     ((session.gameConfig as Record<string,unknown>)?.karaokeHomeState as {version?:number}|undefined)?.version === 3);
   const [players, setPlayers] = useState<HomePlayer[]>([]);
-  // Riposo (lib/riposo-inattivita.ts): serata chiusa, o in attesa senza nessun iscritto.
+  // Riposo (lib/riposo-inattivita.ts): serata chiusa.
+  // Una sala d'attesa VUOTA non riposa: è la TV accesa prima che arrivino gli ospiti,
+  // e la schermata di pausa coprirebbe il QR d'ingresso.
   // Una partita "in corso" non riposa mai, salvo sia ferma da 12 ore (mai chiusa): la
   // data vale solo in partita, perché in lobby gli ingressi non la aggiornano.
   useRiposo(
-    !!session && (session.status === 'ended' || (session.status === 'lobby' && players.length === 0)),
+    !!session && session.status === 'ended',
     session?.status === 'playing' ? (session as { updatedAt?: string }).updatedAt : null,
   );
   const [loading, setLoading] = useState(false);

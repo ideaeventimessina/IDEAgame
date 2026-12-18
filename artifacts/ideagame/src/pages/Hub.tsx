@@ -304,12 +304,13 @@ export default function Hub() {
   const liveEventId = liveEvent?.id ?? '';
 
   // Riposo (lib/riposo-inattivita.ts): niente in corso = nessun evento, oppure in
-  // modalità pubblica evento senza partita attiva e chiuso o senza iscritti.
+  // modalità pubblica evento senza partita attiva e chiuso. Un evento aperto senza
+  // iscritti NON riposa: è il proiettore acceso prima degli ospiti, col QR d'ingresso.
   // Con un evento aperto da utente loggato (regia) non c'è un segnale sicuro: sveglia.
   useRiposo(user
     ? (!eventLoading && !liveEvent)
     : (!activeCode || !!codeError
-        || (!!publicEvent && !publicSessionActive && (publicEvent.status === 'ended' || publicPlayers.length === 0))));
+        || (!!publicEvent && !publicSessionActive && publicEvent.status === 'ended')));
 
   const { data: authPlayers = [] } = useListPlayers(
     liveEventId,

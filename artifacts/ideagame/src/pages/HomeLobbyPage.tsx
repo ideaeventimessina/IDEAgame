@@ -205,8 +205,10 @@ export default function HomeLobbyPage() {
   const [session, setSession]         = useState<HomeSession | null>(null);
   const [players, setPlayers]         = useState<HomePlayer[]>([]);
   const [notFound, setNotFound]       = useState(false);
-  // Riposo (lib/riposo-inattivita.ts): serata inesistente, chiusa, o lobby senza nessun iscritto.
-  useRiposo(notFound || (!!session && (session.status === 'ended' || (session.status === 'lobby' && players.length === 0))));
+  // Riposo (lib/riposo-inattivita.ts): serata inesistente o chiusa.
+  // Una sala d'attesa VUOTA non riposa: è la TV accesa prima che arrivino gli ospiti,
+  // e la schermata di pausa coprirebbe il QR d'ingresso.
+  useRiposo(notFound || (!!session && session.status === 'ended'));
   const [starting, setStarting]       = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(true);
   const [joinPulse, setJoinPulse]     = useState(false);

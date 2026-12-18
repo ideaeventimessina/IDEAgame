@@ -84,8 +84,10 @@ function useBurracoState(sessionId: string, ms = 2000) {
     pull(); const t = setInterval(pull, ms);
     return () => { alive = false; clearInterval(t); };
   }, [sessionId, ms]);
-  // Riposo (lib/riposo-inattivita.ts): torneo chiuso, o non ancora partito e senza coppie.
-  useRiposo(!!state && (state.session.status === 'ended' || (state.session.status === 'lobby' && state.pairs.length === 0)));
+  // Riposo (lib/riposo-inattivita.ts): torneo chiuso.
+  // Una sala d'attesa VUOTA non riposa: è la TV accesa prima che arrivino gli ospiti,
+  // e la schermata di pausa coprirebbe il QR d'ingresso.
+  useRiposo(!!state && state.session.status === 'ended');
   return state;
 }
 
