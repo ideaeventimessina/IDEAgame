@@ -107,32 +107,11 @@ export default function GameHostPage() {
     }
   };
 
-  // Nomi Cose Città (flusso-isola): crea la sessione, inizializza lo stato del
-  // gioco e porta alla TV dedicata in modalità host (?host=1), che mostra il QR.
-  const avviaNcc = async () => {
-    if (!hostName.trim()) { setError('Inserisci il nome del conduttore.'); return; }
-    setError(''); setLoading(true);
-    try {
-      const res = await fetch('/api/home/sessions', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ hostName: hostName.trim(), selectedGames: ['nomi-cose-citta'] }),
-      });
-      if (!res.ok) throw new Error('Errore nella creazione della partita.');
-      const s = await res.json() as { id: string; joinCode: string; hostToken?: string };
-      if (s.hostToken) ricordaHostHome(s.id, s.hostToken);
-      await fetch(`/api/nomi-cose-citta/sessions/${s.id}/init`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ livello: 'esperti' }),
-      });
-      navigate(`/nomi-cose-citta?s=${s.id}&host=1`);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Errore di rete.');
-      setLoading(false);
-    }
+  // Nomi Cose Città: apre il GIOCO ORIGINALE di Andrea, caricato così com'era
+  // (client statico in public/nomicose/, stanze dal server /api/ncc-pop/*).
+  // Navigazione a pagina intera: è un'app a sé, fuori dallo SPA.
+  const apriNcc = () => {
+    window.location.href = `${import.meta.env.BASE_URL}nomicose/index.html`;
   };
 
   const CTA = (label: string, onClick: () => void, disabled = false) => (
@@ -219,16 +198,8 @@ export default function GameHostPage() {
 
           {tipo === 'ncc' && (
             <>
-              <input
-                value={hostName}
-                onChange={(e) => setHostName(e.target.value)}
-                placeholder="Nome del conduttore"
-                onKeyDown={(e) => { if (e.key === 'Enter') avviaNcc(); }}
-                style={inputStyle}
-              />
-              <div style={{ fontSize: 13, opacity: 0.62 }}>Il tabellone va in TV; i telefoni entrano col QR. Giudice interno, senza costi AI.</div>
-              {error && <div style={{ color: '#FCA5A5', fontSize: 13 }}>{error}</div>}
-              {CTA('▶  Avvia partita', avviaNcc)}
+              <div style={{ fontSize: 13, opacity: 0.62 }}>Dieci secondi a testa, una lettera nuova ogni giro. I telefoni entrano col QR; giudice interno (vocabolario), senza costi AI.</div>
+              {CTA('▶  Apri Nomi Cose Città', apriNcc)}
             </>
           )}
 
