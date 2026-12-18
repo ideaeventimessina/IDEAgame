@@ -61,6 +61,9 @@ interface AvatarGioc {
   idle: THREE.AnimationAction
   corsa: THREE.AnimationAction
   tiro: THREE.AnimationAction
+  tuffo: THREE.AnimationAction
+  scivolata: THREE.AnimationAction
+  esultanza: THREE.AnimationAction
   azione: THREE.AnimationAction
   /** Orologio fino a cui dura il tiro in corso (0 = non sta tirando). */
   tiroFino: number
@@ -431,8 +434,21 @@ export class RendererStadio implements MotoreGrafico, Officina {
     tiro.setLoop(THREE.LoopOnce, 1)
     tiro.clampWhenFinished = true
     tiro.timeScale = 2.3
+    // Stati speciali: tuffo (roll 116), scivolata/contrasto (slide tackle 154),
+    // esultanza (joyful jump 030). Tuffo e scivolata una volta sola e si fermano
+    // sull'ultimo fotogramma; l'esultanza fa il loop finché dura lo stato.
+    const tuffo = mixer.clipAction(trova(/116|roll|dive|tuff/i, 3))
+    tuffo.setLoop(THREE.LoopOnce, 1)
+    tuffo.clampWhenFinished = true
+    tuffo.timeScale = 1.3
+    const scivolata = mixer.clipAction(trova(/154|slide|tackl|scivol/i, 4))
+    scivolata.setLoop(THREE.LoopOnce, 1)
+    scivolata.clampWhenFinished = true
+    scivolata.timeScale = 1.2
+    const esultanza = mixer.clipAction(trova(/030|joyful|jump|celebr|esult/i, 5))
+    esultanza.timeScale = 1.1
     idle.play()
-    return { radice, mixer, idle, corsa, tiro, azione: idle, tiroFino: 0, avevaPalla: false }
+    return { radice, mixer, idle, corsa, tiro, tuffo, scivolata, esultanza, azione: idle, tiroFino: 0, avevaPalla: false }
   }
 
   /**
@@ -469,6 +485,14 @@ export class RendererStadio implements MotoreGrafico, Officina {
     nuova.play()
     av.azione.crossFadeTo(nuova, 0.18, false)
     av.azione = nuova
+  }
+
+  /** Clip speciale per lo stato del giocatore (o null se nessuno). */
+  private azioneStato(av: AvatarGioc, stato: string): THREE.AnimationAction | null {
+    if (stato === 'tuffo') return av.tuffo
+    if (stato === 'scivolata' || stato === 'contrasto') return av.scivolata
+    if (stato === 'esultanza') return av.esultanza
+    return null
   }
 
   private costruisciCampo(): void {
@@ -1089,15 +1113,23 @@ export class RendererStadio implements MotoreGrafico, Officina {
       // Il tiro scatta nel momento in cui il giocatore perde la palla: l'ha
       // appena calciata. Dura un lampo, poi torna a idle o corsa.
       const hoPalla = this.portatoreCorrente === g.id
-      if (av.avevaPalla && !hoPalla && this.orologio >= av.tiroFino) {
-        av.tiro.reset().play()
-        av.azione.crossFadeTo(av.tiro, 0.08, false)
-        av.azione = av.tiro
-        av.tiroFino = this.orologio + 0.42
-      }
-      av.avevaPalla = hoPalla
-      if (this.orologio >= av.tiroFino) {
-        this.avatarVai(av, velocita > 0.8 ? av.corsa : av.idle)
+      // Gli stati speciali (tuffo/scivolata/contrasto/esultanza) hanno la priorità
+      // e sostituiscono idle/corsa/tiro finché durano.
+      const speciale = this.azioneStato(av, g.stato)
+      if (speciale) {
+        this.avatarVai(av, speciale)
+        av.avevaPalla = hoPalla
+      } else {
+        if (av.avevaPalla && !hoPalla && this.orologio >= av.tiroFino) {
+          av.tiro.reset().play()
+          av.azione.crossFadeTo(av.tiro, 0.08, false)
+          av.azione = av.tiro
+          av.tiroFino = this.orologio + 0.42
+        }
+        av.avevaPalla = hoPalla
+        if (this.orologio >= av.tiroFino) {
+          this.avatarVai(av, velocita > 0.8 ? av.corsa : av.idle)
+        }
       }
       av.mixer.update(dt)
     } else if (esistente) {
