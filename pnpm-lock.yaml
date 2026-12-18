@@ -178,9 +178,6 @@ importers:
       '@workspace/integrations-openai-ai-server':
         specifier: workspace:*
         version: link:../../lib/integrations-openai-ai-server
-      '@workspace/nomi-cose-citta-engine':
-        specifier: workspace:*
-        version: link:../../packages/nomi-cose-citta-engine
       bcryptjs:
         specifier: ^3.0.3
         version: 3.0.3
@@ -737,8 +734,6 @@ importers:
         version: 19.3.0
 
   packages/biliardo-rules: {}
-
-  packages/nomi-cose-citta-engine: {}
 
   packages/pool-physics: {}
 

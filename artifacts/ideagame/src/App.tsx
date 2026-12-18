@@ -42,8 +42,6 @@ const GameHostPage   = lazy(() => import("@/pages/GameHostPage"));
 const KaraokePalcoTV = lazy(() => import("@/sezioni/karaoke/KaraokePalcoTV"));
 const BiliardoTavolo = lazy(() => import("@/pages/BiliardoTavolo"));
 const BiliardoModelViewer = lazy(() => import("@/pages/BiliardoModelViewer"));
-const GameNomiCoseCitta = lazy(() => import("@/pages/GameNomiCoseCitta"));
-const GiocoNomiCoseCittaTelefono = lazy(() => import("@/pages/GiocoNomiCoseCittaTelefono"));
 const HomeJoin       = lazy(() => import("@/pages/HomeJoin"));
 const UpgradeLive    = lazy(() => import("@/pages/UpgradeLive"));
 const HomeSetupPage  = lazy(() => import("@/pages/HomeSetupPage"));
@@ -215,10 +213,9 @@ function Router() {
         {/* ANTEPRIMA tavolo 3D biliardo flagship (fisica+regole reali, moviola 360). */}
         <Route path="/biliardo-tavolo" component={BiliardoTavolo} />
         <Route path="/biliardo-viewer" component={BiliardoModelViewer} />
-        {/* NOMI COSE CITTÀ (import 2026-12-16, SCHELETRO): board TV e telefono.
-            Rotte additive, non toccano gli altri giochi né select-game. */}
-        <Route path="/nomi-cose-citta" component={GameNomiCoseCitta} />
-        <Route path="/nomi-cose-citta/telefono" component={GiocoNomiCoseCittaTelefono} />
+        {/* Nomi Cose Città: gioco ORIGINALE di Andrea, caricato as-is in
+            public/nomicose/ (stanze via /api/ncc-pop/*). La bolla lo apre a
+            pagina intera; qui non servono rotte SPA. */}
         <Route path="/home/join" component={HomeJoin} />
         <Route path="/gestione" component={GestioneHome} />
         <Route path="/gestione/burraco" component={GestioneBurraco} />

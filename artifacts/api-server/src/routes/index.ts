@@ -60,7 +60,6 @@ import liveSessionsRouter from "./live-sessions";
 import gestioneBurracoRouter from "./gestione-burraco";
 import gestioneCasinoRouter from "./gestione-casino";
 import sportArenaRouter from "./sport-arena";
-import nomiCoseCittaRouter from "./nomi-cose-citta";
 import nccPopRouter from "./ncc-pop";
 
 const router: IRouter = Router();
@@ -70,9 +69,6 @@ router.use(networkRouter);
 // Sport Arena: partite libere dal telefono, senza login. Pubblico per scelta,
 // prima di loadUser. (Le scritture restano protette dal CSRF per-Origin globale.)
 router.use(sportArenaRouter);
-// Nomi Cose Città: giudice AI chiamato dal telefono, senza login (capability
-// via sessionId home). Pubblico per scelta, con rate-limit per indirizzo.
-router.use(nomiCoseCittaRouter);
 // Nomi Cose Città POP (gioco originale di Andrea caricato as-is): bridge delle
 // stanze multi-telefono. Pubblico (le stanze usano la chiave del conduttore,
 // non la sessione). Il client statico vive in public/nomicose/.
