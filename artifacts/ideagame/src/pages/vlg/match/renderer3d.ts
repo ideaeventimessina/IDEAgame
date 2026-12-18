@@ -415,14 +415,27 @@ export class RendererStadio implements MotoreGrafico, Officina {
    */
   private costruisciAvatar(g: PosaGiocatore): AvatarGioc {
     const radice = clonaConScheletro(this.avatarBase!) as THREE.Group
-    const club = new THREE.Color(coloriDi(g.squadraReale).primo).convertSRGBToLinear()
+    // Varietà deterministica sull'id: corporatura e incarnato diversi, così la
+    // squadra non è un esercito di cloni identici. (Un solo modello, zero costo.)
+    const rnd = (s: number) => {
+      const x = Math.sin((g.id + 1) * 127.1 + s * 311.7) * 43758.5453
+      return x - Math.floor(x)
+    }
+    const altezza = 0.93 + rnd(1) * 0.15 // 0.93..1.08
+    const corpo = 0.95 + rnd(2) * 0.11 // 0.95..1.06
+    radice.scale.set(corpo, altezza, corpo)
+    const pelle = 0.8 + rnd(3) * 0.38 // 0.80..1.18 incarnato (chiaro↔scuro)
+
+    // Colore del club reso VIVO (Inter è navy scuro, Milan rosso: li alzo in
+    // saturazione e luminosità così i kit "pop" e le due squadre si distinguono).
+    const club = this.coloreVivace(coloriDi(g.squadraReale).primo)
     radice.traverse((n) => {
       const mesh = n as THREE.Mesh
       if (mesh.isMesh && mesh.material) {
         // Materiale per-giocatore (le texture restano condivise), così ognuno
-        // può avere la sua tinta senza duplicare le immagini.
+        // può avere la sua tinta/incarnato senza duplicare le immagini.
         const mat = (mesh.material as THREE.Material).clone() as THREE.MeshStandardMaterial
-        this.tingiMaglia(mat, club)
+        this.tingiMaglia(mat, club, pelle)
         mesh.material = mat
       }
     })
@@ -460,24 +473,44 @@ export class RendererStadio implements MotoreGrafico, Officina {
    * colorare per materiale. Allora in shader si trova il BLU della maglia e lo si
    * ruota verso il colore del club, lasciando intatti pelle e bordi bianchi.
    */
-  private tingiMaglia(mat: THREE.MeshStandardMaterial, club: THREE.Color): void {
+  private tingiMaglia(mat: THREE.MeshStandardMaterial, club: THREE.Color, pelle: number): void {
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.uClub = { value: club }
+      shader.uniforms.uPelle = { value: pelle }
       shader.fragmentShader =
-        'uniform vec3 uClub;\n' +
+        'uniform vec3 uClub;\nuniform float uPelle;\n' +
         shader.fragmentShader.replace(
           '#include <map_fragment>',
           `#include <map_fragment>
           {
             float bluDom = clamp((diffuseColor.b - max(diffuseColor.r, diffuseColor.g)) * 4.5, 0.0, 1.0);
             float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-            vec3 tinta = uClub * clamp(lum * 1.9, 0.0, 1.0);
+            // Maglia: colore del club VIVO, con le pieghe/ombre dalla luminanza.
+            // Niente più moltiplica secca per lum (incupiva): fondo alto così
+            // anche le pieghe restano colorate e il kit resta brillante.
+            vec3 tinta = uClub * clamp(0.6 + lum * 0.85, 0.0, 1.25);
             diffuseColor.rgb = mix(diffuseColor.rgb, tinta, bluDom);
+            // Pelle: pixel caldi (r>b) non-maglia e non-bianchi -> incarnato
+            // per-giocatore (chiaro o scuro), per rompere l'effetto cloni.
+            float caldo = clamp((diffuseColor.r - diffuseColor.b) * 3.0, 0.0, 1.0);
+            float pelleMask = caldo * (1.0 - bluDom);
+            diffuseColor.rgb *= mix(1.0, uPelle, pelleMask);
           }`,
         )
     }
     mat.customProgramCacheKey = () => 'vlg-tingi-maglia'
     mat.needsUpdate = true
+  }
+
+  /** Alza saturazione e luminosità di un colore-squadra così il kit "pop". */
+  private coloreVivace(hex: string): THREE.Color {
+    const c = new THREE.Color(hex)
+    const hsl = { h: 0, s: 0, l: 0 }
+    c.getHSL(hsl)
+    hsl.s = Math.min(1, hsl.s * 1.35 + 0.15)
+    hsl.l = THREE.MathUtils.clamp(hsl.l * 0.6 + 0.4, 0.42, 0.62)
+    c.setHSL(hsl.h, hsl.s, hsl.l)
+    return c.convertSRGBToLinear()
   }
 
   /** Fonde un avatar verso l'azione giusta con una dissolvenza corta. */
