@@ -7,7 +7,7 @@
    anelli, il titolo e le 3 card famiglia. Scena Three.js pura, canvas trasparente sulla pittura.
    Contratto: docs/ART-home-orbita.md. Costruita ACCANTO alla home attuale (rotta /home-orbita). */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
 import * as THREE from 'three';
 import {
@@ -97,6 +97,10 @@ export default function HomeOrbita() {
   const [, navigate] = useLocation();
   const navRef = useRef(navigate);
   navRef.current = navigate;
+  // Quale famiglia è aperta: cliccando una card App/TV/Touch si apre la lista
+  // dei suoi giochi come bottoni veri. È la via d'ingresso ovvia: le bolle che
+  // orbitano restano, ma non si deve più centrare una pallina in movimento.
+  const [apertaFam, setApertaFam] = useState<FamigliaGioco | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -392,21 +396,60 @@ export default function HomeOrbita() {
           </div>
         </header>
 
-        <footer style={{ display: 'flex', gap: 'clamp(10px, 2vw, 26px)', justifyContent: 'center', flexWrap: 'wrap' }}>
+        <footer style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'clamp(10px, 1.6vw, 18px)' }}>
+          {apertaFam && (
+            <div style={{ display: 'flex', gap: 'clamp(8px,1.4vw,14px)', justifyContent: 'center', flexWrap: 'wrap', width: '100%', maxWidth: 'min(1100px, 92vw)', margin: '0 auto', pointerEvents: 'auto' }}>
+              {giochiPerFamiglia(apertaFam).map((g) => (
+                <button
+                  key={g.slug}
+                  type="button"
+                  onClick={() => navRef.current(`/host/${g.slug}`)}
+                  title={`Apri ${g.nome}`}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', borderRadius: 14,
+                    background: 'rgba(8,8,24,0.72)', border: `1.5px solid ${FAMIGLIE[apertaFam].tinta}88`,
+                    color: '#EAF0FF', font: 'inherit', fontWeight: 800, fontSize: 'clamp(13px,1.5vw,16px)',
+                    cursor: 'pointer', backdropFilter: 'blur(8px)', boxShadow: '0 8px 26px rgba(0,0,0,0.4)',
+                  }}
+                >
+                  <span style={{ fontSize: 20, lineHeight: 1 }}>{ICONE_GIOCHI[g.slug] ?? '🎮'}</span>
+                  {g.nome}
+                </button>
+              ))}
+            </div>
+          )}
+          <div style={{ display: 'flex', gap: 'clamp(10px, 2vw, 26px)', justifyContent: 'center', flexWrap: 'wrap' }}>
           {ORDINE_FAMIGLIE.map((fam) => {
             const meta = FAMIGLIE[fam];
             const count = giochiPerFamiglia(fam).length;
+            const attiva = apertaFam === fam;
             return (
-              <div key={fam} style={{ minWidth: 168, maxWidth: 270, flex: '1 1 168px', padding: '12px 18px', borderRadius: 18, background: 'rgba(10,10,30,0.42)', border: `1.5px solid ${meta.tinta}66`, backdropFilter: 'blur(8px)', boxShadow: `0 8px 30px rgba(0,0,0,0.35)` }}>
+              <button
+                key={fam}
+                type="button"
+                onClick={() => setApertaFam(attiva ? null : fam)}
+                style={{
+                  minWidth: 168, maxWidth: 270, flex: '1 1 168px', padding: '12px 18px', borderRadius: 18,
+                  background: attiva ? `${meta.tinta}26` : 'rgba(10,10,30,0.42)',
+                  border: `1.5px solid ${meta.tinta}${attiva ? 'ee' : '66'}`,
+                  backdropFilter: 'blur(8px)', boxShadow: `0 8px 30px rgba(0,0,0,0.35)`,
+                  pointerEvents: 'auto', cursor: 'pointer', textAlign: 'left', color: '#EAF0FF',
+                  font: 'inherit', transition: 'background 160ms, border-color 160ms, transform 160ms',
+                  transform: attiva ? 'translateY(-3px)' : 'none',
+                }}
+              >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                   <span style={{ width: 11, height: 11, borderRadius: 99, background: meta.tinta, boxShadow: `0 0 12px ${meta.tinta}` }} />
                   <span style={{ fontWeight: 800, fontSize: 'clamp(13px, 1.7vw, 18px)' }}>{meta.etichetta}</span>
                   <span style={{ marginLeft: 'auto', opacity: 0.6, fontSize: 13, fontWeight: 700 }}>{count}</span>
                 </div>
-                <div style={{ opacity: 0.66, fontSize: 'clamp(11px, 1.4vw, 13px)', marginTop: 5 }}>{meta.tagline}</div>
-              </div>
+                <div style={{ opacity: 0.66, fontSize: 'clamp(11px, 1.4vw, 13px)', marginTop: 5 }}>
+                  {attiva ? 'Tocca un gioco per aprirlo ↑' : meta.tagline}
+                </div>
+              </button>
             );
           })}
+          </div>
         </footer>
       </div>
 
