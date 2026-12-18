@@ -122,8 +122,11 @@ canvas{display:block;touch-action:none}
   <button id="rigioca">RIGIOCA</button>
 </div>
 
+<script type="importmap">
+{ "imports": { "three": "/sport-arena/vendor/three/three.module.js" } }
+</script>
 <script type="module">
-import * as THREE from '/sport-arena/vendor/three/three.module.js';
+import * as THREE from 'three';
 import { EffectComposer } from '/sport-arena/vendor/three/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from '/sport-arena/vendor/three/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from '/sport-arena/vendor/three/jsm/postprocessing/UnrealBloomPass.js';
@@ -159,7 +162,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+renderer.toneMappingExposure = 0.9;
 document.getElementById('app').appendChild(renderer.domElement);
 
 /* Bloom arcade: un alone gentile solo sui punti più luminosi (linee, fari,
@@ -168,13 +171,13 @@ document.getElementById('app').appendChild(renderer.domElement);
    Catena: RenderPass → UnrealBloom → OutputPass (tone-map ACES in uscita). */
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scena, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.32, 0.5, 0.9);
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.22, 0.5, 0.9);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 composer.setSize(innerWidth, innerHeight);
 
-scena.add(new THREE.AmbientLight(0x3a4a5c, 1.15));
-const luna = new THREE.DirectionalLight(0xcfe6ff, 1.4);
+scena.add(new THREE.AmbientLight(0x3a4a5c, 0.7));
+const luna = new THREE.DirectionalLight(0xcfe6ff, 0.9);
 luna.position.set(-7, 15, -9);
 luna.castShadow = true;
 luna.shadow.mapSize.set(2048, 2048);
@@ -185,7 +188,7 @@ luna.shadow.bias = -0.0006;
 scena.add(luna);
 
 function faretto(x, z){
-  const l = new THREE.SpotLight(0xeaf2ff, 180, 36, Math.PI / 5, 0.5, 1.4);
+  const l = new THREE.SpotLight(0xeaf2ff, 90, 36, Math.PI / 5, 0.5, 1.4);
   l.position.set(x, 11, z);
   l.target.position.set(0, 0, 0);
   scena.add(l, l.target);
