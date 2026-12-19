@@ -18,10 +18,10 @@ import {
   isGiocoGratis,
   type FamigliaGioco,
 } from '@/data/orbita-giochi';
-import AxelAvatar from '@/components/AxelAvatar';
 
 const ORO_JONNY = '#F5C877';
 const BG = `${import.meta.env.BASE_URL}home-orbita-bg.png`;
+const ASSET_JONNY = `${import.meta.env.BASE_URL}jonny-master-nobg.png`;
 
 const ORDINE_FAMIGLIE: FamigliaGioco[] = ['app', 'tv', 'touch'];
 
@@ -400,20 +400,20 @@ export default function HomeOrbita() {
         }}
       />
 
-      {/* AXEL VIVO sul podio (= Jonny, mai ridisegnato): le 10 pose ufficiali
-          animate a fotogrammi + respiro continuo. Idle "attende", piedi sul
-          piano del podio (~17% dal fondo). Sopra le bolle: non si copre mai. */}
-      <AxelAvatar
-        animazione="attende"
+      {/* Jonny sul podio (statico, in attesa della clip fluida ElevenLabs). */}
+      <img
+        src={ASSET_JONNY}
+        alt="Jonny"
         style={{
           position: 'absolute',
           left: '50%',
           bottom: '17%',
           transform: 'translateX(-50%)',
           height: '58%',
-          width: '32%',
+          width: 'auto',
           zIndex: 5,
           pointerEvents: 'none',
+          filter: 'drop-shadow(0 6px 14px rgba(0,0,0,0.55))',
         }}
       />
 
