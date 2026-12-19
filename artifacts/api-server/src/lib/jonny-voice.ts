@@ -99,9 +99,20 @@ export function jonnyVoiceKeys(): string[] {
  * Genera+cache alla prima richiesta, poi sempre cache. null se la chiave non
  * esiste o se la generazione fallisce (il gioco continua senza voce).
  */
+// Battute PRE-REGISTRATE con la voce di Andrea Gentile (ElevenLabs v4), montate come
+// file fissi in public/voci-giochi/<key>.mp3. Per queste NON si genera niente a runtime:
+// si restituisce direttamente il file (voce guida pronta a ogni inizio gioco).
+const BAKED_VOICES = new Set<string>([
+  "welcome", "quizzone", "sfida-ballo", "gioco-coppie", "percorso-a-risate",
+  "adult-only", "karaoke-battle", "saramusica", "parola-alle-spalle",
+  "freestyle-battle", "lockdown", "podium",
+]);
+
 export async function getJonnyVoiceUrl(key: string): Promise<string | null> {
   const text = JONNY_SCRIPTS[key];
   if (!text) return null;
+  // Voce pre-registrata (Andrea Gentile v4): file statico, nessuna generazione.
+  if (BAKED_VOICES.has(key)) return `/voci-giochi/${key}.mp3`;
   const slotKey = normKey(key, text);
   const cached = await readCache(slotKey);
   if (cached) return cached;

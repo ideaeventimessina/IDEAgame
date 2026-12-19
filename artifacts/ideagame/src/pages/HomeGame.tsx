@@ -3541,6 +3541,18 @@ function PercorsoBoard({ sessionId, payload, onReveal, players, onScore }: {
   }, [rs, paused, BASE]);
   useEffect(() => () => { sfilataAudioRef.current?.pause(); sfilataAudioRef.current = null; }, []);
 
+  // ── Voce guida della missione (Andrea Gentile v4, PRE-REGISTRATA in
+  //    public/voci-giochi/risate/<id>.mp3): parte alla presentazione della missione,
+  //    niente generazione a runtime. Ogni mini-gioco ha la sua spiegazione. ──
+  useEffect(() => {
+    if (!rs || rs.phase !== 'mission_intro' || paused) return;
+    const m = RISATE_MISSIONS[rs.missionIndex ?? 0];
+    if (!m) return;
+    const a = new Audio(`${BASE}voci-giochi/risate/${m.id}.mp3`);
+    a.play().catch(() => {/* autoplay bloccato finché non c'è un tocco */});
+    return () => { try { a.pause(); } catch { /* ignore */ } };
+  }, [rs?.phase, rs?.missionIndex, paused, BASE]);
+
   // ── Client-side mission countdown ─────────────────────────────────────────
   useEffect(() => {
     if (!rs || rs.phase !== 'active' || !rs.missionStartedAt) {
