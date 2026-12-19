@@ -78,6 +78,9 @@ onlyBuiltDependencies:
   - unrs-resolver
 
 overrides:
+  # Sicurezza (GHSA-xjj6-f33q-929c e altre tre, gravità alta): @scalar/json-magic 0.15.7
+  # (usato da orval) fissa undici a 7.29.1 esatto; la correzione è la 7.30.1.
+  "undici@7.29.1": "7.30.1"
   # replit uses linux-x64 only, we can exclude all other platforms
   "esbuild>@esbuild/darwin-arm64": "-"
   "esbuild>@esbuild/darwin-x64": "-"
