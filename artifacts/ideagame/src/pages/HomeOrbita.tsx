@@ -18,10 +18,10 @@ import {
   isGiocoGratis,
   type FamigliaGioco,
 } from '@/data/orbita-giochi';
+import AxelAvatar from '@/components/AxelAvatar';
 
 const ORO_JONNY = '#F5C877';
 const BG = `${import.meta.env.BASE_URL}home-orbita-bg.png`;
-const ASSET_JONNY = `${import.meta.env.BASE_URL}jonny-master-nobg.png`;
 
 const ORDINE_FAMIGLIE: FamigliaGioco[] = ['app', 'tv', 'touch'];
 
@@ -400,36 +400,20 @@ export default function HomeOrbita() {
         }}
       />
 
-      {/* Jonny VERO sul podio (sopra le bolle: la mascotte non si copre mai).
-          Piedi appoggiati sul piano del podio (~18% dal fondo), non più sospeso.
-          SI MUOVE: idle dolce (ondeggia su-giù + leggero dondolio), perno sui piedi. */}
-      <style>{`
-        @keyframes jonnyIdle {
-          0%   { transform: translateX(-50%) translateY(0)       rotate(0deg); }
-          50%  { transform: translateX(-50%) translateY(-1.6%)   rotate(0.8deg); }
-          100% { transform: translateX(-50%) translateY(0)       rotate(0deg); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .jonny-idle { animation: none !important; transform: translateX(-50%) !important; }
-        }
-      `}</style>
-      <img
-        src={ASSET_JONNY}
-        alt="Jonny"
-        className="jonny-idle"
+      {/* AXEL VIVO sul podio (= Jonny, mai ridisegnato): le 10 pose ufficiali
+          animate a fotogrammi + respiro continuo. Idle "attende", piedi sul
+          piano del podio (~17% dal fondo). Sopra le bolle: non si copre mai. */}
+      <AxelAvatar
+        animazione="attende"
         style={{
           position: 'absolute',
           left: '50%',
           bottom: '17%',
           transform: 'translateX(-50%)',
-          transformOrigin: 'bottom center',
           height: '58%',
-          width: 'auto',
+          width: '32%',
           zIndex: 5,
           pointerEvents: 'none',
-          filter: 'drop-shadow(0 6px 14px rgba(0,0,0,0.55))',
-          animation: 'jonnyIdle 3.8s ease-in-out infinite',
-          willChange: 'transform',
         }}
       />
 
