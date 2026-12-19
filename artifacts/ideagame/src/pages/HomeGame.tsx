@@ -637,8 +637,9 @@ export default function HomeGame() {
   // Telefono (stretto o basso): layout compatto — QR in flusso, barre ridotte,
   // tabellone ridisegnato in verticale. TV/PC restano identici.
   const { compact: compactScreen, portrait: portraitScreen } = useCompactScreen();
-  const showSessionQR = !!session && !(session.gameSlug === 'karaoke-battle' &&
-    ((session.gameConfig as Record<string,unknown>)?.karaokeHomeState as {version?:number}|undefined)?.version === 3);
+  // QR d'ingresso UNICO per tutti i giochi (karaoke incluso): badge piccolo accanto
+  // ad "Attiva audio". Basta la sessione: niente più eccezioni per-gioco.
+  const showSessionQR = !!session;
   const [players, setPlayers] = useState<HomePlayer[]>([]);
   // Riposo (lib/riposo-inattivita.ts): serata chiusa.
   // Una sala d'attesa VUOTA non riposa: è la TV accesa prima che arrivino gli ospiti,
@@ -1785,6 +1786,10 @@ export default function HomeGame() {
       <div className={`absolute z-50 flex flex-col items-end gap-2 ${compactScreen ? 'right-2' : 'bottom-5 right-5'}`}
         style={compactScreen ? { bottom: 'max(8px, env(safe-area-inset-bottom))' } : undefined}>
 
+        {/* QR d'ingresso UNICO: badge piccolo accanto ad "Attiva audio" — zona pulita e
+            costante in tutti i giochi. Sostituisce i QR sparsi (TV/telefono/karaoke). */}
+        {showSessionQR && session && <HomeJoinBadge joinCode={session.joinCode} compact={compactScreen} />}
+
         {/* Grouped [Attiva audio] [Silenzio] toggle pair */}
         <div
           className="flex items-center rounded-2xl overflow-hidden"
@@ -1848,8 +1853,17 @@ export default function HomeGame() {
 
       <AnimatePresence mode="wait">
 
-        {/* ══ BOARD — Wheel Arena ══ */}
-        {phase === 'board' && session && !isLockdown && (
+        {/* Lancio a GIOCO SINGOLO: niente ruota. Solo un attimo d'attesa, poi il gioco
+            (l'auto-start commuta a 'playing'). Evita il lampo della ruota di scelta. */}
+        {phase === 'board' && session && !isLockdown && singleGameSlug && (
+          <motion.div key="board-loading" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
+            className="relative z-10 flex flex-1 items-center justify-center">
+            <Loader2 className="h-11 w-11 animate-spin" style={{ color: '#F5B642' }} />
+          </motion.div>
+        )}
+
+        {/* ══ BOARD — Wheel Arena ══ (solo serata con più giochi: con un gioco solo è saltata) */}
+        {phase === 'board' && session && !isLockdown && !singleGameSlug && (
           <motion.div key="board" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
             className="relative z-10 flex-1 overflow-hidden"
             style={{display:'grid',gridTemplateColumns:'22% 1fr 26%',gridTemplateRows:'auto 1fr auto'}}>
@@ -2158,9 +2172,7 @@ export default function HomeGame() {
           <motion.div key="playing" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
             className="relative z-10 flex min-h-0 flex-1 flex-col">
 
-            {/* Schermi grandi (TV/PC): QR flottante a sinistra. Su telefono il QR
-                flottante copriva il tabellone → lì va IN FLUSSO (vedi sotto). */}
-            {!compactScreen && showSessionQR && <HomeSessionQROverlay joinCode={session.joinCode} />}
+            {/* QR d'ingresso: ora è un badge UNICO accanto all'audio (vedi HomeJoinBadge). */}
             {/* Top bar */}
             <div className="flex shrink-0 items-center justify-between gap-2 px-3 py-2 sm:px-6 sm:py-3"
               style={{background:'rgba(0,0,0,0.5)',backdropFilter:'blur(14px)',borderBottom:'1px solid rgba(255,255,255,0.06)'}}>
@@ -2231,7 +2243,6 @@ export default function HomeGame() {
             {/* Content — fit-to-screen: il tabellone RIEMPIE il maxi-schermo senza
                 mai tagliare i tasti in basso (vedi AutoFitBoard). */}
             <div className={`relative flex min-h-0 flex-1 overflow-hidden ${compactScreen ? (portraitScreen ? 'flex-col gap-2 px-2 py-2' : 'flex-row gap-2 px-2 py-1') : 'px-6 py-3'}`}>
-              {compactScreen && showSessionQR && <HomeSessionQRInline joinCode={session.joinCode} vertical={!portraitScreen} />}
               <div className="relative min-h-0 min-w-0 flex-1">
               <div className="absolute inset-0">
               <AutoFitBoard designWidth={compactScreen && portraitScreen ? BOARD_DESIGN_WIDTH_PORTRAIT : BOARD_DESIGN_WIDTH}>
@@ -2686,14 +2697,10 @@ function RoundBoard({ session, revealed, onReveal, onNext, players, onScore, bal
   // FIX: version=3 check MUST come before mode-based routing (mode is still 'home-karaoke' even for new system)
   const ks = _ks_probe;
   if (session.gameSlug === 'karaoke-battle' && ks?.version === 3) {
-    // QR "saldato": sempre visibile per tutta la fase karaoke, così si può
-    // entrare e prenotare in qualsiasi momento.
-    const karaokeJoinUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}${(import.meta.env.BASE_URL as string ?? '/')}home/join?s=${session.joinCode}`
-      .replace(/([^:])\/\//g, '$1/');
+    // QR d'ingresso: badge UNICO accanto all'audio (HomeJoinBadge), come gli altri giochi.
     return (
       <>
         <KaraokeLiveBoard sessionId={session.id} state={ks} players={players} />
-        <KaraokeQROverlay joinUrl={karaokeJoinUrl} />
       </>
     );
   }
@@ -8564,77 +8571,29 @@ function KaraokeLiveBoard({ sessionId, state, players }: {
   return null;
 }
 
-// QR unico e coerente in TUTTI i giochi: stessa posizione (alto a destra),
-// stesso colore (oro brand), grande e leggibile da lontano, generato in locale.
-function HomeSessionQROverlay({ joinCode }: { joinCode: string }) {
+// QR d'ingresso UNICO per TUTTI i giochi: badge piccolo e coerente, montato accanto
+// al tasto "Attiva audio" (basso a destra), zona sempre pulita e costante. Niente più
+// QR sparsi in posizioni/dimensioni diverse. Su telefono è un filo più piccolo.
+function HomeJoinBadge({ joinCode, compact }: { joinCode: string; compact: boolean }) {
   const joinUrl = `${window.location.origin}/home/join?s=${joinCode}`;
+  const qr = compact ? 46 : 60;
   return (
     <div style={{
-      position: 'fixed', top: '50%', left: 16, transform: 'translateY(-50%)', zIndex: 99999,
-      background: 'rgba(7,6,26,0.9)', border: '2px solid rgba(245,182,66,0.55)',
-      borderRadius: 16, padding: '10px 12px',
-      display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5,
-      backdropFilter: 'blur(14px)', pointerEvents: 'none',
-      boxShadow: '0 6px 30px rgba(0,0,0,0.6), 0 0 0 1px rgba(245,182,66,0.15)',
+      display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 8,
+      background: 'rgba(6,2,19,0.72)', border: '1px solid rgba(245,182,66,0.35)',
+      borderRadius: 16, padding: '5px 11px 5px 5px', backdropFilter: 'blur(10px)',
+      boxShadow: '0 4px 24px rgba(0,0,0,0.4)', pointerEvents: 'none',
     }}>
-      <div style={{ background: '#fff', borderRadius: 10, padding: 7, lineHeight: 0 }}>
-        <QRCodeSVG value={joinUrl} size={118} bgColor="#ffffff" fgColor="#07061a" level="M" />
-      </div>
-      <div style={{ color: '#F5B642', fontSize: 11, fontWeight: 900,
-        textAlign: 'center', letterSpacing: '0.05em', textTransform: 'uppercase', lineHeight: 1.25 }}>
-        Inquadra per giocare
-      </div>
-      <div style={{ color: '#fff', fontSize: 15, textAlign: 'center', fontWeight: 900, letterSpacing: '0.12em', fontFamily: 'monospace' }}>
-        {joinCode}
-      </div>
-    </div>
-  );
-}
-
-// Versione IN FLUSSO per telefono: occupa una striscia sua (sopra il tabellone in
-// verticale, a sinistra in orizzontale) e quindi non copre mai il gioco.
-function HomeSessionQRInline({ joinCode, vertical }: { joinCode: string; vertical: boolean }) {
-  const joinUrl = `${window.location.origin}/home/join?s=${joinCode}`;
-  return (
-    <div style={{
-      flex: '0 0 auto', alignSelf: 'center',
-      display: 'flex', flexDirection: vertical ? 'column' : 'row', alignItems: 'center', gap: vertical ? 4 : 10,
-      background: 'rgba(7,6,26,0.9)', border: '1px solid rgba(245,182,66,0.55)',
-      borderRadius: 12, padding: vertical ? '6px 8px' : '5px 12px 5px 5px',
-    }}>
-      <div style={{ background: '#fff', borderRadius: 7, padding: 4, lineHeight: 0 }}>
-        <QRCodeSVG value={joinUrl} size={vertical ? 64 : 48} bgColor="#ffffff" fgColor="#07061a" level="M" />
-      </div>
-      <div style={{ textAlign: vertical ? 'center' : 'left' }}>
-        <div style={{ color: '#F5B642', fontSize: 9, fontWeight: 900, letterSpacing: '0.05em', textTransform: 'uppercase', lineHeight: 1.25 }}>
-          Inquadra per giocare
-        </div>
-        <div style={{ color: '#fff', fontSize: vertical ? 12 : 15, fontWeight: 900, letterSpacing: '0.12em', fontFamily: 'monospace' }}>
-          {joinCode}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Karaoke: QR PICCOLO in alto al centro, non invade il video né gli altri overlay
-// (cantante alto-sx, controlli alto-dx, tempo basso-sx, classifica basso-dx).
-function KaraokeQROverlay({ joinUrl }: { joinUrl: string }) {
-  const code = (joinUrl.split('s=')[1] ?? '').toUpperCase();
-  const url = `${typeof window !== 'undefined' ? window.location.origin : ''}/home/join?s=${code}`;
-  return (
-    <div style={{
-      position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 35,
-      display: 'flex', alignItems: 'center', gap: 8,
-      background: 'rgba(6,10,22,0.6)', border: '1px solid rgba(43,167,255,0.5)',
-      borderRadius: 12, padding: '5px 11px 5px 5px', backdropFilter: 'blur(6px)', pointerEvents: 'none',
-    }}>
-      <div style={{ background: '#fff', borderRadius: 7, padding: 4, lineHeight: 0 }}>
-        <QRCodeSVG value={url} size={44} bgColor="#ffffff" fgColor="#07061a" level="M" />
+      <div style={{ background: '#fff', borderRadius: 9, padding: 4, lineHeight: 0 }}>
+        <QRCodeSVG value={joinUrl} size={qr} bgColor="#ffffff" fgColor="#07061a" level="M" />
       </div>
       <div style={{ textAlign: 'left' }}>
-        <div style={{ color: '#2BA7FF', fontSize: 8, fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Entra &amp; canta</div>
-        <div style={{ color: '#fff', fontSize: 13, fontWeight: 900, letterSpacing: '0.12em', fontFamily: 'monospace' }}>{code}</div>
+        <div style={{ color: '#F5B642', fontSize: 9, fontWeight: 900, letterSpacing: '0.06em', textTransform: 'uppercase', lineHeight: 1.2 }}>
+          Inquadra per giocare
+        </div>
+        <div style={{ color: '#fff', fontSize: compact ? 12 : 15, fontWeight: 900, letterSpacing: '0.12em', fontFamily: 'monospace' }}>
+          {joinCode}
+        </div>
       </div>
     </div>
   );
