@@ -6293,9 +6293,11 @@ function AdultOnlyBoard({ payload, session, players }: {
               </defs>
               {/* corpo (fondo a sinistra) → spalla */}
               <path d="M12 22 Q4 22 4 31 L4 49 Q4 58 12 58 L120 58 Q152 58 164 46 L164 34 Q152 22 120 22 Z" fill="url(#bottleGlass)" stroke="#0e2a16" strokeWidth="2" />
-              {/* etichetta scura + logo IDEA EVENTI + cornice oro */}
+              {/* etichetta champagne ELEGANTE — niente logo da gioco di carte (prima
+                  c'era il logo casinò/IDEA EVENTI, fuori contesto per l'Adult). */}
               <rect x="24" y="26" width="84" height="28" rx="5" fill="#0c0a08" />
-              <image href="/ideaeventi-logo.png" x="24" y="26" width="84" height="28" preserveAspectRatio="xMidYMid meet" clipPath="url(#bottleLabel)" />
+              <rect x="31" y="37" width="70" height="2.2" rx="1.1" fill="url(#bottleFoil)" opacity="0.92" />
+              <circle cx="66" cy="33" r="2.1" fill="url(#bottleFoil)" />
               <rect x="24" y="26" width="84" height="28" rx="5" fill="none" stroke="url(#bottleFoil)" strokeWidth="2.5" />
               {/* collo */}
               <path d="M164 32 L196 34 L196 46 L164 48 Z" fill="url(#bottleGlass)" stroke="#0e2a16" strokeWidth="2" />

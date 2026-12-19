@@ -130,6 +130,14 @@ export default function HomeOrbita() {
   const [, navigate] = useLocation();
   const navRef = useRef(navigate);
   navRef.current = navigate;
+
+  // Adattamento MOBILE: schermo stretto (telefono in verticale) → titolo/Accedi compatti.
+  const [narrow, setNarrow] = useState(typeof window !== 'undefined' && window.innerWidth < 560);
+  useEffect(() => {
+    const on = () => setNarrow(window.innerWidth < 560);
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
   // Quale famiglia è aperta: cliccando una card App/TV/Touch si apre la lista
   // dei suoi giochi come bottoni veri. È la via d'ingresso ovvia: le bolle che
   // orbitano restano, ma non si deve più centrare una pallina in movimento.
@@ -255,10 +263,17 @@ export default function HomeOrbita() {
     /** Posiziona un nodo sul suo anello all'angolo corrente (con finta profondità + ondeggio). */
     const collocaNodo = (n: Nodo, t: number) => {
       const a = ANELLI[n.famiglia];
-      const x = a.cx + Math.cos(n.angolo) * a.rx;
+      // Adattamento MOBILE (portrait): le orbite sono tarate per lo schermo largo (rx fino
+      // a 1.8); in verticale i pianeti uscirebbero dai bordi. Comprimo il raggio orizzontale
+      // e alzo le ellissi, così i giochi orbitano attorno a Jonny e restano visibili/toccabili.
+      const portrait = aspect < 1.05;
+      const fx = portrait ? Math.max(0.28, aspect / 1.8) : 1;
+      const fy = portrait ? 0.9 : 1;
+      const cyUp = portrait ? 0.32 : 0;
+      const x = a.cx + Math.cos(n.angolo) * a.rx * fx;
       // leggerissimo ondeggio verticale: la bolla "respira" sull'anello, resta viva anche da ferma.
       const bob = reduceMotion ? 0 : Math.sin(t * 0.9 + n.fase) * 0.012;
-      const y = a.cy + Math.sin(n.angolo) * a.ry + bob;
+      const y = (a.cy + cyUp) + Math.sin(n.angolo) * a.ry * fy + bob;
       const vicinanza = (1 - Math.sin(n.angolo)) / 2; // 1 davanti (in basso), 0 dietro (in alto)
       const z = -Math.sin(n.angolo) * 0.1;
       const s = 0.66 + 0.72 * vicinanza; // profondità più marcata: le bolle davanti spiccano di più
@@ -419,8 +434,8 @@ export default function HomeOrbita() {
 
       {/* Overlay HTML — titolo + 3 famiglie (UNA schermata, no scroll) */}
       <div style={{ position: 'absolute', inset: 0, zIndex: 6, pointerEvents: 'none', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 'clamp(16px, 3vw, 40px)', color: '#EAF0FF' }}>
-        <header style={{ textAlign: 'center', textShadow: '0 2px 20px rgba(0,0,0,0.6)' }}>
-          <div style={{ fontSize: 'clamp(24px, 4.2vw, 46px)', fontWeight: 900, letterSpacing: '-0.02em' }}>
+        <header style={{ textAlign: 'center', textShadow: '0 2px 20px rgba(0,0,0,0.6)', marginTop: narrow ? 34 : 0, padding: narrow ? '0 10px' : 0 }}>
+          <div style={{ fontSize: narrow ? '20px' : 'clamp(24px, 4.2vw, 46px)', fontWeight: 900, letterSpacing: '-0.02em', lineHeight: 1.1 }}>
             La casa dei giochi di <span style={{ color: ORO_JONNY }}>IDEAeventi</span>
           </div>
           <div style={{ fontSize: 'clamp(12px, 1.6vw, 17px)', opacity: 0.72, marginTop: 6 }}>
@@ -500,7 +515,7 @@ export default function HomeOrbita() {
 
       {/* Ingresso discreto allo STAFF/LOGIN (rotta esistente /login). In alto a destra,
           sopra il canvas (pointerEvents auto), senza alterare il layout "una schermata". */}
-      <a href="/login" style={{ position: 'absolute', top: 'clamp(12px,2vw,20px)', right: 'clamp(12px,2vw,20px)', zIndex: 7, fontSize: 12, fontWeight: 700, color: 'rgba(234,240,255,0.55)', textDecoration: 'none', pointerEvents: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 999, border: '1px solid rgba(234,240,255,0.18)', background: 'rgba(10,10,30,0.42)', backdropFilter: 'blur(8px)' }}>🔑 Accedi</a>
+      <a href="/login" style={{ position: 'absolute', top: 'clamp(12px,2vw,20px)', right: 'clamp(12px,2vw,20px)', zIndex: 7, fontSize: 12, fontWeight: 700, color: 'rgba(234,240,255,0.55)', textDecoration: 'none', pointerEvents: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 999, border: '1px solid rgba(234,240,255,0.18)', background: 'rgba(10,10,30,0.42)', backdropFilter: 'blur(8px)' }}>{narrow ? '🔑' : '🔑 Accedi'}</a>
     </div>
   );
 }
