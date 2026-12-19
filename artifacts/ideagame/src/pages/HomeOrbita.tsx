@@ -91,7 +91,19 @@ function iconaImgTextura(url: string, emoji: string): THREE.CanvasTexture {
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true;
   if (url) {
     const img = new Image();
-    img.onload = () => { ctx.clearRect(0, 0, s, s); ctx.drawImage(img, 0, 0, s, s); t.needsUpdate = true; };
+    img.onload = () => {
+      ctx.clearRect(0, 0, s, s);
+      // RITAGLIO CIRCOLARE: l'icona nella bolla è TONDA (niente angoli quadrati/bianchi),
+      // così combacia con l'alone circolare della bolla.
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(s / 2, s / 2, s / 2, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(img, 0, 0, s, s);
+      ctx.restore();
+      t.needsUpdate = true;
+    };
     img.src = url;
   }
   return t;
@@ -389,20 +401,35 @@ export default function HomeOrbita() {
       />
 
       {/* Jonny VERO sul podio (sopra le bolle: la mascotte non si copre mai).
-          Piedi appoggiati sul piano del podio (~18% dal fondo), non più sospeso. */}
+          Piedi appoggiati sul piano del podio (~18% dal fondo), non più sospeso.
+          SI MUOVE: idle dolce (ondeggia su-giù + leggero dondolio), perno sui piedi. */}
+      <style>{`
+        @keyframes jonnyIdle {
+          0%   { transform: translateX(-50%) translateY(0)       rotate(0deg); }
+          50%  { transform: translateX(-50%) translateY(-1.6%)   rotate(0.8deg); }
+          100% { transform: translateX(-50%) translateY(0)       rotate(0deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .jonny-idle { animation: none !important; transform: translateX(-50%) !important; }
+        }
+      `}</style>
       <img
         src={ASSET_JONNY}
         alt="Jonny"
+        className="jonny-idle"
         style={{
           position: 'absolute',
           left: '50%',
           bottom: '17%',
           transform: 'translateX(-50%)',
+          transformOrigin: 'bottom center',
           height: '58%',
           width: 'auto',
           zIndex: 5,
           pointerEvents: 'none',
           filter: 'drop-shadow(0 6px 14px rgba(0,0,0,0.55))',
+          animation: 'jonnyIdle 3.8s ease-in-out infinite',
+          willChange: 'transform',
         }}
       />
 
