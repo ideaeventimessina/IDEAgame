@@ -576,7 +576,7 @@ export default function HomeRoom() {
             initial={{ y: 16, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.5, duration: 0.5 }}
-            onClick={() => navigate('/home-v4?mode=home')}
+            onClick={() => navigate('/home-orbita')}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.97 }}
             style={{

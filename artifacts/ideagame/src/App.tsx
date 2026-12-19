@@ -26,7 +26,6 @@ if (IS_PS4 && typeof document !== 'undefined') {
 
 // ── Static imports: tiny shell pages needed immediately ───────────────────────
 import Hub from "@/pages/Hub";
-import HomeV4 from "@/pages/HomeV4";
 import LoginPage from "@/pages/Login";
 import Cockpit from "@/pages/Cockpit";
 import ProjectorStandby from "@/pages/ProjectorStandby";
@@ -158,7 +157,7 @@ function Router() {
       <Switch>
         <Route path="/" component={RootRoute} />
         <Route path="/projector" component={ProjectorStandby} />
-        <Route path="/home-v4" component={HomeV4} />
+        <Route path="/home-v4">{() => { window.location.replace('/home-orbita'); return null; }}</Route>
         <Route path="/dev-test">{() => { window.location.replace('/home-orbita'); return null; }}</Route>
         <Route path="/mode-select">{() => { window.location.replace('/home-orbita'); return null; }}</Route>
         <Route path="/passa-a-live" component={UpgradeLive} />
