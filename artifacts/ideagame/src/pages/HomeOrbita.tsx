@@ -514,8 +514,6 @@ export default function HomeOrbita() {
         </footer>
       </div>
 
-      <a href="/home-v4" style={{ position: 'absolute', top: 'clamp(12px,2vw,20px)', left: 'clamp(12px,2vw,20px)', zIndex: 7, fontSize: 12, fontWeight: 700, color: 'rgba(234,240,255,0.55)', textDecoration: 'none', pointerEvents: 'auto' }}>← home attuale</a>
-
       {/* Ingresso discreto allo STAFF/LOGIN (rotta esistente /login). In alto a destra,
           sopra il canvas (pointerEvents auto), senza alterare il layout "una schermata". */}
       <a href="/login" style={{ position: 'absolute', top: 'clamp(12px,2vw,20px)', right: 'clamp(12px,2vw,20px)', zIndex: 7, fontSize: 12, fontWeight: 700, color: 'rgba(234,240,255,0.55)', textDecoration: 'none', pointerEvents: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 999, border: '1px solid rgba(234,240,255,0.18)', background: 'rgba(10,10,30,0.42)', backdropFilter: 'blur(8px)' }}>🔑 Accedi</a>

@@ -27,7 +27,6 @@ if (IS_PS4 && typeof document !== 'undefined') {
 // ── Static imports: tiny shell pages needed immediately ───────────────────────
 import Hub from "@/pages/Hub";
 import HomeV4 from "@/pages/HomeV4";
-import ModeSelect from "@/pages/ModeSelect";
 import LoginPage from "@/pages/Login";
 import Cockpit from "@/pages/Cockpit";
 import ProjectorStandby from "@/pages/ProjectorStandby";
@@ -82,8 +81,6 @@ const LivePresenter  = lazy(() => import("@/pages/LivePresenter"));
 // Misc
 const LiveControl    = lazy(() => import("@/pages/LiveControl"));
 const EventSetup     = lazy(() => import("@/pages/EventSetup"));
-const Demo           = lazy(() => import("@/pages/Demo"));
-const DevTest        = lazy(() => import("@/pages/DevTest"));
 const Presenter      = lazy(() => import("@/pages/Presenter"));
 const PresenterLive  = lazy(() => import("@/pages/PresenterLive"));
 
@@ -162,8 +159,8 @@ function Router() {
         <Route path="/" component={RootRoute} />
         <Route path="/projector" component={ProjectorStandby} />
         <Route path="/home-v4" component={HomeV4} />
-        <Route path="/dev-test" component={DevTest} />
-        <Route path="/mode-select" component={ModeSelect} />
+        <Route path="/dev-test">{() => { window.location.replace('/home-orbita'); return null; }}</Route>
+        <Route path="/mode-select">{() => { window.location.replace('/home-orbita'); return null; }}</Route>
         <Route path="/passa-a-live" component={UpgradeLive} />
         {/* MOTORE UNICO (2026-09-29): il vecchio motore Live è ritirato. Tutte le
             sue vecchie porte reindirizzano al flusso Live-su-Home (/home-setup?mode=live).
@@ -180,7 +177,7 @@ function Router() {
         <Route path="/reset-password" component={ResetPassword} />
         <Route path="/event-setup" component={ToLive} />
         <Route path="/control" component={ToLive} />
-        <Route path="/demo" component={Demo} />
+        <Route path="/demo">{() => { window.location.replace('/home-orbita'); return null; }}</Route>
         <Route path="/coppie" component={ToLive} />
         <Route path="/quizzone" component={ToLive} />
         <Route path="/percorso-risate" component={ToLive} />
