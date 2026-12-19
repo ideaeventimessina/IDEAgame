@@ -41,8 +41,6 @@ const KaraokePalcoTV = lazy(() => import("@/sezioni/karaoke/KaraokePalcoTV"));
 const BiliardoTavolo = lazy(() => import("@/pages/BiliardoTavolo"));
 const RouletteSolo   = lazy(() => import("@/pages/tavoli/RouletteSolo"));
 const BlackjackSolo  = lazy(() => import("@/pages/tavoli/BlackjackSolo"));
-const CorsaSicilianaSolo = lazy(() => import("@/pages/tavoli/CorsaSicilianaSolo"));
-const IppodromoSprintSolo = lazy(() => import("@/pages/tavoli/IppodromoSprintSolo"));
 const SetteMezzoSolo = lazy(() => import("@/pages/tavoli/SetteMezzoSolo"));
 const BiliardoModelViewer = lazy(() => import("@/pages/BiliardoModelViewer"));
 const HomeJoin       = lazy(() => import("@/pages/HomeJoin"));
@@ -213,11 +211,9 @@ function Router() {
         <Route path="/karaoke-palco" component={KaraokePalcoTV} />
         {/* ANTEPRIMA tavolo 3D biliardo flagship (fisica+regole reali, moviola 360). */}
         <Route path="/biliardo-tavolo" component={BiliardoTavolo} />
-        {/* Tavoli standalone (vs CPU/banco, single-device, niente QR) */}
+        {/* Tavoli dal parco: lanciano il TAVOLO VERO del casinò (QR selfie+nome → seduto) */}
         <Route path="/tavolo/roulette" component={RouletteSolo} />
         <Route path="/tavolo/blackjack" component={BlackjackSolo} />
-        <Route path="/tavolo/corsa-siciliana" component={CorsaSicilianaSolo} />
-        <Route path="/tavolo/ippodromo-sprint" component={IppodromoSprintSolo} />
         <Route path="/tavolo/sette-mezzo" component={SetteMezzoSolo} />
         <Route path="/biliardo-viewer" component={BiliardoModelViewer} />
         {/* Nomi Cose Città: gioco ORIGINALE di Andrea, caricato as-is in
