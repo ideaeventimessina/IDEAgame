@@ -13,9 +13,11 @@
 ──────────────────────────────────────────────────────────────────────────── */
 
 const ENDPOINT = "https://api.elevenlabs.io/v1/text-to-speech";
-// Voce di default "Antoni" (maschile, calda) — disponibile sugli account ElevenLabs;
-// sovrascrivibile con ELEVENLABS_JOHHY_VOICE_ID (o il generico ELEVENLABS_VOICE_ID).
-const DEFAULT_VOICE = "ErXwobaYiN019PkySvjV";
+// Voce di Johhy = la voce clonata di Andrea Gentile ("Andrea Gentile", professional,
+// tenore leggero) dal suo account ElevenLabs. Sovrascrivibile con ELEVENLABS_JOHHY_VOICE_ID
+// (o il generico ELEVENLABS_VOICE_ID). Cambiando id la cache delle battute si rigenera
+// da sola (il voiceId entra nel tag della cache).
+const DEFAULT_VOICE = "NTQ5fbCThbiLpbJBslIU";
 const DEFAULT_MODEL = "eleven_multilingual_v2";
 
 const voiceId = (): string => process.env["ELEVENLABS_JOHHY_VOICE_ID"] || process.env["ELEVENLABS_VOICE_ID"] || DEFAULT_VOICE;
