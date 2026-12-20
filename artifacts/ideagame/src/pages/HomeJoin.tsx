@@ -1345,7 +1345,7 @@ function HomeJoinInner() {
 
             <div>
               <div className="text-display text-3xl font-black text-white">{player.nickname}</div>
-              <div className="mt-1 text-lg font-black" style={{color:'#F5B642'}}>Sei dentro! 🎉</div>
+              <div className="mt-1 text-lg font-black" style={{color:(session.gameSlug && GAME_INFO[session.gameSlug]?.color) || '#F5B642'}}>Sei dentro! 🎉</div>
             </div>
 
             {/* Score */}
@@ -1375,14 +1375,29 @@ function HomeJoinInner() {
               </div>
             )}
 
-            <div className="flex w-full flex-col items-center gap-3 rounded-3xl p-5"
-              style={{background:'rgba(255,255,255,0.04)',border:'1px solid rgba(168,85,247,0.3)'}}>
-              <div className="flex items-center gap-3">
-                <Loader2 className="h-6 w-6 animate-spin" style={{color:'#A855F7'}}/>
-                <div className="font-bold text-white/75">La TV sta scegliendo il gioco…</div>
-              </div>
-              <div className="text-sm text-white/35">{players.length} giocator{players.length!==1?'i':'e'} connessi</div>
-            </div>
+            {(() => {
+              // Attesa A TEMA del gioco: se la TV ha già scelto (lancio singolo) mostro
+              // emoji/nome/colore di QUEL gioco; altrimenti il generico "sta scegliendo".
+              const gi = session.gameSlug ? GAME_INFO[session.gameSlug] : null;
+              const acc = gi?.color ?? '#A855F7';
+              return (
+                <div className="flex w-full flex-col items-center gap-3 rounded-3xl p-5"
+                  style={{background:`${acc}14`,border:`1px solid ${acc}55`}}>
+                  <div className="flex items-center gap-3">
+                    {gi ? <span className="text-2xl">{gi.emoji}</span>
+                        : <Loader2 className="h-6 w-6 animate-spin" style={{color:acc}}/>}
+                    <div className="font-bold text-white/85">
+                      {gi ? <>Sta per iniziare <span style={{color:acc}}>{gi.name}</span></>
+                          : 'La TV sta scegliendo il gioco…'}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-white/40">
+                    <Loader2 className="h-4 w-4 animate-spin" style={{color:acc}}/>
+                    {players.length} giocator{players.length!==1?'i':'e'} connessi
+                  </div>
+                </div>
+              );
+            })()}
 
             <img src="/jonny-master-nobg.png" alt="" className="h-20 w-auto object-contain opacity-80"
               style={{filter:'drop-shadow(0 0 30px rgba(245,182,66,0.35))'}}/>

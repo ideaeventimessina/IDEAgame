@@ -22,7 +22,7 @@ export default function Login() {
     const r = params.get('redirect');
     // Only allow internal paths (must start with /)
     if (r && r.startsWith('/') && !r.startsWith('//')) return r;
-    return '/admin/giochi';
+    return '/home-orbita';
   })();
 
   const submit = async (e: React.FormEvent) => {
