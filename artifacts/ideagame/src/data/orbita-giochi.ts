@@ -84,7 +84,13 @@ export const GIOCHI_ORBITA: GiocoOrbita[] = [
   { slug: 'vlg', nome: 'VLG · Verso la Gloria', famiglia: 'touch', colore: '#2563EB', stato: 'attivo', rotta: '/vlg',
     perche: 'Calcio 3D semi-realistico: partita a schermo, controlli sul dispositivo. Single-device.' },
   { slug: 'casino-tavoli', nome: 'Casinò · Tavoli', famiglia: 'touch', colore: '#4ADE80', stato: 'attivo', rotta: '/gestione/casino',
-    perche: 'Roulette/blackjack/7½/cavalli sugli 80": si tocca il tavolo, si punta dal telefono.' },
+    perche: 'La serata-casinò completa (Master + più tavoli): si tocca il tavolo, si punta dal telefono.' },
+  { slug: 'roulette', nome: 'Roulette', famiglia: 'touch', colore: '#E11D48', stato: 'attivo', rotta: '/tavolo/roulette',
+    perche: 'Tavolo vero sugli 80": la ruota è il banco, ci si siede col QR (nome + selfie).' },
+  { slug: 'blackjack', nome: 'Blackjack', famiglia: 'touch', colore: '#0EA5E9', stato: 'attivo', rotta: '/tavolo/blackjack',
+    perche: 'Tavolo vero 80" touch: ci si siede col QR (nome + selfie), il dealer digitale distribuisce.' },
+  { slug: 'sette-mezzo', nome: 'Sette e Mezzo', famiglia: 'touch', colore: '#C084FC', stato: 'attivo', rotta: '/tavolo/sette-mezzo',
+    perche: 'Carte siciliane sugli 80": ci si siede col QR (nome + selfie), mazziere ibrido fisico/digitale.' },
   { slug: 'burraco', nome: 'Burraco', famiglia: 'touch', colore: '#38BDF8', stato: 'attivo', rotta: '/gestione/burraco',
     perche: 'Gestionale tornei (regia + TV tavoli): postazione a sfioramento, estende il Gestione esistente.' },
 ];
@@ -95,6 +101,7 @@ export const ICONE_GIOCHI: Record<string, string> = {
   lockdown: '🔒', 'karaoke-battle': '🎤', 'nomi-cose-citta': '✏️', 'gioco-coppie': '💞',
   'parola-alle-spalle': '🗣️', 'adult-only': '🔥', biliardo: '🎱',
   'sport-arena': '⚽', 'casino-tavoli': '🎰', burraco: '🃏', vlg: '🏆',
+  roulette: '🎡', blackjack: '♠️', 'sette-mezzo': '🎴',
 };
 
 /** Immagine-icona (badge cosmico generato con AI) per ogni gioco. Fonte unica: home in orbita + host.

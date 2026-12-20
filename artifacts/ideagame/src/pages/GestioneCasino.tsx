@@ -196,9 +196,20 @@ function CasinoResolver({ code }: { code: string }) {
   const [res, setRes] = useState<{ role: string; sessionId: string; tableId?: string } | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => {
-    // Niente codice (es. tasto Casinò che punta a /gestione/casino) → NON lasciare un
-    // vicolo cieco "Nessun codice": porta all'hub Gestione (crea serata + "Hai un codice? Entra").
-    if (!code) { try { window.location.replace(((import.meta.env.BASE_URL as string) || '/') + 'gestione'); } catch { /* */ } return; }
+    // Niente codice (tasto "Casinò · Tavoli" dalla home): CREA ed ENTRA subito nel casinò,
+    // niente hub con la card Burraco (Burraco è ormai una sezione a sé, nel planetario).
+    if (!code) {
+      (async () => {
+        try {
+          const r = await fetch(`${API}/gestione/casino/sessions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'IDEACASINO' }) });
+          const s = await r.json();
+          const base = (import.meta.env.BASE_URL as string) || '/';
+          if (s?.masterCode) { window.location.replace(`${base}gestione/casino?code=${s.masterCode}`); return; }
+          throw new Error('no-code');
+        } catch { setErr('Casinò non disponibile'); }
+      })();
+      return;
+    }
     fetch(`${API}/gestione/casino/resolve/${code}`).then(r => r.ok ? r.json() : Promise.reject()).then(setRes).catch(() => setErr('Serata non trovata'));
   }, [code]);
   if (err) return <Center><div style={{ textAlign: 'center' }}>{err}<br /><button onClick={() => { window.location.href = ((import.meta.env.BASE_URL as string) || '/') + 'gestione'; }} style={{ marginTop: 16, padding: '10px 18px', borderRadius: 10, border: '1px solid #F5B64266', background: '#F5B64222', color: '#F5B642', cursor: 'pointer', font: '700 15px system-ui' }}>Vai a Gestione</button></div></Center>;
