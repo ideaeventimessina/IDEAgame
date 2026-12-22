@@ -35,7 +35,7 @@ const api = (path: string, body?: unknown) =>
 /* ── geometria (px del tavolo dipinto) — IDENTICA al server ── */
 const CW = 1536, CH = 1024, BR = 23, BX0 = 132, BX1 = 1404, BY0 = 200, BY1 = 784, CAP = 42;
 const POCKETS: [number, number][] = [[164, 103], [770, 116], [1372, 85], [177, 926], [768, 937], [1363, 930]];
-const DT = 1 / 240, DECEL = 900, E_CUSH = 0.75, E_BALL = 0.94, MAXV = 2400, STOPV = 8;
+const DT = 1 / 240, DECEL = 900, E_CUSH = 0.75, E_BALL = 0.94, MAXV = 4800, STOPV = 8;
 /* EFFETTO (spin): follow/draw al contatto, effetto laterale su sponda, curva (swerve), throw sulla bilia colpita */
 const SPIN_FOLLOW = 0.62, SPIN_SIDE = 0.40, SPIN_CURVE = 0.5, SPIN_SLIDE = 0.85, SPIN_THROW = 0.06;
 const SPIN_EDGE = 0.8;   // intensità dell'effetto al bordo della bilia (9 punti) — stesso clamp del server
