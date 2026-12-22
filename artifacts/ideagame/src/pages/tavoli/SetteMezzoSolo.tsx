@@ -31,9 +31,9 @@ export default function SetteMezzoSolo() {
           body: JSON.stringify({ name: 'Sette e Mezzo', dealers: 0, startFish: 500 }),
         });
         const session = await sRes.json();
-        if (!session?.id) throw new Error('sessione non creata');
+        if (!session?.id || !session?.masterCode) throw new Error('sessione non creata');
         const tRes = await fetch(`${API}/gestione/casino/sessions/${session.id}/sm-tables`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'x-master-code': session.masterCode },
           body: JSON.stringify({ name: 'Sette e Mezzo' }),
         });
         const j = await tRes.json();

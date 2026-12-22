@@ -35,10 +35,11 @@ export default function RouletteSolo() {
           body: JSON.stringify({ name: 'Roulette', dealers: 0, startFish: 500 }),
         });
         const session = await sRes.json();
-        if (!session?.id) throw new Error('sessione non creata');
-        // 2) tavolo roulette (10 posti), ognuno col suo QR iscrizione
+        if (!session?.id || !session?.masterCode) throw new Error('sessione non creata');
+        // 2) tavolo roulette (10 posti), ognuno col suo QR iscrizione.
+        //    Serve il codice regia (header x-master-code) per creare il tavolo.
         const tRes = await fetch(`${API}/gestione/casino/sessions/${session.id}/game-tables`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'x-master-code': session.masterCode },
           body: JSON.stringify({ name: 'Roulette', seats: 10 }),
         });
         const { table } = await tRes.json();
