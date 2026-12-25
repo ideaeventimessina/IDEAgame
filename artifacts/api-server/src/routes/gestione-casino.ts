@@ -2306,7 +2306,7 @@ type PoolTable = {
   monitorKey?: string;          // chiave del monitor 80": solo lui riporta l'esito dei tiri (che accredita fiche)
   winner: 0 | 1 | null; suspended: boolean;
 };
-const POOL_FISH_BALL = 10, POOL_BONUS_RACK = 100, POOL_BONUS_MATCH = 300, POOL_WIN_RACKS = 2;
+const POOL_FISH_BALL = 100, POOL_BONUS_RACK = 500, POOL_BONUS_MATCH = 1500, POOL_WIN_RACKS = 2;
 // geometria (px del tavolo dipinto 1536×1024) — IDENTICA al monitor
 const POOL_BR = 23, POOL_BX0 = 132, POOL_BX1 = 1404, POOL_BY0 = 200, POOL_BY1 = 784;
 function freshRack(): PoolBall[] {

@@ -24,6 +24,7 @@ import { useTableMusic } from '@/audio/useTableMusic';
 import { ScreenFit } from '@/components/ScreenFit';
 import { CasPhone, Hero } from '../casino-ui/kit';
 import { useRiposo, useSerataCasinoFerma } from '@/hooks/useRiposo';
+import { ballClick, cushion, pocketDrop, cueStrike, unlockPoolAudio, setPoolMuted } from './biliardo/pool-audio';
 
 const BASE = (import.meta.env.BASE_URL as string) || '/';
 const API = BASE + 'api';
@@ -147,13 +148,13 @@ export function BiliardoMonitor({ displayCode, monitorKey = '' }: { displayCode:
         }
         if (sp > 0) { const ns = Math.max(0, sp - DECEL * dt), k = ns / sp; b.vx *= k; b.vy *= k; }
         b.x += b.vx * dt; b.y += b.vy * dt;
-        for (const [px, py] of POCKETS) if (Math.hypot(b.x - px, b.y - py) < CAP) { b.in = false; pocketedThisShot.current.push(b.id); break; }
+        for (const [px, py] of POCKETS) if (Math.hypot(b.x - px, b.y - py) < CAP) { b.in = false; pocketedThisShot.current.push(b.id); pocketDrop(); break; }
         if (!b.in) continue;
-        // sponde: con effetto laterale la battente cambia angolo di rimbalzo
-        if (b.x < BX0) { b.x = BX0; b.vx = Math.abs(b.vx) * E_CUSH; if (b.id === 0) { b.vy += b.spinS * SPIN_SIDE * Math.abs(b.vx); b.spinS *= 0.5; } }
-        else if (b.x > BX1) { b.x = BX1; b.vx = -Math.abs(b.vx) * E_CUSH; if (b.id === 0) { b.vy -= b.spinS * SPIN_SIDE * Math.abs(b.vx); b.spinS *= 0.5; } }
-        if (b.y < BY0) { b.y = BY0; b.vy = Math.abs(b.vy) * E_CUSH; if (b.id === 0) { b.vx -= b.spinS * SPIN_SIDE * Math.abs(b.vy); b.spinS *= 0.5; } }
-        else if (b.y > BY1) { b.y = BY1; b.vy = -Math.abs(b.vy) * E_CUSH; if (b.id === 0) { b.vx += b.spinS * SPIN_SIDE * Math.abs(b.vy); b.spinS *= 0.5; } }
+        // sponde: con effetto laterale la battente cambia angolo di rimbalzo (+ tonfo udibile)
+        if (b.x < BX0) { cushion(Math.abs(b.vx) / 2200); b.x = BX0; b.vx = Math.abs(b.vx) * E_CUSH; if (b.id === 0) { b.vy += b.spinS * SPIN_SIDE * Math.abs(b.vx); b.spinS *= 0.5; } }
+        else if (b.x > BX1) { cushion(Math.abs(b.vx) / 2200); b.x = BX1; b.vx = -Math.abs(b.vx) * E_CUSH; if (b.id === 0) { b.vy -= b.spinS * SPIN_SIDE * Math.abs(b.vx); b.spinS *= 0.5; } }
+        if (b.y < BY0) { cushion(Math.abs(b.vy) / 2200); b.y = BY0; b.vy = Math.abs(b.vy) * E_CUSH; if (b.id === 0) { b.vx -= b.spinS * SPIN_SIDE * Math.abs(b.vy); b.spinS *= 0.5; } }
+        else if (b.y > BY1) { cushion(Math.abs(b.vy) / 2200); b.y = BY1; b.vy = -Math.abs(b.vy) * E_CUSH; if (b.id === 0) { b.vx += b.spinS * SPIN_SIDE * Math.abs(b.vy); b.spinS *= 0.5; } }
       }
       for (let i = 0; i < balls.length; i++) { const a = balls[i]!; if (!a.in) continue;
         for (let j = i + 1; j < balls.length; j++) { const b = balls[j]!; if (!b.in) continue;
@@ -161,6 +162,7 @@ export function BiliardoMonitor({ displayCode, monitorKey = '' }: { displayCode:
           if (d > 0 && d < mn) { const nx = dx / d, ny = dy / d, ov = (mn - d) / 2; a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
             const av = a.vx * nx + a.vy * ny, bv = b.vx * nx + b.vy * ny;
             if (bv - av < 0) { const im = (av - bv) * E_BALL; a.vx -= im * nx; a.vy -= im * ny; b.vx += im * nx; b.vy += im * ny;
+              ballClick((av - bv) / 2200);   // clack d'avorio: volume/tono dalla velocità di chiusura
               // effetto al contatto battente↔bilia: follow/draw lungo l'heading + throw sulla colpita
               const cue = a.id === 0 ? a : b.id === 0 ? b : null, obj = a.id === 0 ? b : b.id === 0 ? a : null;
               if (cue && (cue.spinF !== 0 || cue.spinS !== 0)) {
@@ -186,6 +188,7 @@ export function BiliardoMonitor({ displayCode, monitorKey = '' }: { displayCode:
       cb.vx = Math.cos(angle) * MAXV * power; cb.vy = Math.sin(angle) * MAXV * power;
       cb.spinF = spinY; cb.spinS = spinX; cb.slide = SPIN_SLIDE; cb.hx = Math.cos(angle); cb.hy = Math.sin(angle);
       pocketedThisShot.current = []; shotBy = by; simulating = true;
+      cueStrike(power);   // colpo di stecca sulla bianca
       cueGrp.visible = aim.visible = ghost.visible = false; setAimPow(null);
     }
     async function finishShot() {
@@ -211,7 +214,7 @@ export function BiliardoMonitor({ displayCode, monitorKey = '' }: { displayCode:
       ghost.visible = true; ghost.position.set(wx(cb.x + Math.cos(aimAng) * hitT), 2, wz(cb.y + Math.sin(aimAng) * hitT));
       setAimPow(aimPower);
     }
-    const onDown = (e: PointerEvent) => { if (!canShootNow()) return; aiming = true; try { canvas.setPointerCapture(e.pointerId); } catch { /* */ } updateAim(toTable(e.clientX, e.clientY)); };
+    const onDown = (e: PointerEvent) => { unlockPoolAudio(); if (!canShootNow()) return; aiming = true; try { canvas.setPointerCapture(e.pointerId); } catch { /* */ } updateAim(toTable(e.clientX, e.clientY)); };
     const onMove = (e: PointerEvent) => { if (aiming) updateAim(toTable(e.clientX, e.clientY)); };
     const onUp = () => { if (aiming && aimPower > 0.05 && canShootNow()) startShot(aimAng, aimPower, stateRef.current!.table.turn); else { cueGrp.visible = aim.visible = ghost.visible = false; setAimPow(null); } aiming = false; };
     canvas.style.touchAction = 'none';
@@ -325,32 +328,21 @@ function PlayerPanel({ seat, side, active, wins }: { seat?: Seat; side: 'l' | 'r
   );
 }
 
-/* ════════════════════════════════════════════════ TELEFONO ══════════════════ */
+/* ════════════════════════════════════════════════ TELEFONO (3D orizzontale) ══
+   Il telefono è ora un TAVOLO 3D a tutto schermo in orizzontale, come il monitor:
+   stesso asset dipinto + bilie/stecca 3D + stessa fisica e stessi SUONI. Si mira
+   con il PULL-BACK (si tira la stecca indietro: più tiri, più potenza — col
+   potenziometro a schermo) e le palle si animano QUI, sul telefono. Il server
+   resta autorevole: /shoot invia il tiro, il monitor lo convalida e assegna i
+   punti; il telefono mostra la propria simulazione (deterministica = identica) e
+   si riallinea allo snapshot del server a palle ferme.
+   ══════════════════════════════════════════════════════════════════════════ */
 const PHONE_CSS = `
 @font-face{font-family:"CinzelB";src:url(${ASSET}Cinzel-Variable.ttf) format("truetype");font-weight:400 900;font-display:swap}
-.bp{position:fixed;inset:0;overflow:hidden;color:#eafff2;font-family:"CinzelB",Georgia,serif;background:radial-gradient(ellipse 150% 80% at 50% 0%,#0f3a26,#07251a 60%,#041a12);display:flex;flex-direction:column;align-items:center}
-.bp .wrap{width:100%;max-width:460px;display:flex;flex-direction:column;padding:16px 16px 28px;gap:14px}
-.bp .brand{text-align:center;font:800 24px/1 "CinzelB",serif;color:#f0ca68;letter-spacing:.06em;margin-top:6px}
-.bp .brand small{display:block;color:#bfe6cf;font:600 13px/1 "CinzelB",serif;letter-spacing:.26em;margin-top:5px}
-.bp .h2{text-align:center;color:#bfe6cf;font-size:15px}
-.bp canvas{width:100%;aspect-ratio:1536/1024;background:#0b2a1b;border-radius:14px;border:2px solid #caa84f55;touch-action:none;display:block}
-.bp .pad{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.bp .lab{color:#cdbf86;font:700 13px/1 "CinzelB",serif;letter-spacing:.14em;text-align:center}
-.bp .slider{width:100%}
-.bp .cta{width:100%;padding:18px;border-radius:16px;border:none;font:800 24px/1 "CinzelB",serif;color:#231503;cursor:pointer;background:linear-gradient(180deg,#ffe694,#f0c357 52%,#d59a34);box-shadow:0 4px 0 #7a4d12}
-.bp .cta:disabled{opacity:.45;box-shadow:none}
-.bp .seatbtn{width:100%;padding:16px;border-radius:14px;border:2px solid #caa84f66;background:#ffffff0c;color:#eafff2;font:700 18px/1 "CinzelB",serif;cursor:pointer}
-.bp .big{font:800 40px/1 "CinzelB",serif;color:#f6e7bf;text-align:center}
-.bp .note{text-align:center;border-radius:14px;padding:14px;font:700 18px/1.3 "CinzelB",serif;background:#ffffff0c;color:#bfe6cf}
-.bp .spinrow{display:flex;align-items:center;gap:16px;justify-content:center}
-.bp .pick9{width:116px;height:116px;flex:none;border-radius:50%;position:relative;background:radial-gradient(circle at 38% 32%,#fff,#f3ecd6 58%,#d2c8aa);border:2px solid #caa84f88;box-shadow:inset 0 3px 10px #0003,0 2px 6px #0006}
-.bp .p9{position:absolute;width:30px;height:30px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid transparent;background:#8a7a5522;cursor:pointer;padding:0;transition:transform .1s,box-shadow .1s,background .1s}
-.bp .p9::after{content:"";position:absolute;inset:0;margin:auto;width:7px;height:7px;border-radius:50%;background:#7a6a44aa}
-.bp .p9:active{transform:translate(-50%,-50%) scale(.9)}
-.bp .p9.sel{background:radial-gradient(circle at 38% 32%,#ff7a5f,#c0392b);border-color:#fff;box-shadow:0 1px 6px #0009,0 0 0 3px #ffffff55}
-.bp .p9.sel::after{background:#fff}
-.bp .spinhint{font:700 13px/1.4 "CinzelB",serif;color:#cdbf86;text-align:left;max-width:156px}
-.bp .spinhint b{color:#f6e7bf;display:block;font-size:15px;margin-bottom:3px}
+.bpL{position:fixed;inset:0;overflow:hidden;background:#05100b;display:grid;place-items:center;font-family:"CinzelB",Georgia,serif;touch-action:none}
+.bpL .rotate{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#05100b;color:#f3e4b6;text-align:center;font:700 22px/1.4 "CinzelB",serif;padding:30px}
+.bpL .rotate .ico{font-size:64px;margin-bottom:16px;animation:bpRot 1.6s ease-in-out infinite}
+@keyframes bpRot{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
 `;
 
 /* I 9 punti d'attacco sulla bilia (come una stecca da biliardo vera): riga alta = colpo
@@ -362,141 +354,202 @@ const GRID9 = [
   { cx: 26, cy: 74, sx: -SPIN_EDGE, sy: -SPIN_EDGE }, { cx: 50, cy: 78, sx: 0, sy: -SPIN_EDGE }, { cx: 74, cy: 74, sx: SPIN_EDGE, sy: -SPIN_EDGE },
 ];
 
-/* Traccia la corsa della battente con la STESSA fisica del monitor (physStep): decelerazione,
-   curva da effetto laterale durante lo scivolamento, rimbalzo di sponda con l'english. Si ferma
-   alla prima palla colpita (restituendo dove va la bilia oggetto) o in buca. spinY (follow/draw)
-   non piega la corsa prima del contatto — è fedele: agisce solo DOPO l'urto. */
-type TracePt = { x: number; y: number };
-function traceCue(cue: { x: number; y: number }, balls: Ball[], angle: number, power: number, spinX: number) {
-  let x = cue.x, y = cue.y;
-  let vx = Math.cos(angle) * MAXV * power, vy = Math.sin(angle) * MAXV * power;
-  let spinS = spinX, slide = SPIN_SLIDE;
-  const path: TracePt[] = [{ x, y }];
-  const others = balls.filter(b => b.in && b.id !== 0);
-  let contact: { x: number; y: number; dir: TracePt } | null = null;
-  let potted = false;
-  for (let step = 0; step < 1600; step++) {
-    let sp = Math.hypot(vx, vy);
-    if (sp < STOPV) break;
-    const hx = vx / sp, hy = vy / sp;
-    if (slide > 0) { slide = Math.max(0, slide - DT); const c = spinS * SPIN_CURVE * DT; vx += -hy * c * sp; vy += hx * c * sp; }
-    sp = Math.hypot(vx, vy); const ns = Math.max(0, sp - DECEL * DT), k = sp > 0 ? ns / sp : 0; vx *= k; vy *= k;
-    x += vx * DT; y += vy * DT;
-    for (const [px, py] of POCKETS) if (Math.hypot(x - px, y - py) < CAP) { potted = true; break; }
-    if (potted) { path.push({ x, y }); break; }
-    let hit: Ball | null = null, hd = 1e9;
-    for (const o of others) { const d = Math.hypot(o.x - x, o.y - y); if (d < 2 * BR && d < hd) { hd = d; hit = o; } }
-    if (hit) { const dx = hit.x - x, dy = hit.y - y, d = Math.hypot(dx, dy) || 1; contact = { x, y, dir: { x: dx / d, y: dy / d } }; path.push({ x, y }); break; }
-    if (x < BX0) { x = BX0; vx = Math.abs(vx) * E_CUSH; vy += spinS * SPIN_SIDE * Math.abs(vx); spinS *= 0.5; }
-    else if (x > BX1) { x = BX1; vx = -Math.abs(vx) * E_CUSH; vy -= spinS * SPIN_SIDE * Math.abs(vx); spinS *= 0.5; }
-    if (y < BY0) { y = BY0; vy = Math.abs(vy) * E_CUSH; vx -= spinS * SPIN_SIDE * Math.abs(vy); spinS *= 0.5; }
-    else if (y > BY1) { y = BY1; vy = -Math.abs(vy) * E_CUSH; vx += spinS * SPIN_SIDE * Math.abs(vy); spinS *= 0.5; }
-    path.push({ x, y });
-  }
-  return { path, contact, potted };
-}
-
 export function BiliardoPhone({ displayCode }: { displayCode: string }) {
   const st = usePool(displayCode, 600);
-  const [playerCode, setPlayerCode] = useState<string>(() => { try { return localStorage.getItem('casino_player') || ''; } catch { return ''; } });
+  const [playerCode] = useState<string>(() => { try { return localStorage.getItem('casino_player') || ''; } catch { return ''; } });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const [power, setPower] = useState(0.6);
-  const [ang, setAng] = useState(0);
   const [spin, setSpin] = useState({ x: 0, y: 0 });   // x: effetto laterale dx(+)/sx(−) · y: follow(+)/draw(−)
-  const cvRef = useRef<HTMLCanvasElement | null>(null);
+  const [aimPow, setAimPow] = useState<number | null>(null);  // potenziometro durante il pull-back
+  const [muted, setMuted] = useState(false);
+  const [portrait, setPortrait] = useState(false);
+  const [dim, setDim] = useState({ w: typeof window !== 'undefined' ? window.innerWidth : 800, h: typeof window !== 'undefined' ? window.innerHeight : 400 });
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const t = st?.table;
   const mineRef = useRef<Set<string>>(new Set());
   const isMine = (pid: string | null) => mineRef.current.has(pid || '');
   const me: 0 | 1 | null = t ? (t.seats[0].playerId && isMine(t.seats[0].playerId) ? 0 : t.seats[1].playerId && isMine(t.seats[1].playerId) ? 1 : null) : null;
 
+  // refs letti dalla scena 3D (sempre aggiornati)
+  const stateRef = useRef<PoolState | null>(null); useEffect(() => { stateRef.current = st; }, [st]);
+  const meRef = useRef<0 | 1 | null>(null); useEffect(() => { meRef.current = me; }, [me]);
+  const spinRef = useRef(spin); useEffect(() => { spinRef.current = spin; }, [spin]);
+  const codeRef = useRef(playerCode); useEffect(() => { codeRef.current = playerCode; }, [playerCode]);
+
   const join = useCallback(async () => {
-    setBusy(true); setErr('');
+    setBusy(true); setErr(''); unlockPoolAudio();
     try {
-      let pc = playerCode;
-      if (!pc) { const info = await api(`/gestione/casino/pool/${displayCode}`); if (!info?.table) { setErr('Tavolo non trovato'); return; } }
-      const r = await api('/gestione/casino/pool/join', { displayCode, playerCode: pc });
+      const r = await api('/gestione/casino/pool/join', { displayCode, playerCode });
       if (r?.error) { setErr(r.error); return; }
       if (r?.you?.playerId) { mineRef.current.add(r.you.playerId); }
     } finally { setBusy(false); }
   }, [displayCode, playerCode]);
 
-  // disegna il tavolo mini col posizionamento bilie
+  useEffect(() => { setPoolMuted(muted); }, [muted]);
   useEffect(() => {
-    const cv = cvRef.current; if (!cv || !t) return;
-    const ctx = cv.getContext('2d'); if (!ctx) return;
-    cv.width = CW; cv.height = CH;
-    const img = new Image(); img.src = `${ASSET}tavolo.png`;
-    const draw = () => {
-      ctx.clearRect(0, 0, CW, CH);
-      if (img.complete) ctx.drawImage(img, 0, 0, CW, CH); else { ctx.fillStyle = '#0b2a1b'; ctx.fillRect(0, 0, CW, CH); }
-      for (const b of t.balls) { if (!b.in) continue;
-        ctx.beginPath(); ctx.arc(b.x, b.y, BR, 0, 7); ctx.fillStyle = b.id === 0 ? '#f3ecd6' : COLORS[b.id] || '#ccc'; ctx.fill();
-        ctx.lineWidth = 2; ctx.strokeStyle = '#00000055'; ctx.stroke();
-        if (b.id !== 0) { ctx.fillStyle = b.id >= 9 ? '#fff' : '#fff'; ctx.beginPath(); ctx.arc(b.x, b.y, BR * 0.5, 0, 7); ctx.fillStyle = '#fbf7ea'; ctx.fill(); ctx.fillStyle = '#14110c'; ctx.font = `bold ${BR}px Arial`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(b.id), b.x, b.y + 1); }
-      }
-      const cue = t.balls.find(b => b.id === 0 && b.in);
-      if (cue && me === t.turn) {
-        const { path, contact, potted } = traceCue(cue, t.balls, ang, power, spin.x);
-        // corsa della bianca: piega con l'effetto laterale, rimbalza di sponda, si ferma sulla palla
-        ctx.setLineDash([16, 12]); ctx.lineWidth = 6; ctx.lineJoin = 'round'; ctx.strokeStyle = '#eef3e0';
-        ctx.shadowColor = '#eef3e0aa'; ctx.shadowBlur = 10;
-        ctx.beginPath(); ctx.moveTo(path[0]!.x, path[0]!.y); for (const p of path) ctx.lineTo(p.x, p.y); ctx.stroke();
-        ctx.shadowBlur = 0; ctx.setLineDash([]);
-        if (contact) {
-          ctx.beginPath(); ctx.arc(contact.x, contact.y, BR, 0, 7); ctx.lineWidth = 5; ctx.strokeStyle = '#ffe49a'; ctx.stroke();          // bilia fantasma
-          ctx.setLineDash([12, 9]); ctx.lineWidth = 6; ctx.strokeStyle = '#caa24a';                                                        // dove parte la palla colpita
-          ctx.beginPath(); ctx.moveTo(contact.x, contact.y); ctx.lineTo(contact.x + contact.dir.x * 260, contact.y + contact.dir.y * 260); ctx.stroke(); ctx.setLineDash([]);
-          if (Math.abs(spin.y) > 0.3) { ctx.beginPath(); ctx.arc(contact.x, contact.y, BR + 7, 0, 7); ctx.lineWidth = 4; ctx.strokeStyle = spin.y > 0 ? '#6fe0a0' : '#ff9b6f'; ctx.stroke(); } // follow(verde)/draw(rosso)
-        } else if (potted) {
-          const end = path[path.length - 1]!; ctx.beginPath(); ctx.arc(end.x, end.y, BR + 9, 0, 7); ctx.lineWidth = 5; ctx.strokeStyle = '#6fe0a0'; ctx.stroke();
-        }
-      }
-    };
-    img.onload = draw; draw();
-  }, [t, ang, me, power, spin.x, spin.y]);
+    const r = () => { setDim({ w: window.innerWidth, h: window.innerHeight }); setPortrait(window.innerHeight > window.innerWidth * 1.05); };
+    r(); window.addEventListener('resize', r); window.addEventListener('orientationchange', r);
+    return () => { window.removeEventListener('resize', r); window.removeEventListener('orientationchange', r); };
+  }, []);
 
-  // mira trascinando sul mini-tavolo
+  const inPlay = me != null && !!t && t.status !== 'finished';
+
+  /* ── SCENA 3D del telefono (stesso motore del monitor + pull-back) ── */
   useEffect(() => {
-    const cv = cvRef.current; if (!cv) return;
-    const onMove = (e: PointerEvent) => {
-      if (e.buttons === 0 && e.type === 'pointermove') return;
-      const r = cv.getBoundingClientRect(); const x = ((e.clientX - r.left) / r.width) * CW, y = ((e.clientY - r.top) / r.height) * CH;
-      const cue = st?.table.balls.find(b => b.id === 0 && b.in); if (!cue) return;
-      setAng(Math.atan2(y - cue.y, x - cue.x));
+    if (!inPlay) return;
+    const canvas = canvasRef.current; if (!canvas) return;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio)); renderer.setSize(CW, CH, false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const cam = new THREE.OrthographicCamera(-CW / 2, CW / 2, CH / 2, -CH / 2, -2000, 2000);
+    cam.position.set(0, 600, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0);
+    const wx = (px: number) => px - CW / 2, wz = (py: number) => py - CH / 2;
+    scene.add(new THREE.HemisphereLight('#fff3e0', '#20362a', 1.1));
+    const key = new THREE.DirectionalLight('#fff2db', 2.2); key.position.set(60, 900, 120); key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048); key.shadow.camera.left = -900; key.shadow.camera.right = 900; key.shadow.camera.top = 600; key.shadow.camera.bottom = -600;
+    key.shadow.camera.near = 1; key.shadow.camera.far = 2000; key.shadow.radius = 4; key.shadow.bias = -0.0005; scene.add(key);
+    const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), new THREE.ShadowMaterial({ opacity: 0.33 }));
+    shadowPlane.rotation.x = -Math.PI / 2; shadowPlane.receiveShadow = true; scene.add(shadowPlane);
+
+    const ballGeo = new THREE.SphereGeometry(BR, 48, 32);
+    const meshes = new Map<number, THREE.Mesh>();
+    type B = { id: number; x: number; y: number; vx: number; vy: number; in: boolean; spinF: number; spinS: number; slide: number; hx: number; hy: number };
+    const balls: B[] = [];
+    for (let n = 0; n <= 15; n++) {
+      const mat = new THREE.MeshPhysicalMaterial({ map: ballTexture(n), roughness: 0.13, clearcoat: 1, clearcoatRoughness: 0.07, metalness: 0, envMapIntensity: 1.15 });
+      const m = new THREE.Mesh(ballGeo, mat); m.castShadow = true; m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); meshes.set(n, m);
+      balls.push({ id: n, x: 0, y: 0, vx: 0, vy: 0, in: false, spinF: 0, spinS: 0, slide: 0, hx: 1, hy: 0 });
+    }
+    const woodMat = new THREE.MeshStandardMaterial({ color: '#d9b071', roughness: 0.45 });
+    const cueGrp = new THREE.Group(); cueGrp.visible = false;
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(9, 15, 560, 20), woodMat); shaft.rotation.z = Math.PI / 2; shaft.position.x = -300; shaft.castShadow = true; cueGrp.add(shaft);
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(15, 17, 200, 20), new THREE.MeshStandardMaterial({ color: '#15100a', roughness: 0.6 })); grip.rotation.z = Math.PI / 2; grip.position.x = -540; cueGrp.add(grip);
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 12, 16), new THREE.MeshStandardMaterial({ color: '#3a7bd0' })); tip.rotation.z = Math.PI / 2; tip.position.x = -14; cueGrp.add(tip);
+    cueGrp.position.y = BR; scene.add(cueGrp);
+    const aim = new THREE.Mesh(new THREE.PlaneGeometry(1, 3), new THREE.MeshBasicMaterial({ color: '#eef3e0', transparent: true, opacity: 0.6 })); aim.rotation.x = -Math.PI / 2; aim.position.y = 1; aim.visible = false; scene.add(aim);
+    const ghost = new THREE.Mesh(new THREE.TorusGeometry(BR, 3, 8, 24), new THREE.MeshBasicMaterial({ color: '#eef3e0', transparent: true, opacity: 0.85 })); ghost.rotation.x = -Math.PI / 2; ghost.position.y = 2; ghost.visible = false; scene.add(ghost);
+
+    const cueBall = () => balls[0]!;
+    const moving = () => balls.some(b => b.in && (b.vx * b.vx + b.vy * b.vy) > STOPV * STOPV);
+    function syncFromServer() {
+      const tb = stateRef.current?.table; if (!tb) return;
+      for (const sb of tb.balls) { const b = balls[sb.id]; if (!b) continue; b.x = sb.x; b.y = sb.y; b.in = sb.in; b.vx = 0; b.vy = 0; }
+    }
+    const pocketedThisShot = { current: [] as number[] };
+    function physStep(dt: number) {
+      for (const b of balls) { if (!b.in) continue;
+        const sp = Math.hypot(b.vx, b.vy);
+        if (b.id === 0 && sp > 1) { b.hx = b.vx / sp; b.hy = b.vy / sp;
+          if (b.slide > 0) { b.slide = Math.max(0, b.slide - dt); const c = b.spinS * SPIN_CURVE * dt; b.vx += -b.hy * c * sp; b.vy += b.hx * c * sp; } }
+        if (sp > 0) { const ns = Math.max(0, sp - DECEL * dt), k = ns / sp; b.vx *= k; b.vy *= k; }
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        for (const [px, py] of POCKETS) if (Math.hypot(b.x - px, b.y - py) < CAP) { b.in = false; pocketedThisShot.current.push(b.id); pocketDrop(); break; }
+        if (!b.in) continue;
+        if (b.x < BX0) { cushion(Math.abs(b.vx) / 2200); b.x = BX0; b.vx = Math.abs(b.vx) * E_CUSH; if (b.id === 0) { b.vy += b.spinS * SPIN_SIDE * Math.abs(b.vx); b.spinS *= 0.5; } }
+        else if (b.x > BX1) { cushion(Math.abs(b.vx) / 2200); b.x = BX1; b.vx = -Math.abs(b.vx) * E_CUSH; if (b.id === 0) { b.vy -= b.spinS * SPIN_SIDE * Math.abs(b.vx); b.spinS *= 0.5; } }
+        if (b.y < BY0) { cushion(Math.abs(b.vy) / 2200); b.y = BY0; b.vy = Math.abs(b.vy) * E_CUSH; if (b.id === 0) { b.vx -= b.spinS * SPIN_SIDE * Math.abs(b.vy); b.spinS *= 0.5; } }
+        else if (b.y > BY1) { cushion(Math.abs(b.vy) / 2200); b.y = BY1; b.vy = -Math.abs(b.vy) * E_CUSH; if (b.id === 0) { b.vx += b.spinS * SPIN_SIDE * Math.abs(b.vy); b.spinS *= 0.5; } }
+      }
+      for (let i = 0; i < balls.length; i++) { const a = balls[i]!; if (!a.in) continue;
+        for (let j = i + 1; j < balls.length; j++) { const b = balls[j]!; if (!b.in) continue;
+          const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), mn = 2 * BR;
+          if (d > 0 && d < mn) { const nx = dx / d, ny = dy / d, ov = (mn - d) / 2; a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+            const av = a.vx * nx + a.vy * ny, bv = b.vx * nx + b.vy * ny;
+            if (bv - av < 0) { const im = (av - bv) * E_BALL; a.vx -= im * nx; a.vy -= im * ny; b.vx += im * nx; b.vy += im * ny;
+              ballClick((av - bv) / 2200);
+              const cue = a.id === 0 ? a : b.id === 0 ? b : null, obj = a.id === 0 ? b : b.id === 0 ? a : null;
+              if (cue && (cue.spinF !== 0 || cue.spinS !== 0)) {
+                const closing = Math.abs(av - bv);
+                cue.vx += cue.hx * cue.spinF * SPIN_FOLLOW * closing; cue.vy += cue.hy * cue.spinF * SPIN_FOLLOW * closing;
+                if (obj) { const tt = cue.spinS * SPIN_THROW, co = Math.cos(tt), si = Math.sin(tt), ox = obj.vx, oy = obj.vy; obj.vx = ox * co - oy * si; obj.vy = ox * si + oy * co; }
+                cue.spinF = 0; cue.spinS *= 0.3; cue.slide = 0;
+              }
+            } }
+        } }
+    }
+    function syncMeshes(dt: number) {
+      for (const b of balls) { const m = meshes.get(b.id)!; m.visible = b.in; if (!b.in) continue; m.position.set(wx(b.x), BR, wz(b.y));
+        const sp = Math.hypot(b.vx, b.vy); if (sp > 1) { const ax = -b.vy / sp, az = b.vx / sp; m.rotateOnWorldAxis(new THREE.Vector3(ax, 0, az), sp * dt / BR); } }
+    }
+
+    let simulating = false, playedSeq = -1;
+    function startShot(angle: number, power: number, spinX = 0, spinY = 0) {
+      syncFromServer(); const cb = cueBall(); if (!cb.in) { cb.in = true; cb.x = BX0 + 150; cb.y = (BY0 + BY1) / 2; }
+      cb.vx = Math.cos(angle) * MAXV * power; cb.vy = Math.sin(angle) * MAXV * power;
+      cb.spinF = spinY; cb.spinS = spinX; cb.slide = SPIN_SLIDE; cb.hx = Math.cos(angle); cb.hy = Math.sin(angle);
+      pocketedThisShot.current = []; simulating = true; cueStrike(power);
+      cueGrp.visible = aim.visible = ghost.visible = false; setAimPow(null);
+    }
+
+    // ── PULL-BACK: si tira la stecca INDIETRO; la bianca parte nel verso opposto ──
+    const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -BR);
+    let aiming = false, shotAng = 0, pw = 0;
+    function toTable(cx: number, cy: number) { const r = canvas!.getBoundingClientRect(); const nd = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -(((cy - r.top) / r.height) * 2 - 1)); ray.setFromCamera(nd, cam); const p = new THREE.Vector3(); ray.ray.intersectPlane(plane, p); return { x: p.x + CW / 2, y: p.z + CH / 2 }; }
+    const canShoot = () => { const tb = stateRef.current?.table; return !!tb && tb.status === 'playing' && !tb.pending && !simulating && !moving() && meRef.current != null && tb.turn === meRef.current && !tb.suspended; };
+    const MAXPULL = (BX1 - BX0) * 0.55;
+    function updateAim(p: { x: number; y: number }) {
+      const cb = cueBall(); const px = p.x - cb.x, py = p.y - cb.y, d = Math.hypot(px, py) || 1;
+      shotAng = Math.atan2(-py, -px);            // tiro opposto al trascinamento (pull-back)
+      pw = Math.min(1, d / MAXPULL);
+      cueGrp.position.set(wx(cb.x), BR, wz(cb.y)); cueGrp.rotation.y = -shotAng + Math.PI; (cueGrp.children[0] as THREE.Mesh).position.x = -300 - pw * 170; cueGrp.visible = true;
+      let hitT = 1100; for (const b of balls) { if (!b.in || b.id === 0) continue; const ox = b.x - cb.x, oy = b.y - cb.y, pr = ox * Math.cos(shotAng) + oy * Math.sin(shotAng); if (pr <= 0) continue; const pp = Math.abs(-ox * Math.sin(shotAng) + oy * Math.cos(shotAng)); if (pp < 2 * BR) { const tt = pr - Math.sqrt(Math.max(0, (2 * BR) ** 2 - pp * pp)); if (tt < hitT && tt > 0) hitT = tt; } }
+      aim.visible = true; aim.scale.y = hitT; aim.rotation.z = -shotAng + Math.PI / 2; aim.position.set(wx(cb.x + Math.cos(shotAng) * hitT / 2), 1, wz(cb.y + Math.sin(shotAng) * hitT / 2));
+      ghost.visible = true; ghost.position.set(wx(cb.x + Math.cos(shotAng) * hitT), 2, wz(cb.y + Math.sin(shotAng) * hitT));
+      setAimPow(pw);
+    }
+    const onDown = (e: PointerEvent) => { unlockPoolAudio(); if (!canShoot()) return; aiming = true; try { canvas.setPointerCapture(e.pointerId); } catch { /* */ } updateAim(toTable(e.clientX, e.clientY)); };
+    const onMove = (e: PointerEvent) => { if (aiming) updateAim(toTable(e.clientX, e.clientY)); };
+    const onUp = () => {
+      if (aiming && pw > 0.06 && canShoot()) {
+        const sp = spinRef.current; const a = shotAng, p = pw;
+        startShot(a, p, sp.x, sp.y);   // simulazione locale immediata (feel)
+        void api('/gestione/casino/pool/shoot', { displayCode, playerCode: codeRef.current, angle: a, power: p, spinX: sp.x, spinY: sp.y, commandId: `${displayCode}-${Date.now()}` });
+      } else { cueGrp.visible = aim.visible = ghost.visible = false; setAimPow(null); }
+      aiming = false;
     };
-    cv.addEventListener('pointerdown', onMove); cv.addEventListener('pointermove', onMove);
-    return () => { cv.removeEventListener('pointerdown', onMove); cv.removeEventListener('pointermove', onMove); };
-  }, [st]);
+    canvas.style.touchAction = 'none';
+    canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointermove', onMove); canvas.addEventListener('pointerup', onUp);
 
-  const spinLabel = () => {
-    const p: string[] = [];
-    if (spin.y > 0.25) p.push('colpo alto (avanti)'); else if (spin.y < -0.25) p.push('colpo basso (arretra)');
-    if (spin.x > 0.25) p.push('effetto destro'); else if (spin.x < -0.25) p.push('effetto sinistro');
-    return p.length ? p.join(' · ') : 'colpo pieno (centro)';
-  };
+    let raf = 0, acc = 0, last = performance.now(), was = false, inited = false;
+    const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      const dt = Math.min(0.05, (now - last) / 1000); last = now; acc += dt;
+      const tb = stateRef.current?.table;
+      if (tb && !inited) { syncFromServer(); inited = true; }
+      // gioca un tiro presente sul server (il mio già animato in locale → solo avanzo playedSeq; l'avversario → animo)
+      if (tb?.pending && tb.pending.seq > playedSeq && !simulating && !moving()) {
+        playedSeq = tb.pending.seq;
+        if (tb.pending.by !== meRef.current) startShot(tb.pending.angle, tb.pending.power, tb.pending.spinX || 0, tb.pending.spinY || 0);
+      }
+      // a palle ferme e SENZA tiro pendente, riallinea allo snapshot autorevole del server
+      if (tb && !tb.pending && !simulating && !moving() && !aiming) syncFromServer();
+      while (acc >= DT) { if (simulating && moving()) physStep(DT); acc -= DT; }
+      syncMeshes(dt);
+      const mv = moving(); if (was && !mv && simulating) simulating = false; was = mv;
+      renderer.render(scene, cam);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(raf);
+      canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointermove', onMove); canvas.removeEventListener('pointerup', onUp);
+      renderer.dispose(); pmrem.dispose();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [displayCode, inPlay]);
 
-  const shoot = async () => {
-    setBusy(true); setErr('');
-    try { const r = await api('/gestione/casino/pool/shoot', { displayCode, playerCode, angle: ang, power, spinX: spin.x, spinY: spin.y, commandId: `${displayCode}-${Date.now()}` }); if (r?.error) setErr(r.error); }
-    finally { setBusy(false); }
-  };
-
-  const poolStyles = `.cas .poolcv{width:100%;height:auto;display:block;border-radius:12px;border:1px solid #405442;background:#0b2a1b}
-.cas .poolspin{position:relative;width:132px;height:132px;margin:10px auto 2px;border:1px solid #566a57;border-radius:12px;background:#081b14}
-.cas .p9{position:absolute;width:20px;height:20px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #6e5320;background:#142a22;cursor:pointer}
-.cas .p9.sel{background:var(--gold);border-color:#fff}
-.cas .prange{width:100%;height:36px;accent-color:#e5c680;cursor:pointer;touch-action:none}`;
-  const Phone = (label: string, body: React.ReactNode, badge?: React.ReactNode) => (
+  /* ── schede semplici (attesa / accesso / esito) ── */
+  const Card = (label: string, body: React.ReactNode, badge?: React.ReactNode) => (
     <CasPhone eyebrow="Casinò · Giocatore" title="Biliardo Club" footer={<footer className="foot">IDEAeventi · Biliardo Club — 8-ball, imbuca e incassa</footer>}>
       <Hero label={label} badge={badge} />
       {err && <div className="err">{err}</div>}
       {body}
     </CasPhone>
   );
-
-  if (!t) return Phone('Attendi', <section className="panel"><p>Carico il tavolo…</p></section>);
-  if (me == null) return Phone('Accesso',
+  if (!t) return Card('Attendi', <section className="panel"><p>Carico il tavolo…</p></section>);
+  if (me == null) return Card('Accesso',
     <section className="panel">
       <h2>Prendi un posto</h2>
       <div className="list"><div className="line"><strong>Giocatori</strong><span>{(t.seats[0].playerId ? 1 : 0) + (t.seats[1].playerId ? 1 : 0)} / 2</span></div></div>
@@ -504,7 +557,7 @@ export function BiliardoPhone({ displayCode }: { displayCode: string }) {
       <div className="actions"><button className="btn" disabled={busy} onClick={join}>Prendi un posto ›</button></div>
     </section>
   );
-  if (t.status === 'finished') return Phone('Esito',
+  if (t.status === 'finished') return Card('Esito',
     <section className="panel center">
       <h2 style={{ color: t.winner === me ? 'var(--green)' : 'var(--red)' }}>{t.winner === me ? 'Hai vinto 🏆' : 'Hai perso'}</h2>
       <small className="eyebrow">Risultato</small>
@@ -517,24 +570,69 @@ export function BiliardoPhone({ displayCode }: { displayCode: string }) {
     </section>,
     `${t.seats[me].fish} punti`
   );
+
+  /* ── TAVOLO 3D A TUTTO SCHERMO (orizzontale) ── */
+  const scale = Math.min(dim.w / CW, dim.h / CH);
   const myTurn = me === t.turn && t.status === 'playing' && !t.pending;
-  return Phone(myTurn ? 'Il tuo turno' : 'Attesa',
-    <section className="panel">
-      <style>{poolStyles}</style>
-      <h2>{t.status === 'lobby' ? 'In attesa del 2° giocatore' : myTurn ? 'Mira e tira' : t.pending ? 'Tiro in corso…' : `Turno di ${t.seats[t.turn].nickname ?? 'avversario'}`}</h2>
-      <canvas ref={cvRef} className="poolcv" />
-      <div className="row spread" style={{ marginTop: 10 }}><small className="eyebrow">Potenza</small><span>{Math.round(power * 100)}%</span></div>
-      <input className="prange" type="range" min={5} max={100} value={Math.round(power * 100)} onChange={e => setPower(+e.target.value / 100)} />
-      <small className="eyebrow" style={{ display: 'block', marginTop: 8 }}>Effetto — tocca dove colpire la bilia</small>
-      <div className="poolspin">
-        {GRID9.map((g, i) => {
-          const sel = Math.abs(spin.x - g.sx) < 0.01 && Math.abs(spin.y - g.sy) < 0.01;
-          return <button key={i} type="button" className={`p9${sel ? ' sel' : ''}`} style={{ left: `${g.cx}%`, top: `${g.cy}%` }} onClick={() => setSpin({ x: g.sx, y: g.sy })} aria-label={`punto ${i + 1}`} />;
-        })}
+  const maxRacks = Math.max(5, t.winRacks ?? 2);
+  const racks = (n: number) => Array.from({ length: maxRacks }, (_, i) => i < n);
+  const turnName = t.seats[t.turn].nickname ?? (t.turn === 0 ? 'G1' : 'G2');
+  const status = t.status === 'lobby' ? 'In attesa del 2° giocatore'
+    : t.pending ? 'Tiro in corso…'
+    : myTurn ? 'Tira la stecca indietro e rilascia'
+    : `Turno di ${turnName}`;
+
+  return (
+    <div className="bpL">
+      <style>{PHONE_CSS}</style>
+      {portrait && <div className="rotate"><div className="ico">📱</div>Ruota il telefono<br />per giocare a biliardo</div>}
+      <div style={{ position: 'absolute', left: '50%', top: '50%', width: CW, height: CH, transform: `translate(-50%,-50%) scale(${scale})`, transformOrigin: 'center center', fontFamily: '"CinzelB",Georgia,serif' }}>
+        <img src={`${ASSET}tavolo.png`} alt="" style={{ position: 'absolute', inset: 0, width: CW, height: CH, display: 'block', zIndex: 1 }} draggable={false} />
+        <canvas ref={canvasRef} width={CW} height={CH} style={{ position: 'absolute', inset: 0, width: CW, height: CH, zIndex: 2 }} />
+
+        {/* TOP BAR: i due giocatori col turno evidenziato + fish + rack */}
+        <div style={{ position: 'absolute', left: 0, top: 0, width: CW, height: 95, zIndex: 3, background: 'linear-gradient(180deg,#141b16ee,#0a0f0a00)', display: 'flex', alignItems: 'center' }}>
+          <PlayerPanel seat={t.seats[0]} side="l" active={t.turn === 0} wins={racks(t.wins[0])} />
+          <div style={{ position: 'absolute', left: '50%', top: 20, transform: 'translateX(-50%)', textAlign: 'center', whiteSpace: 'nowrap' }}>
+            <b style={{ fontSize: 30, letterSpacing: '.12em', background: 'linear-gradient(180deg,#fff6d2,#e9c061 55%,#b9842a)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>BILIARDO CLUB</b>
+            <div style={{ color: myTurn ? '#8bf0b0' : '#cdbf86', fontSize: 22, marginTop: 4, fontWeight: 700 }}>{status}</div>
+          </div>
+          <PlayerPanel seat={t.seats[1]} side="r" active={t.turn === 1} wins={racks(t.wins[1])} />
+        </div>
+
+        {/* AUDIO on/off */}
+        <button onClick={() => setMuted(m => !m)} style={{ position: 'absolute', right: 18, top: 104, zIndex: 6, width: 72, height: 72, borderRadius: 16, border: '2px solid #caa84f66', background: '#0a0f0acc', color: '#f3e4b6', font: '700 30px/1 serif', cursor: 'pointer' }} title="Audio">{muted ? '🔇' : '🔊'}</button>
+
+        {/* SPIN: i 9 punti d'attacco sulla bilia */}
+        <div style={{ position: 'absolute', left: 26, bottom: 26, zIndex: 5, textAlign: 'center' }}>
+          <div style={{ color: '#cdbf86', font: '700 18px/1 "CinzelB",serif', letterSpacing: '.1em', marginBottom: 8 }}>EFFETTO</div>
+          <div style={{ position: 'relative', width: 150, height: 150, borderRadius: '50%', background: 'radial-gradient(circle at 38% 32%,#fff,#f3ecd6 58%,#d2c8aa)', border: '3px solid #caa84f88', boxShadow: 'inset 0 4px 14px #0003,0 3px 10px #0007' }}>
+            {GRID9.map((g, i) => {
+              const sel = Math.abs(spin.x - g.sx) < 0.01 && Math.abs(spin.y - g.sy) < 0.01;
+              return <button key={i} type="button" onClick={() => setSpin({ x: g.sx, y: g.sy })} aria-label={`punto ${i + 1}`}
+                style={{ position: 'absolute', left: `${g.cx}%`, top: `${g.cy}%`, width: 34, height: 34, borderRadius: '50%', transform: 'translate(-50%,-50%)', cursor: 'pointer', border: sel ? '2px solid #fff' : '2px solid transparent', background: sel ? 'radial-gradient(circle at 38% 32%,#ff7a5f,#c0392b)' : '#8a7a5533', boxShadow: sel ? '0 0 0 3px #ffffff55' : 'none' }} />;
+            })}
+          </div>
+        </div>
+
+        {/* POTENZIOMETRO: si riempie mentre tiri la stecca indietro */}
+        {aimPow != null && <>
+          <div style={{ position: 'absolute', left: 540, bottom: 40, width: 420, height: 34, background: '#0a0f0acc', borderRadius: 17, border: '2px solid #caa84f55', zIndex: 4 }} />
+          <div style={{ position: 'absolute', left: 546, bottom: 46, height: 22, width: aimPow * 408, borderRadius: 11, background: 'linear-gradient(90deg,#caa24a,#ffe49a 60%,#ff7a4a)', boxShadow: '0 0 12px #e8c87988', zIndex: 5 }} />
+          <div style={{ position: 'absolute', left: 980, bottom: 36, width: 120, textAlign: 'center', color: '#f3e4b6', font: '700 34px/1 "CinzelB",serif', zIndex: 5 }}>{Math.round(aimPow * 100)}%</div>
+        </>}
+        {aimPow == null && myTurn && <div style={{ position: 'absolute', left: 540, bottom: 42, width: 456, textAlign: 'center', color: '#9fe0b4', font: '700 24px/1.2 "CinzelB",serif', zIndex: 4 }}>Tocca dietro la bianca e trascina indietro</div>}
+
+        {/* LOBBY: QR per il 2° giocatore */}
+        {t.status === 'lobby' && (
+          <div style={{ position: 'absolute', inset: 0, zIndex: 7, display: 'grid', placeItems: 'center', background: 'rgba(4,16,10,.74)' }}>
+            <div style={{ textAlign: 'center', color: '#f3e4b6' }}>
+              <div style={{ fontSize: 40, fontWeight: 800 }}>Sei al tavolo, {t.seats[me].nickname ?? 'giocatore'}!</div>
+              <div style={{ fontSize: 26, color: '#9fe0b4', marginTop: 12 }}>Serve il 2° giocatore — inquadra dal grande schermo</div>
+            </div>
+          </div>
+        )}
       </div>
-      <div className="status">{spinLabel()} · la linea sul tavolo mostra dove va la bianca.</div>
-      <div className="actions"><button className="btn" disabled={!myTurn || busy} onClick={shoot}>Tira</button></div>
-    </section>,
-    `${t.seats[me].fish} punti · rack ${t.wins[0]}–${t.wins[1]}`
+    </div>
   );
 }

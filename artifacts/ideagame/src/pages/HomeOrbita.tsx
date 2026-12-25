@@ -21,7 +21,19 @@ import {
 
 const ORO_JONNY = '#F5C877';
 const BG = `${import.meta.env.BASE_URL}home-orbita-bg.png`;
-const ASSET_JONNY = `${import.meta.env.BASE_URL}jonny-master-nobg.png`;
+const ASSET_JONNY = `${import.meta.env.BASE_URL}brand/jonny-vinyl-placeholder.png`;
+
+/** Jonny "fa le cose" dei giochi: narrazione viva che gira al centro finché non
+ *  arriva il set di pose reali (image-to-image dal suo ritratto). */
+const AZIONI: { emoji: string; txt: string }[] = [
+  { emoji: '🙌', txt: 'vi accoglie' },
+  { emoji: '🎤', txt: 'canta al microfono' },
+  { emoji: '💪', txt: 'fa le flessioni' },
+  { emoji: '🎰', txt: 'punta al casinò' },
+  { emoji: '❓', txt: 'risponde ai quiz' },
+  { emoji: '📱', txt: 'gioca col telefono' },
+  { emoji: '🤳', txt: 'si fa un selfie' },
+];
 
 const ORDINE_FAMIGLIE: FamigliaGioco[] = ['app', 'tv', 'touch'];
 
@@ -142,6 +154,14 @@ export default function HomeOrbita() {
   // dei suoi giochi come bottoni veri. È la via d'ingresso ovvia: le bolle che
   // orbitano restano, ma non si deve più centrare una pallina in movimento.
   const [apertaFam, setApertaFam] = useState<FamigliaGioco | null>(null);
+
+  // Azione corrente di Jonny (gira in loop, salta se l'utente preferisce meno movimento).
+  const [azione, setAzione] = useState(0);
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => setAzione((i) => (i + 1) % AZIONI.length), 2900);
+    return () => window.clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -388,58 +408,130 @@ export default function HomeOrbita() {
   return (
     <div
       style={{
-        position: 'fixed',
-        inset: 0,
-        overflow: 'hidden',
-        background: `#0a0a1e url(${BG}) center / cover no-repeat`,
+        position: 'relative',
+        background: '#060504',
+        color: '#EAF0FF',
         fontFamily: "'Outfit', system-ui, sans-serif",
       }}
     >
-      {/* Canvas trasparente delle bolle (sopra la pittura, sotto Jonny) */}
-      <div ref={containerRef} style={{ position: 'absolute', inset: 0, zIndex: 2 }} />
-
-      {/* Ombra di contatto sul podio: ancora Jonny al piano dorato (sotto di lui, sopra le bolle). */}
+      {/* ═══ HERO: prima schermata a tutto viewport (il portale vivo) ═══ */}
+      <section
+        style={{
+          position: 'relative',
+          height: '100vh',
+          overflow: 'hidden',
+          background: `#0a0a1e url(${BG}) center / cover no-repeat`,
+        }}
+      >
+      {/* ── Atmosfera "portale" stile suite: nero caldo che smorza la pittura, puntini oro, glow ── */}
       <div
         aria-hidden
         style={{
-          position: 'absolute',
-          left: '50%',
-          bottom: '16.5%',
-          transform: 'translateX(-50%)',
-          width: 'clamp(140px, 22vw, 360px)',
-          height: 'clamp(20px, 3.4vw, 54px)',
-          zIndex: 4,
-          pointerEvents: 'none',
-          background: 'radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.32) 45%, rgba(0,0,0,0) 75%)',
-          filter: 'blur(7px)',
+          position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none',
+          background:
+            'linear-gradient(180deg, rgba(6,5,4,0.80) 0%, rgba(6,5,4,0.58) 38%, rgba(6,5,4,0.9) 100%), ' +
+            'radial-gradient(120% 95% at 50% 46%, rgba(6,5,4,0) 48%, rgba(4,3,2,0.72) 100%), ' +
+            'radial-gradient(110% 70% at 50% 24%, rgba(30,21,8,0.4) 0%, rgba(6,5,4,0) 70%)',
+        }}
+      />
+      <div
+        aria-hidden
+        style={{
+          position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', opacity: 0.6,
+          backgroundImage:
+            'radial-gradient(1.6px 1.6px at 18px 24px, rgba(245,200,119,0.55), transparent 60%),' +
+            'radial-gradient(1.2px 1.2px at 88px 66px, rgba(245,200,119,0.4), transparent 60%),' +
+            'radial-gradient(1px 1px at 140px 120px, rgba(245,200,119,0.3), transparent 60%),' +
+            'radial-gradient(1.3px 1.3px at 50px 162px, rgba(245,200,119,0.35), transparent 60%)',
+          backgroundSize: '180px 200px',
+          WebkitMaskImage: 'radial-gradient(120% 100% at 50% 22%, #000 38%, transparent 86%)',
+          maskImage: 'radial-gradient(120% 100% at 50% 22%, #000 38%, transparent 86%)',
+        }}
+      />
+      <div
+        aria-hidden
+        style={{
+          position: 'absolute', left: '50%', bottom: '6%', transform: 'translateX(-50%)',
+          width: 'min(960px, 128vw)', height: '72%', zIndex: 1, pointerEvents: 'none',
+          background: 'radial-gradient(50% 50% at 50% 62%, rgba(245,196,81,0.20) 0%, rgba(245,196,81,0.07) 42%, rgba(245,196,81,0) 72%)',
+          filter: 'blur(10px)',
         }}
       />
 
-      {/* Jonny sul podio (statico, in attesa della clip fluida ElevenLabs). */}
+      {/* Canvas trasparente delle bolle (sopra la pittura, sotto Jonny) */}
+      <div ref={containerRef} style={{ position: 'absolute', inset: 0, zIndex: 2 }} />
+
+      {/* Jonny vinyl al centro del portale. Il PNG ha gi√† il suo podio+bokeh dorato:
+          una maschera radiale ne sfuma i bordi cos√¨ si fonde nell'atmosfera scura. */}
       <img
         src={ASSET_JONNY}
         alt="Jonny"
         style={{
           position: 'absolute',
           left: '50%',
-          bottom: '17%',
+          bottom: '13%',
           transform: 'translateX(-50%)',
-          height: '58%',
-          width: 'auto',
+          width: 'clamp(420px, 54vw, 780px)',
+          height: 'auto',
           zIndex: 5,
           pointerEvents: 'none',
-          filter: 'drop-shadow(0 6px 14px rgba(0,0,0,0.55))',
+          WebkitMaskImage: 'radial-gradient(62% 76% at 50% 47%, #000 42%, transparent 80%)',
+          maskImage: 'radial-gradient(62% 76% at 50% 47%, #000 42%, transparent 80%)',
+          filter: 'drop-shadow(0 18px 42px rgba(0,0,0,0.6))',
+          animation: 'jonnyIdle 4.6s ease-in-out infinite',
+          willChange: 'transform',
         }}
       />
+      <style>{`
+        @keyframes jonnyIdle {
+          0%,100% { transform: translateX(-50%) translateY(0) rotate(-0.6deg); }
+          50%     { transform: translateX(-50%) translateY(-11px) rotate(0.6deg); }
+        }
+        @keyframes azionePop {
+          0%   { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.95); }
+          100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+        }
+        @keyframes scrollHint {
+          0%,100% { transform: translateY(0); opacity: 0.45; }
+          50%     { transform: translateY(5px); opacity: 0.9; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          img[alt="Jonny"] { animation: none !important; }
+        }
+      `}</style>
+
+      {/* Didascalia-azione di Jonny: cambia in loop, "pop" a ogni cambio (key = azione). */}
+      <div
+        key={azione}
+        aria-live="polite"
+        style={{
+          position: 'absolute', left: '50%', bottom: narrow ? '50%' : '63%',
+          transform: 'translateX(-50%)', zIndex: 6, pointerEvents: 'none',
+          display: 'inline-flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap',
+          padding: '8px 16px', borderRadius: 999,
+          background: 'rgba(8,6,3,0.82)', border: `1px solid ${ORO_JONNY}77`,
+          backdropFilter: 'blur(8px)', color: '#F7F1E3',
+          fontFamily: "'Outfit', system-ui, sans-serif", fontWeight: 700,
+          fontSize: 'clamp(13px, 1.5vw, 17px)',
+          boxShadow: `0 10px 28px rgba(0,0,0,0.42), 0 0 18px ${ORO_JONNY}22`,
+          animation: 'azionePop 420ms ease-out',
+        }}
+      >
+        <span style={{ fontSize: '1.25em' }}>{AZIONI[azione].emoji}</span>
+        <span><b style={{ color: ORO_JONNY }}>Jonny</b> {AZIONI[azione].txt}</span>
+      </div>
 
       {/* Overlay HTML — titolo + 3 famiglie (UNA schermata, no scroll) */}
       <div style={{ position: 'absolute', inset: 0, zIndex: 6, pointerEvents: 'none', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 'clamp(16px, 3vw, 40px)', color: '#EAF0FF' }}>
-        <header style={{ textAlign: 'center', textShadow: '0 2px 20px rgba(0,0,0,0.6)', marginTop: narrow ? 34 : 0, padding: narrow ? '0 10px' : 0 }}>
-          <div style={{ fontSize: narrow ? '20px' : 'clamp(24px, 4.2vw, 46px)', fontWeight: 900, letterSpacing: '-0.02em', lineHeight: 1.1 }}>
-            La casa dei giochi di <span style={{ color: ORO_JONNY }}>IDEAeventi</span>
+        <header style={{ textAlign: 'center', textShadow: '0 2px 24px rgba(0,0,0,0.7)', marginTop: narrow ? 26 : 10, padding: narrow ? '0 12px' : 0 }}>
+          <div style={{ fontFamily: "'Fraunces', Georgia, serif", textTransform: 'uppercase', letterSpacing: '0.34em', fontSize: narrow ? 10 : 'clamp(11px, 1.1vw, 14px)', fontWeight: 600, color: ORO_JONNY, opacity: 0.92 }}>
+            IDEAgame · IDEAeventi
           </div>
-          <div style={{ fontSize: 'clamp(12px, 1.6vw, 17px)', opacity: 0.72, marginTop: 6 }}>
-            Un planetario di giochi · al centro c'è Jonny
+          <h1 style={{ fontFamily: "'Fraunces', Georgia, serif", fontWeight: 600, fontSize: narrow ? '30px' : 'clamp(40px, 6vw, 74px)', lineHeight: 1.02, letterSpacing: '-0.01em', margin: '8px 0 0', color: '#F7F1E3' }}>
+            Il portale dell'<span style={{ color: ORO_JONNY, fontStyle: 'italic' }}>intrattenimento</span>
+          </h1>
+          <div style={{ fontSize: 'clamp(13px, 1.7vw, 18px)', opacity: 0.74, marginTop: 10, fontFamily: "'Outfit', system-ui, sans-serif" }}>
+            Ciao, sono <b style={{ opacity: 0.95 }}>Jonny</b>. Tutti i giochi, una sola casa. Scegline uno.
           </div>
         </header>
 
@@ -516,6 +608,112 @@ export default function HomeOrbita() {
       {/* Ingresso discreto allo STAFF/LOGIN (rotta esistente /login). In alto a destra,
           sopra il canvas (pointerEvents auto), senza alterare il layout "una schermata". */}
       <a href="/login" style={{ position: 'absolute', top: 'clamp(12px,2vw,20px)', right: 'clamp(12px,2vw,20px)', zIndex: 7, fontSize: 12, fontWeight: 700, color: 'rgba(234,240,255,0.55)', textDecoration: 'none', pointerEvents: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 999, border: '1px solid rgba(234,240,255,0.18)', background: 'rgba(10,10,30,0.42)', backdropFilter: 'blur(8px)' }}>{narrow ? '🔑' : '🔑 Accedi'}</a>
+
+        {/* Invito a scorrere (la pagina-portale continua sotto, come la suite) */}
+        <div aria-hidden style={{ position: 'absolute', left: '50%', bottom: 8, transform: 'translateX(-50%)', zIndex: 7, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(245,200,119,0.55)', pointerEvents: 'none' }}>
+          <span style={{ fontSize: 22, lineHeight: 1, animation: 'scrollHint 1.8s ease-in-out infinite' }}>⌄</span>
+        </div>
+      </section>
+
+      {/* ═══ COME FUNZIONA — la serata parte da sola (stile demo suite) ═══ */}
+      <section style={{ padding: 'clamp(60px,9vw,120px) clamp(20px,5vw,80px)' }}>
+        <div style={{ maxWidth: 1120, margin: '0 auto' }}>
+          <div style={{ fontFamily: "'Fraunces', Georgia, serif", textTransform: 'uppercase', letterSpacing: '0.3em', fontSize: 13, fontWeight: 600, color: ORO_JONNY }}>
+            Come funziona
+          </div>
+          <h2 style={{ fontFamily: "'Fraunces', Georgia, serif", fontWeight: 600, fontSize: 'clamp(28px,4.6vw,54px)', lineHeight: 1.04, margin: '12px 0 0', color: '#F7F1E3', maxWidth: 820 }}>
+            Un gioco, i vostri telefoni,{' '}
+            <span style={{ fontStyle: 'italic', color: ORO_JONNY }}>la serata parte da sola.</span>
+          </h2>
+          <p style={{ opacity: 0.72, maxWidth: 640, marginTop: 16, fontSize: 'clamp(14px,1.6vw,19px)', lineHeight: 1.5 }}>
+            Niente da installare. Scegli un gioco, gli ospiti inquadrano il QR col telefono, e si gioca tutti insieme sul grande schermo.
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'clamp(14px,2vw,24px)', marginTop: 'clamp(32px,4vw,56px)' }}>
+            {[
+              { n: '1', e: '🎯', t: 'Scegli il gioco', d: "Dal portale scegli l'esperienza: quiz, karaoke, casinò, biliardo, sport e molto altro." },
+              { n: '2', e: '📲', t: 'Inquadra il QR', d: 'Ogni ospite entra col proprio telefono in due secondi, senza scaricare nessuna app.' },
+              { n: '3', e: '🎉', t: 'Giocate insieme', d: 'Il grande schermo è il palco, Jonny conduce, e la serata si racconta da sola.' },
+            ].map((s) => (
+              <div key={s.n} style={{ padding: 'clamp(20px,2.4vw,30px)', borderRadius: 20, background: 'rgba(18,14,8,0.5)', border: `1px solid ${ORO_JONNY}26`, boxShadow: '0 10px 34px rgba(0,0,0,0.35)' }}>
+                <div style={{ fontSize: 'clamp(28px,3vw,36px)' }}>{s.e}</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 14 }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 26, height: 26, borderRadius: 999, background: `${ORO_JONNY}22`, border: `1px solid ${ORO_JONNY}66`, color: ORO_JONNY, fontWeight: 800, fontSize: 13 }}>{s.n}</span>
+                  <h3 style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: 'clamp(18px,2vw,24px)', fontWeight: 600, margin: 0, color: '#F7F1E3' }}>{s.t}</h3>
+                </div>
+                <p style={{ opacity: 0.68, marginTop: 10, fontSize: 'clamp(13px,1.5vw,16px)', lineHeight: 1.5 }}>{s.d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ I MONDI — le 3 famiglie con le anteprime cliccabili dei giochi ═══ */}
+      <section style={{ padding: 'clamp(10px,2vw,30px) clamp(20px,5vw,80px) clamp(30px,5vw,70px)' }}>
+        <div style={{ maxWidth: 1180, margin: '0 auto' }}>
+          <div style={{ fontFamily: "'Fraunces', Georgia, serif", textTransform: 'uppercase', letterSpacing: '0.3em', fontSize: 13, fontWeight: 600, color: ORO_JONNY }}>
+            I mondi di gioco
+          </div>
+          <h2 style={{ fontFamily: "'Fraunces', Georgia, serif", fontWeight: 600, fontSize: 'clamp(26px,4.2vw,50px)', lineHeight: 1.05, margin: '12px 0 0', color: '#F7F1E3', maxWidth: 820 }}>
+            Tre modi di giocare,{' '}
+            <span style={{ fontStyle: 'italic', color: ORO_JONNY }}>un solo portale.</span>
+          </h2>
+
+          {ORDINE_FAMIGLIE.map((fam) => {
+            const meta = FAMIGLIE[fam];
+            const list = giochiPerFamiglia(fam);
+            return (
+              <div key={fam} style={{ marginTop: 'clamp(28px,4vw,48px)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 'clamp(12px,1.6vw,18px)', flexWrap: 'wrap' }}>
+                  <span style={{ width: 12, height: 12, borderRadius: 99, background: meta.tinta, boxShadow: `0 0 12px ${meta.tinta}` }} />
+                  <h3 style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: 'clamp(18px,2.2vw,27px)', fontWeight: 600, margin: 0, color: '#F7F1E3' }}>{meta.etichetta}</h3>
+                  <span style={{ opacity: 0.6, fontSize: 'clamp(12px,1.4vw,15px)' }}>· {meta.tagline}</span>
+                  <span style={{ marginLeft: 'auto', opacity: 0.5, fontSize: 13, fontWeight: 700 }}>{list.length} giochi</span>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(clamp(132px,16vw,168px), 1fr))', gap: 'clamp(10px,1.4vw,16px)' }}>
+                  {list.map((g) => (
+                    <button
+                      key={g.slug}
+                      type="button"
+                      onClick={() => navRef.current(`/host/${g.slug}`)}
+                      title={`Apri ${g.nome}`}
+                      style={{ textAlign: 'left', padding: 10, borderRadius: 16, cursor: 'pointer', font: 'inherit', color: '#EAF0FF', background: 'rgba(12,10,20,0.55)', border: `1px solid ${meta.tinta}33`, display: 'flex', flexDirection: 'column', gap: 9, boxShadow: '0 8px 24px rgba(0,0,0,0.3)' }}
+                    >
+                      <div style={{ position: 'relative', width: '100%', aspectRatio: '1', borderRadius: 12, overflow: 'hidden', background: `radial-gradient(120% 120% at 50% 30%, ${meta.tinta}2e, rgba(8,6,14,0.92))`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'clamp(30px,5vw,46px)' }}>
+                        <span>{ICONE_GIOCHI[g.slug] ?? '✨'}</span>
+                        <img
+                          src={IMMAGINI_GIOCHI[g.slug] ?? ''}
+                          alt=""
+                          loading="lazy"
+                          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+                          onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+                        />
+                      </div>
+                      <span style={{ fontWeight: 800, fontSize: 'clamp(12px,1.4vw,15px)', lineHeight: 1.15 }}>{g.nome}</span>
+                      <span style={{ alignSelf: 'flex-start', padding: '2px 8px', borderRadius: 999, fontSize: 10, fontWeight: 800, letterSpacing: 0.3, textTransform: 'uppercase', color: isGiocoGratis(g.slug) ? '#0b1f12' : '#2a1206', background: isGiocoGratis(g.slug) ? '#53e08a' : '#f5c451' }}>
+                        {isGiocoGratis(g.slug) ? 'Gratis' : 'Premium'}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ═══ CTA finale ═══ */}
+      <section style={{ textAlign: 'center', padding: 'clamp(50px,7vw,100px) 20px clamp(80px,10vw,140px)' }}>
+        <h2 style={{ fontFamily: "'Fraunces', Georgia, serif", fontWeight: 600, fontSize: 'clamp(26px,4.4vw,50px)', lineHeight: 1.08, margin: 0, color: '#F7F1E3' }}>
+          La tua prossima serata può <span style={{ fontStyle: 'italic', color: ORO_JONNY }}>raccontarsi da sola.</span>
+        </h2>
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          style={{ marginTop: 'clamp(22px,3vw,36px)', padding: '14px 30px', borderRadius: 999, border: 'none', cursor: 'pointer', fontFamily: "'Outfit', system-ui, sans-serif", fontWeight: 800, fontSize: 'clamp(15px,1.7vw,18px)', color: '#2a1d05', background: `linear-gradient(135deg, #ffdd9e, ${ORO_JONNY})`, boxShadow: `0 12px 34px ${ORO_JONNY}44` }}
+        >
+          Scegli un gioco ↑
+        </button>
+      </section>
     </div>
   );
 }
