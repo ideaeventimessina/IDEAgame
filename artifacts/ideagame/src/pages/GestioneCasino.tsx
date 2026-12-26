@@ -1579,6 +1579,7 @@ export function RouletteTableView({ displayCode }: { displayCode: string }) {
   useFullscreenOnFirstGesture();
   useTableMusic('casino', 'lobby_loop');
   const [st, setSt] = useState<GameTableState | null>(null);
+  const [tblErr, setTblErr] = useState('');
   // Riposo: per un tavolo conta la serata intera, non il tavolo vuoto (hooks/useRiposo.ts).
   useRiposo(useSerataCasinoFerma(st?.sessionId));
   const [dim, setDim] = useState({ w: typeof window !== 'undefined' ? window.innerWidth : 1280, h: typeof window !== 'undefined' ? window.innerHeight : 800 });
@@ -1598,7 +1599,10 @@ export function RouletteTableView({ displayCode }: { displayCode: string }) {
   useEffect(() => { const r = () => setDim({ w: window.innerWidth, h: window.innerHeight }); window.addEventListener('resize', r); return () => window.removeEventListener('resize', r); }, []);
   useEffect(() => {
     let alive = true;
-    const pull = () => fetch(`${API}/gestione/casino/table/${displayCode}`).then(r => r.ok ? r.json() : null).then(d => { if (alive && d) setSt(d); }).catch(() => {});
+    const pull = () => fetch(`${API}/gestione/casino/table/${displayCode}`)
+      .then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .then(d => { if (alive && d) { setSt(d); setTblErr(''); } })
+      .catch((e) => { if (alive && e === 404) setTblErr('Tavolo non trovato o non più attivo. Controlla il codice sullo schermo.'); });
     pull(); const t = setInterval(pull, 900); return () => { alive = false; clearInterval(t); };
   }, [displayCode]);
   const phase = st?.table.phase;
@@ -1661,7 +1665,7 @@ export function RouletteTableView({ displayCode }: { displayCode: string }) {
   useEffect(() => { if (phaseNow === 'betting') { setRevealN(null); if (revealTimer.current) clearTimeout(revealTimer.current); } }, [phaseNow]);
   useEffect(() => () => { if (revealTimer.current) clearTimeout(revealTimer.current); }, []);
 
-  if (!st) return <Center>Carico il tavolo…</Center>;
+  if (!st) return <Center>{tblErr || 'Carico il tavolo…'}</Center>;
   const t = st.table;
   const betsBySpot: Record<string, { seatNo: number; amount: number }[]> = {};
   for (const b of t.bets) { const k = spotOf(b.kind, b.numbers); (betsBySpot[k] ??= []).push({ seatNo: b.seatNo, amount: b.amount }); }

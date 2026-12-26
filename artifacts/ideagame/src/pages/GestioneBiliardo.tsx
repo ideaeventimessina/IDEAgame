@@ -257,9 +257,9 @@ export function BiliardoMonitor({ displayCode, monitorKey = '' }: { displayCode:
   const racks = (n: number) => Array.from({ length: Math.max(5, (t?.winRacks ?? 2)) }, (_, i) => i < n);
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: '#05100b', display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
+    <div style={{ position: 'fixed', inset: 0, background: '#05100b', overflow: 'hidden' }}>
       <style>{`@font-face{font-family:"CinzelB";src:url(${ASSET}Cinzel-Variable.ttf) format("truetype");font-weight:400 900;font-display:swap}`}</style>
-      <div style={{ position: 'relative', width: CW, height: CH, transform: `scale(${scale})`, transformOrigin: 'center center', fontFamily: '"CinzelB",Georgia,serif' }}>
+      <div style={{ position: 'absolute', left: '50%', top: '50%', width: CW, height: CH, transform: `translate(-50%,-50%) scale(${scale})`, transformOrigin: 'center center', fontFamily: '"CinzelB",Georgia,serif' }}>
         {/* TAVOLO dipinto (asset approvato, identico) */}
         <img src={`${ASSET}tavolo.png`} alt="" style={{ position: 'absolute', inset: 0, width: CW, height: CH, display: 'block', zIndex: 1 }} draggable={false} />
         {/* BILIE + stecca 3D */}
@@ -277,11 +277,10 @@ export function BiliardoMonitor({ displayCode, monitorKey = '' }: { displayCode:
         </div>
         {/* BARRA COMANDI = chrome dipinto + overlay vivi */}
         <div style={{ position: 'absolute', left: 0, bottom: 0, width: CW, height: 124, zIndex: 3, background: `url(${ASSET}barra-bottom.png) 0 0/${CW}px 124px no-repeat` }} />
-        {aimPow != null && <>
-          <div style={{ position: 'absolute', left: 540, top: 934, width: 392, height: 28, background: '#0a0f0a', borderRadius: 14, zIndex: 4 }} />
-          <div style={{ position: 'absolute', left: 544, top: 938, height: 20, width: aimPow * 388, borderRadius: 10, background: 'linear-gradient(90deg,#caa24a,#ffe49a 70%,#fff6d2)', boxShadow: '0 0 10px #e8c87966', zIndex: 5 }} />
-          <div style={{ position: 'absolute', left: 946, top: 922, width: 92, textAlign: 'center', color: '#f3e4b6', font: '700 30px/1 "CinzelB",serif', zIndex: 5 }}>{Math.round(aimPow * 100)}%</div>
-        </>}
+        {/* Potenza SEMPRE renderizzata (copre il "62%" dipinto nel chrome; a riposo mostra 0%). */}
+        <div style={{ position: 'absolute', left: 540, top: 934, width: 392, height: 28, background: '#0a0f0a', borderRadius: 14, zIndex: 4 }} />
+        <div style={{ position: 'absolute', left: 544, top: 938, height: 20, width: (aimPow ?? 0) * 388, borderRadius: 10, background: 'linear-gradient(90deg,#caa24a,#ffe49a 70%,#fff6d2)', boxShadow: aimPow != null ? '0 0 10px #e8c87966' : 'none', zIndex: 5 }} />
+        <div style={{ position: 'absolute', left: 900, top: 916, width: 152, height: 46, background: '#0a0f0a', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#f3e4b6', font: '700 30px/1 "CinzelB",serif', zIndex: 5 }}>{Math.round((aimPow ?? 0) * 100)}%</div>
         <div id="pool-tira" style={{ position: 'absolute', left: 1250, top: 918, width: 272, height: 92, zIndex: 5, cursor: 'pointer' }} title="TIRA" />
 
         {/* LOBBY: QR per entrare */}
