@@ -40,9 +40,8 @@ canvas{display:block;touch-action:none}
   font-family:var(--font-display);font-size:clamp(20px,4.2vw,40px);letter-spacing:-.02em;
   opacity:0;transition:opacity .28s var(--e-out);text-shadow:0 4px 30px rgba(0,0,0,.8);
   white-space:nowrap}
-#aiuto{position:absolute;top:18px;right:22px;text-align:right;
-  font-size:11px;letter-spacing:.16em;font-weight:500;color:rgba(234,242,247,.34);
-  text-transform:uppercase;line-height:1.9}
+#aiuto{position:absolute;top:16px;right:18px;text-align:right;font-size:12.5px;letter-spacing:.06em;font-weight:600;color:rgba(255,255,255,.9);line-height:1.65;background:rgba(10,20,30,.42);backdrop-filter:blur(3px);padding:9px 14px;border-radius:12px;box-shadow:0 4px 14px -6px rgba(0,0,0,.4)}
+#aiuto b{color:#31d0e0;font-weight:800}
 #fiato{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:min(70vw,320px);
   height:8px;border-radius:99px;background:rgba(234,242,247,.14);overflow:hidden}
 #fiatoBarra{height:100%;width:100%;background:linear-gradient(90deg,#31d0e0,#8fe9ff);
@@ -63,6 +62,11 @@ canvas{display:block;touch-action:none}
   box-shadow:0 0 18px 2px rgba(49,208,224,.55)}
 .velo p{font-size:12px;letter-spacing:.2em;text-transform:uppercase;
   color:rgba(234,242,247,.55);margin:10px 0 0;font-weight:500;line-height:2}
+.velo .obiettivo{font-size:16px;letter-spacing:.01em;color:rgba(255,255,255,.9);margin:14px 0 0;font-weight:600;text-transform:none}
+.velo .obiettivo b{color:#31d0e0;font-weight:800}
+.velo .comandi{display:flex;gap:14px;margin:18px 0 0;flex-wrap:wrap;justify-content:center}
+.velo .comandi span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(4px);border-radius:14px;padding:12px 18px;font-size:13px;line-height:1.5;font-weight:600;color:rgba(255,255,255,.9);letter-spacing:.01em;text-transform:none}
+.velo .comandi b{color:#31d0e0;font-weight:800}
 #overlay{cursor:pointer}
 #tocca{margin-top:20px;font-family:var(--font-display);font-size:15px;letter-spacing:.14em;
   color:var(--dark0);background:var(--ball);padding:14px 30px;border-radius:4px;
@@ -110,7 +114,7 @@ canvas{display:block;touch-action:none}
   <a id="marchio" href="/sport-arena" target="_top">NUOTO <b>ARENA</b></a>
   <div id="punteggio"><b class="p1">0</b><i>—</i><b class="p2">0</b></div>
   <div id="frase"></div>
-  <div id="aiuto">Tocca a ritmo per nuotare<br>Doppio tap: scatto finale · Migliore di 5 vasche</div>
+  <div id="aiuto"><b>Tocca a ritmo</b> per nuotare<br><b>Doppio tap</b>: scatto finale · Migliore di 5 vasche</div>
   <div id="fiato"><div id="fiatoBarra"></div></div>
 </div>
 
@@ -118,7 +122,9 @@ canvas{display:block;touch-action:none}
   <h1>NUOTO<em>ARENA</em></h1>
   <div class="riga"></div>
   <p>Piscina notturna · Uno contro uno · Migliore di 5</p>
-  <div id="tocca">TOCCA PER GIOCARE</div>
+  <div class="obiettivo">Vinci <b>3 vasche</b> su 5</div>
+  <div class="comandi"><span>👆 <b>Tocca a ritmo</b><br>per nuotare</span><span>⚡ <b>Doppio tap</b><br>scatto finale</span></div>
+  <div id="tocca">GIOCA</div>
 </div>
 
 <div class="velo" id="fine">
@@ -164,7 +170,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.9;
+renderer.toneMappingExposure = 1.02;
 document.getElementById('app').appendChild(renderer.domElement);
 
 /* Bloom: un alone gentile solo sui punti più luminosi (riflessi sull'acqua,
@@ -178,7 +184,7 @@ composer.addPass(bloom);
 composer.addPass(new OutputPass());
 composer.setSize(innerWidth, innerHeight);
 
-scena.add(new THREE.AmbientLight(0x3a4a5c, 0.7));
+scena.add(new THREE.AmbientLight(0x3a4a5c, 0.85));
 const luna = new THREE.DirectionalLight(0xcfe6ff, 0.9);
 luna.position.set(-6, 14, -8);
 luna.castShadow = true;
@@ -280,17 +286,51 @@ function muroTestata(z){
 muroTestata(META_VASCA + 0.15);
 muroTestata(-META_VASCA - 0.15);
 
+/* Tribune con FOLLA colorata: gradoni scuri (niente bianco bruciato) + una
+   nuvola di cubetti colorati = vita da arena in stile arcade, attorno alla vasca. */
+const COLORI_FOLLA = [0x2fc6e2, 0xef5a48, 0xffd23f, 0xf4f7fb, 0x7ad15a, 0xb06bff, 0xff8c42, 0x3b82f6];
 function tribuna(x, specchia){
   const g = new THREE.Group();
-  for(let i = 0; i < 5; i++){
+  const dir = specchia ? -1 : 1;
+  const nTier = 6;
+  for(let i = 0; i < nTier; i++){
     const grad = new THREE.Mesh(
       new THREE.BoxGeometry(2, 0.3, LUNGHEZZA_VASCA + 2 - i * 1.2),
-      new THREE.MeshStandardMaterial({ color: 0x11161f, roughness: 0.95 })
+      new THREE.MeshStandardMaterial({ color: 0x15313d, roughness: 0.95 })
     );
-    grad.position.set(x + (specchia ? -1 : 1) * i * 0.48, 0.44 + i * 0.56, 0);
+    grad.position.set(x + dir * i * 0.48, 0.44 + i * 0.56, 0);
     grad.castShadow = true; grad.receiveShadow = true;
     g.add(grad);
   }
+  const perTier = 42;
+  const inst = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(0.22, 0.28, 0.22),
+    new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0 }),
+    nTier * perTier
+  );
+  inst.castShadow = true;
+  const dummy = new THREE.Object3D();
+  const col = new THREE.Color();
+  let idx = 0;
+  for(let i = 0; i < nTier; i++){
+    const tierX = x + dir * i * 0.48;
+    const tierY = 0.44 + i * 0.56 + 0.3;
+    const len = (LUNGHEZZA_VASCA + 2 - i * 1.2) - 0.8;
+    for(let k = 0; k < perTier; k++){
+      const z = (k / (perTier - 1) - 0.5) * len;
+      dummy.position.set(tierX + dir * (Math.random() * 0.5 - 0.12), tierY + Math.random() * 0.05, z + (Math.random() * 0.2 - 0.1));
+      dummy.rotation.set(0, Math.random() * 0.6 - 0.3, 0);
+      dummy.scale.set(1, 0.8 + Math.random() * 0.6, 1);
+      dummy.updateMatrix();
+      inst.setMatrixAt(idx, dummy.matrix);
+      col.setHex(COLORI_FOLLA[(Math.random() * COLORI_FOLLA.length) | 0]);
+      inst.setColorAt(idx, col);
+      idx++;
+    }
+  }
+  inst.instanceMatrix.needsUpdate = true;
+  if(inst.instanceColor) inst.instanceColor.needsUpdate = true;
+  g.add(inst);
   scena.add(g);
 }
 tribuna(-LARGO_VASCA / 2 - 3.6, false);

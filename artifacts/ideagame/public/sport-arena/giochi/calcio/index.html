@@ -42,9 +42,11 @@ canvas{display:block;touch-action:none}
   font-family:var(--font-display);font-size:clamp(20px,4.2vw,40px);letter-spacing:-.02em;
   opacity:0;transition:opacity .28s var(--e-out);text-shadow:0 2px 14px rgba(255,255,255,.7);
   white-space:nowrap}
-#aiuto{position:absolute;top:18px;right:22px;text-align:right;
-  font-size:11px;letter-spacing:.16em;font-weight:500;color:rgba(11,42,58,.5);
-  text-transform:uppercase;line-height:1.9}
+#aiuto{position:absolute;top:16px;right:18px;text-align:right;
+  font-size:12.5px;letter-spacing:.06em;font-weight:600;color:rgba(11,42,58,.82);
+  line-height:1.65;background:rgba(255,255,255,.42);backdrop-filter:blur(3px);
+  padding:9px 14px;border-radius:12px;box-shadow:0 4px 14px -6px rgba(11,42,58,.28)}
+#aiuto b{color:#0e7a9c;font-weight:800}
 
 .velo{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:6px;
@@ -61,6 +63,15 @@ canvas{display:block;touch-action:none}
   box-shadow:0 2px 14px 1px rgba(120,160,30,.45)}
 .velo p{font-size:12px;letter-spacing:.2em;text-transform:uppercase;
   color:rgba(11,42,58,.62);margin:10px 0 0;font-weight:700;line-height:2}
+.velo .obiettivo{font-size:16px;letter-spacing:.02em;color:rgba(11,42,58,.78);
+  margin:14px 0 0;font-weight:600;text-transform:none}
+.velo .obiettivo b{color:#0e7a9c;font-weight:800}
+.velo .comandi{display:flex;gap:14px;margin:18px 0 0;flex-wrap:wrap;justify-content:center}
+.velo .comandi span{background:rgba(255,255,255,.5);backdrop-filter:blur(3px);
+  border-radius:14px;padding:12px 18px;font-size:13px;line-height:1.5;font-weight:600;
+  color:rgba(11,42,58,.82);letter-spacing:.01em;text-transform:none;
+  box-shadow:0 6px 18px -8px rgba(11,42,58,.3)}
+.velo .comandi b{color:#0e7a9c;font-weight:800}
 #overlay{cursor:pointer}
 #tocca{margin-top:20px;font-family:var(--font-display);font-size:15px;letter-spacing:.14em;
   color:var(--dark0);background:var(--ball);padding:16px 34px;border-radius:999px;
@@ -110,14 +121,16 @@ canvas{display:block;touch-action:none}
   <a id="marchio" href="/sport-arena" target="_top">CALCIO <b>ARENA</b></a>
   <div id="punteggio"><b class="p1">0</b><i>—</i><b class="p2">0</b></div>
   <div id="frase"></div>
-  <div id="aiuto">Trascina verso la palla per tirare<br>Doppio tap: tiro potente · Primo a 5</div>
+  <div id="aiuto"><b>Trascina</b> verso la palla per correre e tirare<br><b>Doppio tap</b>: tiro potente · Primo a 5 gol</div>
 </div>
 
 <div class="velo" id="overlay">
   <h1>CALCIO<em>ARENA</em></h1>
   <div class="riga"></div>
-  <p>Arena all'aperto · Uno contro uno · Primo a 5</p>
-  <div id="tocca">TOCCA PER GIOCARE</div>
+  <p>Arena all'aperto · Uno contro uno</p>
+  <div class="obiettivo">Segna <b>5 gol</b> prima dell'avversario</div>
+  <div class="comandi"><span>👆 <b>Trascina</b> verso la palla<br>per correre e tirare</span><span>⚡ <b>Doppio tap</b><br>tiro potente</span></div>
+  <div id="tocca">GIOCA</div>
 </div>
 
 <div class="velo" id="fine">
@@ -171,7 +184,7 @@ function cieloArcade(){
 }
 const scena = new THREE.Scene();
 scena.background = cieloArcade();
-scena.fog = new THREE.Fog(0xe6f4ff, 34, 72);
+scena.fog = new THREE.Fog(0x9fd0f5, 58, 135);
 
 const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 100);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -204,7 +217,7 @@ composer.setSize(innerWidth, innerHeight);
 
 /* Luce di cielo/terreno: riempie le ombre di azzurro in alto e di verde erba
    in basso, niente nero. Giornata limpida. */
-const emisfero = new THREE.HemisphereLight(0xdcf1ff, 0x59963f, 0.8);
+const emisfero = new THREE.HemisphereLight(0xcfe8ff, 0x3f7a34, 0.52);
 scena.add(emisfero);
 
 /* Sole: key morbida e calda, ombre soffici (PCFSoft già impostato). */
@@ -262,17 +275,52 @@ bordo.position.y = -0.02;
 bordo.receiveShadow = true;
 scena.add(bordo);
 
+/* Tribune con FOLLA colorata: struttura scura (niente bianco bruciato) e una
+   nuvola di cubetti colorati sui gradoni = vita da stadio in stile arcade. */
+const COLORI_FOLLA = [0x2fc6e2, 0xef5a48, 0xffd23f, 0xf4f7fb, 0x7ad15a, 0xb06bff, 0xff8c42, 0x3b82f6];
 function tribuna(x, specchia){
   const g = new THREE.Group();
-  for(let i = 0; i < 6; i++){
+  const dir = specchia ? -1 : 1;
+  const nTier = 6;
+  const Lz = META_LUNGO * 2 + 2;
+  for(let i = 0; i < nTier; i++){
     const grad = new THREE.Mesh(
-      new THREE.BoxGeometry(2.4, 0.32, META_LUNGO * 2 + 2 - i * 1.4),
-      new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xeef3f8 : 0xd5e0ea, roughness: 0.9, metalness: 0 })
+      new THREE.BoxGeometry(2.4, 0.34, Lz - i * 1.4),
+      new THREE.MeshStandardMaterial({ color: 0x15313d, roughness: 0.96, metalness: 0 })
     );
-    grad.position.set(x + (specchia ? -1 : 1) * i * 0.55, 0.5 + i * 0.62, 0);
+    grad.position.set(x + dir * i * 0.55, 0.5 + i * 0.62, 0);
     grad.castShadow = true; grad.receiveShadow = true;
     g.add(grad);
   }
+  const perTier = 44;
+  const inst = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(0.22, 0.28, 0.22),
+    new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0 }),
+    nTier * perTier
+  );
+  inst.castShadow = true;
+  const dummy = new THREE.Object3D();
+  const col = new THREE.Color();
+  let idx = 0;
+  for(let i = 0; i < nTier; i++){
+    const tierX = x + dir * i * 0.55;
+    const tierY = 0.5 + i * 0.62 + 0.3;
+    const len = Lz - i * 1.4 - 0.8;
+    for(let k = 0; k < perTier; k++){
+      const z = (k / (perTier - 1) - 0.5) * len;
+      dummy.position.set(tierX + dir * (Math.random() * 0.5 - 0.12), tierY + Math.random() * 0.05, z + (Math.random() * 0.2 - 0.1));
+      dummy.rotation.set(0, Math.random() * 0.6 - 0.3, 0);
+      dummy.scale.set(1, 0.8 + Math.random() * 0.6, 1);
+      dummy.updateMatrix();
+      inst.setMatrixAt(idx, dummy.matrix);
+      col.setHex(COLORI_FOLLA[(Math.random() * COLORI_FOLLA.length) | 0]);
+      inst.setColorAt(idx, col);
+      idx++;
+    }
+  }
+  inst.instanceMatrix.needsUpdate = true;
+  if(inst.instanceColor) inst.instanceColor.needsUpdate = true;
+  g.add(inst);
   scena.add(g);
 }
 tribuna(-META_LARGO - 2.6, false);
@@ -607,6 +655,8 @@ function animaGiocatore(radice, velocita, dt, guarda){
         entrante.crossFadeFrom(uscente, 0.25, true);
         u.statoAnim = statoDes;
       }
+      // cadenza della corsa legata alla velocità reale: niente piedi che scivolano
+      if(u.statoAnim === 'run') u.azioni.run.timeScale = gt(r / 4.6, 0.72, 1.75);
     }
   }
   u.anello.material.opacity = 0.24 + Math.sin(performance.now() / 1000 * 3 + u.fase) * 0.06;

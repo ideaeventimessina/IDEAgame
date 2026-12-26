@@ -3818,7 +3818,7 @@ function LockdownController({ payload, player, session }: {
           <div className="panel">
             <div className="kick">Sabotaggio</div>
             <div className="ptitle" style={{ fontSize: 26 }}>Dirotta parte di un premio verso la cassa del Master.</div>
-            <div className="lead" style={{ opacity: .72, fontSize: 13 }}>Disponibilità e quota decise dal regolamento definitivo.</div>
+            <div className="lead" style={{ opacity: .72, fontSize: 13 }}>Durante le prove apri «⚡ Il tuo asso» per sabotare. Il segreto non appare mai sulla TV.</div>
           </div>
           <div className="bbar">
             <button className="btn btn-gold" onClick={() => setReady(true)}>Prepara sabotaggio</button>

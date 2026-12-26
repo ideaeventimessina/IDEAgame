@@ -144,6 +144,26 @@ export default function LockdownMasterConsole({ ls, busy, subjective, post }: Pr
       {header}
       <div style={kick}>Regìa · comandi di gioco</div>
 
+      {/* Guida: cosa deve fare il Master ADESSO (cambia per fase). La TV resta solo informativa. */}
+      {(() => {
+        const g =
+          ls.phase === 'room_intro' ? 'Presenta la stanza ai concorrenti, poi premi ⚡ Via alla sfida.'
+          : ls.phase === 'challenge' ? (ls.currentRoomId === 'palestra'
+              ? 'Palestra: lancia i dadi (max 3), poi assegna il premio.'
+              : subjective
+                ? 'I concorrenti si esibiscono. Guarda le prove; quando hanno finito premi ✅ Assegna dai voti.'
+                : 'I concorrenti rispondono dal telefono. Allo scadere del tempo premi ✅ Risolvi.')
+          : ls.phase === 'result' ? 'Stanza chiusa. Premi ▶︎ Prossima stanza per proseguire.'
+          : ls.phase === 'dpcm' ? 'Colpo di scena lanciato. Quando vuoi, riprendi con ▶︎ Prossima stanza.'
+          : ls.phase === 'accuse' ? 'Accusa in corso: il verdetto appare sulla TV.'
+          : 'Comandi tu la serata da qui. La TV mostra soltanto.';
+        return (
+          <div style={{ ...card, borderLeft: `3px solid ${GOLD}`, color: CREAM, fontSize: 13.5, lineHeight: 1.4, margin: '2px 0' }}>
+            <b style={{ color: GOLD }}>Adesso: </b>{g}
+          </div>
+        );
+      })()}
+
       {/* Avanzamento + risoluzione */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         <button disabled={busy} onClick={() => void post('next-room')} style={secondary()}>▶︎ Prossima stanza</button>

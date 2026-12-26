@@ -137,6 +137,21 @@ function RootRoute() {
   const isProjector = !!params.get('e');
   if (isProjector) return <Hub />;
   if (typeof window !== 'undefined') {
+    // I QR dei tavoli casinò usano URL alla radice (es. /?smplay=CODICE): la pagina
+    // che li gestisce è /gestione/casino. Instradali lì conservando la query, altrimenti
+    // il redirect alla home li butta via e il giocatore finisce in home-orbita.
+    const CASINO_KEYS = [
+      'bj', 'bjplay', 'bjregia', 'bjtables', 'bjdealer',
+      'sic', 'sicplay', 'sicregia', 'sicdealer',
+      'sprint', 'sprintplay', 'sprintregia', 'sprintdealer',
+      'pool', 'poolplay', 'pooldealer',
+      'sm', 'smplay', 'smregia', 'smtables', 'smdealer',
+      'rdealer', 'table', 'seat', 'player', 'code', 'g', 'wall',
+    ];
+    if (CASINO_KEYS.some(k => params.has(k))) {
+      window.location.replace('/gestione/casino' + window.location.search);
+      return null;
+    }
     // Porta d'ingresso del sito: la NUOVA home planetario (Jonny al centro).
     window.location.replace('/home-orbita');
   }
