@@ -114,6 +114,8 @@ export const IMMAGINI_GIOCHI: Record<string, string> = {
   'parola-alle-spalle': '/icone/parola-alle-spalle.png', 'adult-only': '/icone/adult-only.png',
   biliardo: '/icone/biliardo.png', 'sport-arena': '/icone/sport-arena.png',
   'casino-tavoli': '/icone/casino-tavoli.png', burraco: '/icone/burraco.png', vlg: '/icone/vlg.png',
+  // Tavoli casinò singoli: condividono l'icona-casinò coerente (ruota+fiche+carte) invece dell'emoji.
+  roulette: '/icone/casino-tavoli.png', blackjack: '/icone/casino-tavoli.png', 'sette-mezzo': '/icone/casino-tavoli.png',
 };
 
 /** Giochi GRATIS: girano in tier demo (costo di esercizio ~0: giudice interno o contenuto statico).
