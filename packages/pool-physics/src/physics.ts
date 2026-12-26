@@ -74,6 +74,10 @@ export interface StepOptions {
 export interface StepResult {
   imbucate: Ball[];
   birilli_caduti: Pin[];
+  /** Id delle palline che hanno rimbalzato su una sponda in questo passo
+   *  (registrate dentro i sotto-passi, dove avviene il rimbalzo). Non cambia
+   *  la fisica: serve al conteggio robusto dello spacco legale. */
+  sponde: Set<number>;
 }
 
 /** Scarto del punto di battuta della stecca, in frazione del raggio. */
@@ -137,6 +141,7 @@ export function stepPhysics(
   const muRotolamento = rotolamentoPerTemperatura(temperatura01);
   const imbucateInQuestoPasso: Ball[] = [];
   const birilliCadutiInQuestoPasso: Pin[] = [];
+  const spondeInQuestoPasso = new Set<number>();
   const conBuche: boolean = opzioni.buche ?? true;
   const raggioBuca: number = POCKET_R * (opzioni.raggio_buca_mul ?? 1.0);
 
@@ -149,7 +154,7 @@ export function stepPhysics(
     }
 
     resolveBallCollisions(palline, opzioni);
-    resolveCushions(palline);
+    resolveCushions(palline, spondeInQuestoPasso);
     if (conBuche) {
       resolvePockets(palline, imbucateInQuestoPasso, raggioBuca);
     }
@@ -158,7 +163,11 @@ export function stepPhysics(
     }
   }
 
-  return { imbucate: imbucateInQuestoPasso, birilli_caduti: birilliCadutiInQuestoPasso };
+  return {
+    imbucate: imbucateInQuestoPasso,
+    birilli_caduti: birilliCadutiInQuestoPasso,
+    sponde: spondeInQuestoPasso,
+  };
 }
 
 /**
@@ -313,7 +322,7 @@ function resolveBallCollisions(palline: Ball[], opzioni: StepOptions): void {
 }
 
 /** Sponde con english — mirror di `_resolve_cushions`. */
-function resolveCushions(palline: Ball[]): void {
+function resolveCushions(palline: Ball[], bounced?: Set<number>): void {
   const left = CUSHION + BALL_R;
   const right = TABLE_W - CUSHION - BALL_R;
   const top = CUSHION + BALL_R;
@@ -327,6 +336,7 @@ function resolveCushions(palline: Ball[]): void {
       b.vy += b.wz * b.r * MU_SPONDA_TANGENTE;
       b.vy *= ATTRITO_TANGENTE_SPONDA;
       b.wz *= 0.7;
+      bounced?.add(b.id);
     }
     if (b.x > right) {
       b.x = right;
@@ -334,6 +344,7 @@ function resolveCushions(palline: Ball[]): void {
       b.vy -= b.wz * b.r * MU_SPONDA_TANGENTE;
       b.vy *= ATTRITO_TANGENTE_SPONDA;
       b.wz *= 0.7;
+      bounced?.add(b.id);
     }
     if (b.y < top) {
       b.y = top;
@@ -341,6 +352,7 @@ function resolveCushions(palline: Ball[]): void {
       b.vx -= b.wz * b.r * MU_SPONDA_TANGENTE;
       b.vx *= ATTRITO_TANGENTE_SPONDA;
       b.wz *= 0.7;
+      bounced?.add(b.id);
     }
     if (b.y > bottom) {
       b.y = bottom;
@@ -348,6 +360,7 @@ function resolveCushions(palline: Ball[]): void {
       b.vx += b.wz * b.r * MU_SPONDA_TANGENTE;
       b.vx *= ATTRITO_TANGENTE_SPONDA;
       b.wz *= 0.7;
+      bounced?.add(b.id);
     }
   }
 }

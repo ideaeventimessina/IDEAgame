@@ -68,12 +68,25 @@ const SIC_FONT = `
 /* font usato da Telefono/Regia (invariato) */
 const FONT = `@font-face{font-family:"Baskerville Casino";font-weight:400;src:url(${AB}casino/libre-baskerville-latin-400-normal.woff2) format("woff2");font-display:swap}@font-face{font-family:"Baskerville Casino";font-weight:700;src:url(${AB}casino/libre-baskerville-latin-700-normal.woff2) format("woff2");font-display:swap}`;
 
-function useSicTable(code: string, ms = 800): SicState | null {
+function useSicTable(code: string, ms = 800): [SicState | null, boolean] {
   const [st, setSt] = useState<SicState | null>(null);
+  // `failed`: l'ultima lettura ha avuto risposta non valida (404 tavolo inesistente,
+  // 401 accesso non valido). Serve a NON restare bloccati su "Carico…" all'infinito:
+  // i view mostrano un messaggio chiaro invece dello schermo nero con lo spinner.
+  const [failed, setFailed] = useState(false);
   // Riposo: per un tavolo conta la serata intera, non il tavolo vuoto (hooks/useRiposo.ts).
   useRiposo(useSerataCasinoFerma(st?.sessionId));
-  useEffect(() => { let on = true; const load = () => fetch(`${API}/gestione/casino/sicilia/${code}`).then(r => r.ok ? r.json() : null).then(d => { if (on && d?.table) setSt(d); }).catch(() => {}); load(); const t = setInterval(load, ms); return () => { on = false; clearInterval(t); }; }, [code, ms]);
-  return st;
+  useEffect(() => {
+    let on = true;
+    const load = () => fetch(`${API}/gestione/casino/sicilia/${code}`, { credentials: 'include' })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (!on) return; if (d?.table) { setSt(d); setFailed(false); } else { setFailed(true); } })
+      .catch(() => { if (on) setFailed(true); });
+    load();
+    const t = setInterval(load, ms);
+    return () => { on = false; clearInterval(t); };
+  }, [code, ms]);
+  return [st, failed];
 }
 /* mazzo.json → mappa "suit-rank" → carta (per ritagliare la carta reale dall'atlante). Identità logica dal manifest, MAI OCR. */
 function useMazzo(): Map<string, MazzoCard> {
@@ -198,7 +211,7 @@ const SIC_CSS = SIC_FONT + `
 
 export function CorsaSiciliaMonitor({ displayCode, host = false }: { displayCode: string; host?: boolean }) {
   useTableMusic('casino', 'lobby_loop');
-  const st = useSicTable(displayCode, 700);
+  const [st, sicFailed] = useSicTable(displayCode, 700);
   const mazzo = useMazzo();
   const [dim, setDim] = useState({ w: typeof window !== 'undefined' ? window.innerWidth : 1280, h: typeof window !== 'undefined' ? window.innerHeight : 800 });
   useEffect(() => { const r = () => setDim({ w: window.innerWidth, h: window.innerHeight }); window.addEventListener('resize', r); return () => window.removeEventListener('resize', r); }, []);
@@ -227,7 +240,7 @@ export function CorsaSiciliaMonitor({ displayCode, host = false }: { displayCode
     finally { setTimeout(() => setBusy(false), 400); }
   }, [t, busy, displayCode]);
 
-  if (!t) return <div className="sic"><style>{SIC_CSS}</style><div style={{ color: '#ffe9a6', font: '400 30px "Cinzel",serif' }}>Carico il tavolo…</div></div>;
+  if (!t) return <div className="sic"><style>{SIC_CSS}</style><div style={{ color: '#ffe9a6', font: '400 30px "Cinzel",serif', textAlign: 'center', padding: 24 }}>{sicFailed ? <>Tavolo <b>{displayCode}</b> non trovato o non più attivo.</> : 'Carico il tavolo…'}</div></div>;
   const N = t.trackLen;
   void host;   // il gate host è stato rimosso: il monitor è sempre operabile da touch
   const bySuit = (s: Suit) => t.players.filter(p => p.suit === s);
@@ -373,7 +386,7 @@ const SIC_CHIPS = [10, 50, 100, 250];   // multipli di 10 (vincolo backend)
 export function CorsaSiciliaPhone({ displayCode }: { displayCode: string }) {
   const [playerCode] = useState<string>(() => { try { return localStorage.getItem('casino_player') || ''; } catch { return ''; } });
   const [me, setMe] = useState<{ id: string; nickname: string } | null>(null);
-  const st = useSicTable(displayCode, 900);
+  const [st, sicFailed] = useSicTable(displayCode, 900);
   const t = st?.table;
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -396,7 +409,7 @@ export function CorsaSiciliaPhone({ displayCode }: { displayCode: string }) {
     </CasPhone>
   );
   if (!playerCode || !me) return Phone('Accesso', <section className="panel"><h2>Entra alla serata</h2><p>Scansiona il QR del casinò e accedi, poi torna qui per puntare sul tuo cavallo.</p></section>);
-  if (!t) return Phone('Attendi', <section className="panel"><p>Carico il tavolo…</p></section>);
+  if (!t) return Phone('Attendi', <section className="panel"><p>{sicFailed ? <>Tavolo <b>{displayCode}</b> non trovato o non più attivo.</> : 'Carico il tavolo…'}</p></section>);
 
   // ESITO
   if (t.phase === 'result' && t.winner) {
@@ -465,12 +478,12 @@ export function CorsaSiciliaPhone({ displayCode }: { displayCode: string }) {
 
 /* ════════════════════════════════════════════════ REGIA ═══════════════════ */
 export function CorsaSiciliaRegia({ displayCode }: { displayCode: string }) {
-  const st = useSicTable(displayCode, 800);
+  const [st, sicFailed] = useSicTable(displayCode, 800);
   const t = st?.table;
   const [busy, setBusy] = useState(false);
   const call = async (path: string, body?: object) => { setBusy(true); try { await api(path, { displayCode, ...body }); } finally { setTimeout(() => setBusy(false), 500); } };
   const B = (import.meta.env.BASE_URL as string) || '/';
-  if (!t) return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#06110e', color: '#e5c680', fontFamily: 'Georgia' }}>Carico…</div>;
+  if (!t) return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#06110e', color: '#e5c680', fontFamily: 'Georgia', textAlign: 'center', padding: 24 }}>{sicFailed ? <>Tavolo <b>{displayCode}</b> non trovato o non più attivo.<br/>Riapri la regìa dal pannello del Casinò.</> : 'Carico…'}</div>;
   const m = (s: Suit) => SUIT_META[s];
   return (
     <ScreenFit style={{ background: 'radial-gradient(ellipse 120% 90% at 50% 0%,#1c3c2f,#06110e 70%)', color: '#fcf1d7', fontFamily: '"Baskerville Casino",Georgia,serif' }} pad={16}>

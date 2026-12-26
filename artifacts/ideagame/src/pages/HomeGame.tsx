@@ -641,6 +641,12 @@ export default function HomeGame() {
   // ad "Attiva audio". Basta la sessione: niente più eccezioni per-gioco.
   const showSessionQR = !!session;
   const [players, setPlayers] = useState<HomePlayer[]>([]);
+  // Aggiorna il roster SOLO con un array valido: una risposta del server che
+  // omette `players` (es. un round force-avanzato) non deve mai azzerarlo a
+  // undefined, altrimenti ogni `players.map(...)` del tabellone va in crash.
+  const applyPlayers = useCallback((list?: HomePlayer[] | null) => {
+    if (Array.isArray(list)) setPlayers(list);
+  }, []);
   // Riposo (lib/riposo-inattivita.ts): serata chiusa.
   // Una sala d'attesa VUOTA non riposa: è la TV accesa prima che arrivino gli ospiti,
   // e la schermata di pausa coprirebbe il QR d'ingresso.
@@ -952,7 +958,7 @@ export default function HomeGame() {
       .then((data: { session: HomeSession; players: HomePlayer[] } | null) => {
         if (!data) { navigate('/home-setup'); return; }
         setSession(data.session);
-        setPlayers(data.players);
+        applyPlayers(data.players);
         const cfg = data.session.gameConfig ?? {};
         const p = (cfg.phase as string) ?? 'join';
         if (data.session.status === 'ended') {
@@ -1018,11 +1024,11 @@ export default function HomeGame() {
         flowPhaseRef.current = newFlowPhase;
       }
       setSession(d.session);
-      setPlayers(d.players);
+      applyPlayers(d.players);
     });
     const u2 = on<{ session: HomeSession; players: HomePlayer[] }>('home:board', (d) => {
       setSession(d.session);
-      setPlayers(d.players);
+      applyPlayers(d.players);
       setPhase('board');
       setJonnyMood('excited');
       setJonnyMsg('Scegli il tuo gioco!');
@@ -1033,7 +1039,7 @@ export default function HomeGame() {
     });
     const u3 = on<{ session: HomeSession; players: HomePlayer[]; payload: Record<string, unknown> }>('home:game_started', (d) => {
       setSession(d.session);
-      setPlayers(d.players);
+      applyPlayers(d.players);
       setPhase('playing');
       setRevealed(false);
       setBalloEnergies({});
@@ -1095,7 +1101,7 @@ export default function HomeGame() {
     });
     const u5 = on<{ session: HomeSession; players: HomePlayer[]; gameSlug: string }>('home:game_ended', (d) => {
       setSession(d.session);
-      setPlayers(d.players);
+      applyPlayers(d.players);
       setJonnyMood('winner');
       setJonnyMsg(`${ALL_GAMES.find(g => g.slug === d.gameSlug)?.name ?? 'Gioco'} completato! 🎉`);
       _log('[AudioFlowDebug] home:game_ended — stopLoop then playLoop hub/lobby_loop for post-game screen');
@@ -1105,7 +1111,7 @@ export default function HomeGame() {
     });
     const u6 = on<{ session: HomeSession; players: HomePlayer[] }>('home:champion', (d) => {
       setSession(d.session);
-      setPlayers(d.players);
+      applyPlayers(d.players);
       setPhase('champion');
       setJonnyMood('winner');
       AudioManager.stopLoop(true);
@@ -1113,7 +1119,7 @@ export default function HomeGame() {
     });
     const u7 = on<{ payload: Record<string, unknown>; players: HomePlayer[] }>('home:card_flip', (d) => {
       setSession(prev => prev ? { ...prev, roundPayload: d.payload } : prev);
-      if (d.players) setPlayers(d.players);
+      if (d.players) applyPlayers(d.players);
     });
     const u8 = on<{ currentEnergies: Record<string, number>; peakEnergies: Record<string, number>; round: number }>('home:ballo_live', (d) => {
       _log('[BalloTrace:tv] received home:ballo_live', { current: d.currentEnergies, peak: d.peakEnergies });
@@ -1221,7 +1227,7 @@ export default function HomeGame() {
             flowPhaseRef.current = polledPhase;
             currentModeRef.current = polledMode;
             setSession(d.session);
-            setPlayers(d.players);
+            applyPlayers(d.players);
           }
         })
         .catch(() => {});
@@ -1240,7 +1246,7 @@ export default function HomeGame() {
         .then(r => r.ok ? r.json() : null)
         .then((d: { session: HomeSession; players: HomePlayer[] } | null) => {
           if (!d) return;
-          setPlayers(d.players);
+          applyPlayers(d.players);
           setSession(d.session);
           if (d.session.status === 'playing') {
             setPhase('playing');
@@ -1414,7 +1420,7 @@ export default function HomeGame() {
       const r = await fetch(`/api/home/sessions/${session.id}/ready`, { method: 'POST' });
       const d = await r.json() as { session: HomeSession; players: HomePlayer[] };
       setSession(d.session);
-      setPlayers(d.players);
+      applyPlayers(d.players);
       setPhase('board');
       setJonnyMood('excited');
       setJonnyMsg('Scegli il gioco!');
@@ -1440,7 +1446,7 @@ export default function HomeGame() {
       if (!r.ok) { alert('Errore nell\'avvio del gioco'); return; }
       const d = await r.json() as { session: HomeSession; players: HomePlayer[] };
       setSession(d.session);
-      setPlayers(d.players);
+      applyPlayers(d.players);
       const game = ALL_GAMES.find(g => g.slug === slug);
       setJonnyMsg(`${game?.name ?? slug} iniziato!`);
 
@@ -1536,7 +1542,7 @@ export default function HomeGame() {
       const d = await r.json() as { gameEnded?: boolean; session: HomeSession; payload?: Record<string, unknown>; players?: HomePlayer[] };
       if (d.gameEnded) {
         setSession(d.session);
-        if (d.players) setPlayers(d.players);
+        if (d.players) applyPlayers(d.players);
         setJonnyMood('winner');
         _log('[AudioFlowDebug] nextRound gameEnded — stopLoop then playLoop hub/lobby_loop for post-game screen');
         AudioManager.stopLoop(true);
@@ -1594,7 +1600,7 @@ export default function HomeGame() {
       const r = await fetch(`/api/home/sessions/${session.id}/end-game`, { method: 'POST' });
       const d = await r.json() as { session: HomeSession; players: HomePlayer[] };
       setSession(d.session);
-      setPlayers(d.players);
+      applyPlayers(d.players);
       setJonnyMood('winner');
       _log('[AudioFlowDebug] endGame — stopLoop then playLoop hub/lobby_loop for post-game screen');
       AudioManager.stopLoop(true);
@@ -1610,7 +1616,7 @@ export default function HomeGame() {
       const r = await fetch(`/api/home/sessions/${session.id}/champion`, { method: 'POST' });
       const d = await r.json() as { session: HomeSession; players: HomePlayer[] };
       setSession(d.session);
-      setPlayers(d.players);
+      applyPlayers(d.players);
       setPhase('champion');
       setJonnyMood('winner');
       AudioManager.stopLoop(true);
@@ -1645,7 +1651,7 @@ export default function HomeGame() {
           const r = await fetch(`/api/home/sessions/${sid}/champion`, { method: 'POST' });
           const d = await r.json() as { session: HomeSession; players: HomePlayer[] };
           setSession(d.session);
-          setPlayers(d.players);
+          applyPlayers(d.players);
           setPhase('champion');
           setJonnyMood('winner');
           AudioManager.stopLoop(true);

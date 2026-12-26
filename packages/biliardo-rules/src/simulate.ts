@@ -107,19 +107,6 @@ export function simulateShot(balls: Ball[], params: SimulateParams): SimulateRes
     stato_effetto: statoEffetto,
   };
 
-  // sponde: bande di rimbalzo come in resolveCushions.
-  const left = CUSHION + BALL_R;
-  const right = TABLE_W - CUSHION - BALL_R;
-  const top = CUSHION + BALL_R;
-  const bottom = TABLE_H - CUSHION - BALL_R;
-
-  const prevVx = new Map<number, number>();
-  const prevVy = new Map<number, number>();
-  for (const b of live) {
-    prevVx.set(b.id, b.vx);
-    prevVy.set(b.id, b.vy);
-  }
-
   const pocketedOrder: number[] = [];
   const pocketedSet = new Set<number>();
   let cuePocketed = false;
@@ -128,8 +115,6 @@ export function simulateShot(balls: Ball[], params: SimulateParams): SimulateRes
   const railBallIds = new Set<number>();
   let railAfterContact = false;
   let eightPocket: PocketIndex | null = null;
-
-  const sgn = (x: number): number => (x > 0 ? 1 : x < 0 ? -1 : 0);
 
   let frame = 0;
   // garantiamo almeno un passo anche se (per potenza 0) nulla si muove.
@@ -157,27 +142,15 @@ export function simulateShot(balls: Ball[], params: SimulateParams): SimulateRes
       }
     }
 
-    // rilevazione sponde: inversione di segno della componente normale vicino
-    // alla relativa sponda.
-    for (const b of live) {
-      if (b.imbucata) continue;
-      const pvx = prevVx.get(b.id) ?? 0;
-      const pvy = prevVy.get(b.id) ?? 0;
-      let hitRail = false;
-      if (sgn(b.vx) !== sgn(pvx) && pvx !== 0 && (b.x <= left + 1 || b.x >= right - 1)) {
-        hitRail = true;
+    // rilevazione sponde: la fisica registra DENTRO i sotto-passi quali palline
+    // hanno rimbalzato (res.sponde), così non perdiamo i rimbalzi che avvengono
+    // e si risolvono all'interno di un singolo frame (causa del vecchio bug per
+    // cui lo spacco risultava quasi sempre "non valido").
+    for (const id of res.sponde) {
+      railBallIds.add(id);
+      if (firstContactFrame >= 0 && frame >= firstContactFrame) {
+        railAfterContact = true;
       }
-      if (sgn(b.vy) !== sgn(pvy) && pvy !== 0 && (b.y <= top + 1 || b.y >= bottom - 1)) {
-        hitRail = true;
-      }
-      if (hitRail) {
-        railBallIds.add(b.id);
-        if (firstContactFrame >= 0 && frame >= firstContactFrame) {
-          railAfterContact = true;
-        }
-      }
-      prevVx.set(b.id, b.vx);
-      prevVy.set(b.id, b.vy);
     }
 
     moving = qualchePallinaInMovimento(live);

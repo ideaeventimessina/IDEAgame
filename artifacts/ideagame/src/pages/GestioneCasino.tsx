@@ -165,6 +165,8 @@ export default function GestioneCasino() {
   if (smDealer) return <SetteMezzoDealer dealerCode={smDealer.toUpperCase()} />;
   const rdealer = params.get('rdealer');   // telefono DEALER che comanda un tavolo roulette
   if (rdealer) return <RouletteDealerView dealerCode={rdealer.toUpperCase()} />;
+  const rjoin = params.get('rjoin');        // QR giocatore: siediti a un posto libero di QUESTO tavolo roulette
+  if (rjoin) return <RouletteJoin displayCode={rjoin.toUpperCase()} />;
   if (tableCode) return <RouletteTableView displayCode={tableCode.toUpperCase()} />;
   if (seatCode) return <SeatController seatCode={seatCode.toUpperCase()} />;
   if (playerCode) return <PlayerView code={playerCode.toUpperCase()} />;
@@ -1550,6 +1552,29 @@ const RT_CSS = `
 .rt-root .betchip{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);min-width:30px;height:30px;padding:0 6px;border-radius:15px;display:grid;place-items:center;font:700 16px/1 var(--serif);color:#1a1205;background:linear-gradient(#ffe08a,#e0a83a);border:2px solid #fff6;box-shadow:0 2px 5px #0008;z-index:4;}
 `;
 
+/** QR giocatore di un tavolo roulette standalone: trova un posto libero e
+ *  reindirizza al controller-sedia. Se il tavolo è pieno lo dice senza spinner
+ *  infinito. */
+function RouletteJoin({ displayCode }: { displayCode: string }) {
+  const [msg, setMsg] = useState('Ti sto facendo accomodare…');
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const st = await fetch(`${API}/gestione/casino/table/${displayCode}`).then(r => r.ok ? r.json() : null).catch(() => null);
+        if (!alive) return;
+        if (!st?.table) { setMsg('Tavolo non trovato. Controlla il codice sullo schermo.'); return; }
+        const seats = (st.table.seats ?? {}) as Record<string, { code: string; playerId: string | null }>;
+        const free = Object.values(seats).find(s => !s.playerId);
+        if (!free) { setMsg('Questo tavolo è al completo. Prova un altro tavolo.'); return; }
+        window.location.replace(`${ORIGIN}gestione/casino?seat=${free.code}`);
+      } catch { if (alive) setMsg('Connessione non riuscita. Riprova.'); }
+    })();
+    return () => { alive = false; };
+  }, [displayCode]);
+  return <Center>{msg}</Center>;
+}
+
 export function RouletteTableView({ displayCode }: { displayCode: string }) {
   useFullscreenOnFirstGesture();
   useTableMusic('casino', 'lobby_loop');
@@ -1733,9 +1758,11 @@ export function RouletteTableView({ displayCode }: { displayCode: string }) {
             }
             return (
               <article key={no} className="player" style={{ left, width }}>
-                <div style={{ width: 74, height: 74, margin: '0 auto', borderRadius: '50%', border: `2px dashed ${GOLD}66`, display: 'grid', placeItems: 'center', color: GOLD, fontSize: 32, fontWeight: 900 }}>{no}</div>
-                <div className="name" style={{ top: 92 }}>Posto {no}</div>
-                <div className="lbl" style={{ top: 118 }}>LIBERO</div>
+                {seat?.code
+                  ? <div className="qr"><QRCodeSVG value={`${ORIGIN}gestione/casino?seat=${seat.code}`} size={84} /></div>
+                  : <div style={{ width: 74, height: 74, margin: '0 auto', borderRadius: '50%', border: `2px dashed ${GOLD}66`, display: 'grid', placeItems: 'center', color: GOLD, fontSize: 32, fontWeight: 900 }}>{no}</div>}
+                <div className="name" style={{ top: 99 }}>Posto {no}</div>
+                <div className="lbl" style={{ top: 125 }}>{seat?.code ? 'INQUADRA PER SEDERTI' : 'LIBERO'}</div>
               </article>
             );
           })}

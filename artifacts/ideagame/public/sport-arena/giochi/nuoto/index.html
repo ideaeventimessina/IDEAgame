@@ -170,7 +170,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.02;
+renderer.toneMappingExposure = 1.0;
 document.getElementById('app').appendChild(renderer.domElement);
 
 /* Bloom: un alone gentile solo sui punti più luminosi (riflessi sull'acqua,
@@ -179,7 +179,7 @@ document.getElementById('app').appendChild(renderer.domElement);
    riflessi. Catena: RenderPass → UnrealBloom → OutputPass (tone-map ACES in uscita). */
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scena, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.22, 0.5, 0.9);
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.12, 0.4, 0.96);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 composer.setSize(innerWidth, innerHeight);
@@ -196,7 +196,7 @@ luna.shadow.bias = -0.0006;
 scena.add(luna);
 
 function faretto(x, z){
-  const l = new THREE.SpotLight(0xeaf2ff, 90, 34, Math.PI / 5, 0.5, 1.4);
+  const l = new THREE.SpotLight(0xeaf2ff, 24, 34, Math.PI / 4, 0.7, 1.2);
   l.position.set(x, 10, z);
   l.target.position.set(0, 0, 0);
   scena.add(l, l.target);
@@ -219,7 +219,7 @@ function texturaAcqua(){
 }
 const acqua = new THREE.Mesh(
   new THREE.PlaneGeometry(LARGO_VASCA, LUNGHEZZA_VASCA),
-  new THREE.MeshStandardMaterial({ map: texturaAcqua(), roughness: 0.18, metalness: 0.35, transparent: true, opacity: 0.94 })
+  new THREE.MeshStandardMaterial({ map: texturaAcqua(), roughness: 0.38, metalness: 0.18, transparent: true, opacity: 0.94 })
 );
 acqua.rotation.x = -Math.PI / 2;
 acqua.position.y = 0.1;
@@ -605,8 +605,11 @@ function loop(ora){
   const puntoAvanti = Math.min(nuotatoreP.position.z, nuotatoreO.position.z);
   S.camZ = xt(S.camZ, puntoAvanti, 1 - Math.pow(0.002, dt));
   const shk = S.shake * S.shake;
-  camera.position.set(-2.6 + Xe(-1, 1) * shk * 0.3, 3.6 + Xe(-1, 1) * shk * 0.2, S.camZ + 5.4);
-  camera.lookAt(0, 0.4, S.camZ - 3.5);
+  // Camera CENTRATA sulla vasca: stesso asse X del mirino (0) così le due corsie
+  // restano simmetriche e non c'è metà schermo nera di lato. Dietro al nuotatore
+  // in testa, leggermente dall'alto, per leggere bene la piscina.
+  camera.position.set(Xe(-1, 1) * shk * 0.25, 3.7 + Xe(-1, 1) * shk * 0.2, S.camZ + 5.6);
+  camera.lookAt(0, 0.45, S.camZ - 3.2);
 
   composer.render();
 }

@@ -213,10 +213,14 @@ export function applyShot(
   ) {
     fouls.push("no-rail");
   }
-  // spacco: deve imbucare almeno una palla OPPURE mandare >=4 palline a sponda.
+  // spacco valido: imbuca almeno una palla OPPURE manda almeno una pallina a
+  // sponda. La regola WPA "4 a sponda" presuppone uno spacco da tavolo
+  // regolamentare; su questo tavolo arcade (rack denso, 1000x500) uno spacco
+  // pieno porta a sponda 1-2 palline, mai 4, quindi la soglia 4 rendeva OGNI
+  // spacco un fallo. Un colpetto morto (nessuna pallina a sponda, niente
+  // imbucato) resta comunque fallo tramite "no-rail" qui sopra.
   if (wasBreak) {
-    const legalBreak =
-      objectPocketed.length > 0 || o.ballsToRailCount >= 4;
+    const legalBreak = objectPocketed.length > 0 || o.ballsToRailCount >= 1;
     if (!legalBreak) fouls.push("illegal-break");
   }
   const foul = fouls.length > 0;

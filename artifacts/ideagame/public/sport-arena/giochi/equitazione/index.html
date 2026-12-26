@@ -379,10 +379,16 @@ const ostacoliP = costruisciOstacoli(CORSIA_P_X);
 const ostacoliO = costruisciOstacoli(CORSIA_O_X);
 
 /* ==================== cavallo + fantino ==================== */
-function creaCavallo(colore){
+function creaCavallo(colore, manto){
+  /* manto = tinte del cavallo (arcade pulito, non fotoreale): corpo, criniera, muso */
+  manto = manto || { corpo: 0x9c6b3e, criniera: 0x2e1c0e, muso: 0x5e3a20 };
   const radice = new THREE.Group();
-  const pelo = new THREE.MeshStandardMaterial({ color: 0x6b4326, roughness: 0.7 });
-  const criniera = new THREE.MeshStandardMaterial({ color: 0x2a1c10, roughness: 0.7 });
+  /* un filo di emissive sul manto evita che diventi un blob nero sotto la luce notturna */
+  const pelo = new THREE.MeshStandardMaterial({ color: manto.corpo, roughness: 0.62, emissive: manto.corpo, emissiveIntensity: 0.1 });
+  const peloMuso = new THREE.MeshStandardMaterial({ color: manto.muso, roughness: 0.6, emissive: manto.muso, emissiveIntensity: 0.08 });
+  const criniera = new THREE.MeshStandardMaterial({ color: manto.criniera, roughness: 0.68, emissive: manto.criniera, emissiveIntensity: 0.07 });
+  const zoccolo = new THREE.MeshStandardMaterial({ color: 0x241810, roughness: 0.45, metalness: 0.15 });
+  const occhioMat = new THREE.MeshStandardMaterial({ color: 0x0b0b0e, roughness: 0.25, emissive: 0x05050a });
   const casacca = new THREE.MeshStandardMaterial({ color: colore, roughness: 0.55 });
   const pelle = new THREE.MeshStandardMaterial({ color: 0xf2c9a0, roughness: 0.6 });
 
@@ -390,52 +396,109 @@ function creaCavallo(colore){
   corpo.position.y = 0.72;
   radice.add(corpo);
 
-  const busto = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.75, 6, 12), pelo);
+  /* --- tronco pieno: barile + spalla + groppa, forme morbide leggibili --- */
+  const busto = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.74, 8, 16), pelo);
   busto.rotation.z = Math.PI / 2;
   busto.castShadow = true;
   corpo.add(busto);
+  const groppa = new THREE.Mesh(new THREE.SphereGeometry(0.33, 16, 12), pelo);
+  groppa.position.set(0, 0.03, 0.42);
+  groppa.scale.set(1, 1.02, 0.9);
+  groppa.castShadow = true;
+  corpo.add(groppa);
+  const petto = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), pelo);
+  petto.position.set(0, 0.0, -0.42);
+  petto.scale.set(1, 1.04, 0.85);
+  petto.castShadow = true;
+  corpo.add(petto);
 
+  /* --- collo inclinato, affusolato --- */
   const collo = new THREE.Group();
   collo.position.set(0, 0.22, -0.62);
   collo.rotation.x = -0.55;
   corpo.add(collo);
-  const colloMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.5, 4, 10), pelo);
+  const colloMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.2, 0.52, 14), pelo);
   colloMesh.position.y = 0.25;
   colloMesh.castShadow = true;
   collo.add(colloMesh);
-  const testa = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.32, 4, 8), pelo);
-  testa.rotation.x = Math.PI / 2.4;
-  testa.position.set(0, 0.53, -0.14);
-  testa.castShadow = true;
-  collo.add(testa);
-  const criniereMesh = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.5, 0.14), criniera);
-  criniereMesh.position.set(0, 0.28, 0.08);
-  collo.add(criniereMesh);
 
+  /* --- criniera: cresta di ciocche lungo il collo --- */
+  const crini = new THREE.Group();
+  collo.add(crini);
+  for(let i = 0; i < 6; i++){
+    const ciocca = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.17, 0.06), criniera);
+    ciocca.position.set(0, 0.06 + i * 0.09, 0.11);
+    ciocca.rotation.x = 0.35;
+    ciocca.castShadow = true;
+    crini.add(ciocca);
+  }
+
+  /* --- testa riconoscibile: cranio + muso + orecchie + occhi + ciuffo --- */
+  const testaG = new THREE.Group();
+  testaG.position.set(0, 0.52, -0.08);
+  testaG.rotation.x = 0.62;
+  collo.add(testaG);
+  const cranio = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.14, 8, 12), pelo);
+  cranio.rotation.x = Math.PI / 2;
+  cranio.castShadow = true;
+  testaG.add(cranio);
+  const muso = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.16, 8, 12), peloMuso);
+  muso.rotation.x = Math.PI / 2;
+  muso.position.set(0, -0.03, -0.2);
+  muso.castShadow = true;
+  testaG.add(muso);
+  const narice = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), peloMuso);
+  narice.position.set(0, -0.045, -0.3);
+  testaG.add(narice);
+  for(const l of [-1, 1]){
+    const orecchio = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.12, 10), pelo);
+    orecchio.position.set(l * 0.06, 0.13, 0.08);
+    orecchio.rotation.x = -0.2;
+    orecchio.castShadow = true;
+    testaG.add(orecchio);
+    const occhio = new THREE.Mesh(new THREE.SphereGeometry(0.025, 10, 10), occhioMat);
+    occhio.position.set(l * 0.1, 0.03, -0.05);
+    testaG.add(occhio);
+  }
+  const ciuffo = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.05), criniera);
+  ciuffo.position.set(0, 0.11, 0.0);
+  ciuffo.rotation.x = -0.3;
+  testaG.add(ciuffo);
+
+  /* --- coda folta e fluente --- */
   const coda = new THREE.Group();
-  coda.position.set(0, 0.1, 0.62);
-  coda.rotation.x = 0.5;
+  coda.position.set(0, 0.12, 0.64);
+  coda.rotation.x = 0.55;
   corpo.add(coda);
-  const codaMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.55, 4, 8), criniera);
-  codaMesh.position.y = -0.28;
+  const codaMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.42, 8, 12), criniera);
+  codaMesh.position.y = -0.26;
   codaMesh.castShadow = true;
   coda.add(codaMesh);
+  const codaPunta = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.22, 6, 10), criniera);
+  codaPunta.position.set(0, -0.5, 0.05);
+  codaPunta.rotation.x = 0.25;
+  coda.add(codaPunta);
 
+  /* --- zampe distinte e corpose, con zoccolo (kinematica invariata) --- */
   function zampa(lato, avanti){
     const anca = new THREE.Group();
     anca.position.set(lato * 0.16, -0.12, avanti * 0.38);
     corpo.add(anca);
-    const coscia = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.34, 4, 8), pelo);
+    const coscia = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.32, 6, 10), pelo);
     coscia.position.y = -0.18;
     coscia.castShadow = true;
     anca.add(coscia);
     const ginocchio = new THREE.Group();
     ginocchio.position.y = -0.36;
     anca.add(ginocchio);
-    const stinco = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.3, 4, 8), pelo);
+    const stinco = new THREE.Mesh(new THREE.CapsuleGeometry(0.068, 0.3, 6, 10), pelo);
     stinco.position.y = -0.16;
     stinco.castShadow = true;
     ginocchio.add(stinco);
+    const zocco = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.1, 12), zoccolo);
+    zocco.position.y = -0.3;
+    zocco.castShadow = true;
+    ginocchio.add(zocco);
     return { anca, ginocchio };
   }
   const zAntSx = zampa(-1, -1), zAntDx = zampa(1, -1);
@@ -484,8 +547,8 @@ function creaCavallo(colore){
   return radice;
 }
 
-const cavalloP = creaCavallo(0x2fc6e2);
-const cavalloO = creaCavallo(0xef5a48);
+const cavalloP = creaCavallo(0x2fc6e2, { corpo: 0x9c6b3e, criniera: 0x2e1c0e, muso: 0x5e3a20 }); /* baio, criniera scura */
+const cavalloO = creaCavallo(0xef5a48, { corpo: 0xc77b3b, criniera: 0xe8cf9a, muso: 0x9a5a2c }); /* sauro, criniera biondo-lino */
 cavalloP.position.set(CORSIA_P_X + curvaX(START_Z), 0, START_Z);
 cavalloO.position.set(CORSIA_O_X + curvaX(START_Z), 0, START_Z);
 scena.add(cavalloP, cavalloO);

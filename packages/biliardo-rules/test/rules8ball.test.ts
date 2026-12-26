@@ -51,18 +51,18 @@ test("spacco: legale con una palla imbucata -> resta aperto, continua lo spaccat
   assert.ok(hasEvent(events, "continue"));
 });
 
-test("spacco: legale con >=4 palline a sponda, nessuna imbucata -> passa il turno", () => {
+test("spacco: legale con >=1 pallina a sponda, nessuna imbucata -> passa il turno", () => {
   const g = createClassicGame({ breaker: 0 });
-  const { state } = applyShot(g, { firstContact: 1, pocketed: [], ballsToRailCount: 4, railAfterContact: true });
+  const { state } = applyShot(g, { firstContact: 1, pocketed: [], ballsToRailCount: 1, railAfterContact: true });
   assert.equal(state.phase, "open");
   assert.equal(state.currentPlayer, 1, "nessuna imbucata: turno all'altro");
   assert.equal(state.ballInHand, false);
   assert.equal(state.lastFouls.length, 0);
 });
 
-test("spacco: illegale (nulla imbucato, meno di 4 a sponda) -> fallo + ball-in-hand", () => {
+test("spacco: illegale (nulla imbucato, nessuna pallina a sponda) -> fallo + ball-in-hand", () => {
   const g = createClassicGame({ breaker: 0 });
-  const { state, events } = applyShot(g, { firstContact: 1, pocketed: [], ballsToRailCount: 2, railAfterContact: true });
+  const { state, events } = applyShot(g, { firstContact: 1, pocketed: [], ballsToRailCount: 0, railAfterContact: false });
   assert.ok(state.lastFouls.includes("illegal-break"));
   assert.equal(state.currentPlayer, 1);
   assert.equal(state.ballInHand, true);
