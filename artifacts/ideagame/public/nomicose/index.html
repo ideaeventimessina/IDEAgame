@@ -107,6 +107,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .slot.home{position:absolute;right:0;top:8px;width:36%;aspect-ratio:1}
 .slot.big{height:min(84vw,46vh);margin-top:4vh}
 .slot.turn{height:min(40vw,22vh)}
+@media (max-height:640px){.slot.turn{height:7vh}}   /* telefoni bassi: tutto in una schermata */
 .slot.mini{height:86px;width:86px;align-self:flex-end;margin-bottom:-70px}
 .rel{position:relative}
 
@@ -145,6 +146,20 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .r{display:grid;grid-template-columns:14px minmax(0,5.5em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-top:2px solid var(--ink);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;color:inherit;text-align:left}
 .sheet h3 + .r{border-top:0}
 button.r{cursor:pointer} button.r:active{background:var(--paper)}
+.cosa{display:block;width:100%;border:0;background:var(--paper);color:var(--ink);font:800 13px var(--f-body);text-align:right;text-decoration:underline;text-underline-offset:3px;padding:8px 12px;cursor:pointer}
+.sol{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px;border-top:2px solid var(--ink);background:var(--paper)}
+.sol span{font-weight:900;font-size:13px;width:100%}
+.sol button{border:2px solid var(--ink);border-radius:var(--r-pill);background:var(--green);color:var(--ink);font:800 14px var(--f-body);padding:6px 12px;text-transform:capitalize;cursor:pointer}
+.suggerito{font-weight:800;font-size:13px;text-align:center}
+#scheda{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(21,18,15,.6)}
+#scheda[hidden]{display:none}
+#scheda .foglio{width:min(100%,420px);max-height:100%;display:flex;flex-direction:column;gap:10px;background:var(--white);border:var(--stroke) solid var(--ink);border-radius:var(--r-m);box-shadow:var(--drop) var(--drop) 0 var(--ink);padding:16px}
+#scheda h3{font-family:var(--f-display);font-weight:400;font-size:32px;letter-spacing:.03em;line-height:1;overflow-wrap:anywhere}
+#scheda .breve{font-weight:900;font-size:14px}
+#scheda .testo{font-size:15px;overflow-y:auto;min-height:0}
+#scheda a{color:var(--ink);font-weight:900}
+#scheda small{font-size:11px;opacity:.7}
+#scheda button{border:3px solid var(--ink);border-radius:var(--r-pill);background:var(--yellow);color:var(--ink);font:900 16px var(--f-body);padding:10px;cursor:pointer}
 .r i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}
 .r b{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .r .w{font-weight:900;text-transform:uppercase;overflow-wrap:anywhere}
@@ -258,7 +273,7 @@ colori:"rosso,blu,giallo,verde,arancione,arancio,viola,rosa,nero,bianco,grigio,m
 sport:"calcio,calcetto,calcio a cinque,basket,pallacanestro,pallavolo,volley,beach volley,beach soccer,beach tennis,tennis,ping pong,tennistavolo,tennis tavolo,padel,paddle,badminton,volano,squash,nuoto,tuffi,pallanuoto,nuoto sincronizzato,canottaggio,canoa,kayak,vela,surf,windsurf,kitesurf,sci,sci nautico,sci di fondo,sci alpino,sci alpinismo,scialpinismo,snowboard,slittino,bob,skeleton,pattinaggio,pattinaggio artistico,pattinaggio a rotelle,hockey,hockey su prato,hockey su ghiaccio,curling,biathlon,atletica,atletica leggera,maratona,corsa,corsa campestre,salto in alto,salto in lungo,salto triplo,salto con l'asta,lancio del disco,lancio del giavellotto,lancio del peso,lancio del martello,getto del peso,decathlon,eptathlon,triathlon,duathlon,pentathlon,ciclismo,ciclocross,mountain bike,bmx,ginnastica,ginnastica artistica,ginnastica ritmica,trampolino,trampolino elastico,danza,danza sportiva,scherma,fioretto,spada,sciabola,pugilato,boxe,lotta,lotta libera,lotta greco romana,judo,karate,taekwondo,kickboxing,kung fu,aikido,jujitsu,ju jitsu,jiu jitsu,sumo,mma,arti marziali,wrestling,sollevamento pesi,pesistica,body building,bodybuilding,culturismo,crossfit,fitness,arrampicata,alpinismo,escursionismo,trekking,equitazione,ippica,polo,golf,minigolf,footgolf,bowling,bocce,biliardo,freccette,tiro con l'arco,tiro a segno,tiro a volo,tiro,rugby,football,football americano,baseball,softball,cricket,lacrosse,pallamano,handball,dodgeball,palla prigioniera,futsal,formula uno,automobilismo,motociclismo,motocross,rally,karting,go kart,skateboard,parkour,paracadutismo,parapendio,deltaplano,immersione,immersioni,apnea,subacquea,pesca,pesca sportiva,pesca subacquea,caccia,orienteering,orientamento,scacchi,dama,braccio di ferro,tiro alla fune,rafting,canyoning,torrentismo,snorkeling,yoga,pilates,aerobica,acquagym,zumba,nordic walking,marcia,staffetta,ostacoli,corsa a ostacoli,mezzofondo,fondo,giavellotto,tamburello,palla tamburello,pallapugno,pelota,ultimate,ultimate frisbee,frisbee,cheerleading,twirling,hockey a rotelle,slalom,discesa libera,salto con gli sci,combinata nordica,freestyle,short track,enduro,trial,speedway,motonautica,dragon boat,wakeboard,bodyboard,tchoukball,floorball,netball,pickleball,softair,paintball,dressage,rodeo,volteggio,acrobatica,calcio balilla,biliardino,podismo,jogging,running,spinning,step,nuoto pinnato,salvamento,savate,muay thai,capoeira,krav maga,kendo,sambo,tai chi,wushu,hurling,calcio gaelico,torball,subbuteo,idrospeed,free climbing,bouldering,unihockey,volo a vela,aliante,equitazione,endurance,eptathlon,esports,ippoterapia,ippica,immersione subacquea,inseguimento,velocità,velocismo,vogatore,voga,remo,regata,nuoto libero,dorso,rana,delfino,stile libero,sincro,tuffo,ginnastica aerobica,parallele,sbarra,anelli,corpo libero,trave,pattinaggio di velocità,pattinaggio su ghiaccio,sollevamento,powerlifting,strongman,arrampicata sportiva,alpinismo,sci di velocità,telemark,slittino,bob a due,bob a quattro,tiro a piattello,tiro al piattello,carabina,pistola,arco,balestra,equitazione,salto ostacoli,completo,galoppo,trotto,palio,canoa polo,rafting,sup,surf da onda,vela,windsurf,motociclismo,motomondiale,superbike,formula 1,kart,drifting,ciclismo su pista,ciclismo su strada,downhill,triathlon,ironman,ultramaratona,trail,trail running,skyrunning,marcia nordica,camminata,pallone,palla,pallone elastico,palla base,palla ovale,pattinaggio,pentathlon moderno",
 emozioni:"amore,affetto,allegria,ammirazione,angoscia,ansia,apatia,apprensione,attrazione,avversione,amarezza,agitazione,appagamento,beatitudine,benessere,calma,collera,commozione,compassione,contentezza,coraggio,curiosità,colpa,confusione,delusione,depressione,desiderio,diffidenza,disagio,disgusto,disperazione,disprezzo,divertimento,dolore,dispiacere,dubbio,eccitazione,empatia,entusiasmo,esaltazione,euforia,estasi,esasperazione,felicità,fiducia,frustrazione,furia,furore,fierezza,fastidio,gelosia,gioia,gratitudine,gaiezza,imbarazzo,impazienza,indignazione,infelicità,inquietudine,insicurezza,invidia,ira,irritazione,incertezza,indifferenza,insofferenza,interesse,ilarità,letizia,malinconia,meraviglia,mestizia,malumore,noia,nostalgia,nervosismo,odio,orgoglio,orrore,ostilità,ottimismo,panico,passione,paura,pena,pentimento,piacere,pietà,preoccupazione,pessimismo,pace,rabbia,rammarico,rancore,rassegnazione,rimorso,rimpianto,risentimento,ribrezzo,repulsione,sconforto,serenità,sgomento,smarrimento,soddisfazione,sofferenza,solitudine,sollievo,sorpresa,speranza,spavento,stupore,sdegno,simpatia,soggezione,stress,sconcerto,tenerezza,tensione,terrore,timidezza,timore,tranquillità,tristezza,turbamento,tedio,trepidazione,umiliazione,vergogna,antipatia,astio,affanno,allarme,avvilimento,batticuore,dolcezza,emozione,esultanza,giubilo,gaudio,godimento,incanto,incredulità,livore,oppressione,perplessità,raccapriccio,schifo,scoramento,sbigottimento,sbalordimento,struggimento,tormento,uggia,venerazione,vuoto,devozione,disincanto,disillusione,diletto,esitazione,eccitamento,fervore,fobia,gioiosità,gradimento,invaghimento,innamoramento,isteria,impotenza,inadeguatezza,lietezza,leggerezza,magone,ossessione,paranoia,quiete,stima,sicurezza,sfiducia,scontento,scontentezza,trasporto,umiltà,euforia,nausea,stizza,sospetto,smania,sbigottimento,sentimento,strazio,sconsolatezza,rilassatezza,rilassamento,risentimento,ripugnanza,rivalsa,vendetta,voglia,vanità,brama,bramosia,cupidigia,avidità,lussuria,accidia,superbia,gola,amicizia,affezione,attaccamento,adorazione,ardore,abbandono,abbattimento,afflizione,accoramento,baldanza,buonumore,cordoglio,contrizione,costernazione,cruccio,commiserazione,desolazione,dedizione,dispetto,disappunto,ebbrezza,estraneità,esuberanza,frenesia,fremito,foga,grinta,ingordigia,impeto,indolenza,irrequietezza,languore,lutto,mitezza,mortificazione,nevrosi,nervosismo,orgasmo,onta,patema,pathos,piacevolezza,pudore,premura,rapimento,ritrosia,rispetto,sazietà,scetticismo,spensieratezza,spossatezza,stanchezza,sudditanza,tepore,titubanza,tremore,trionfo,urgenza,veemenza,vitalità,zelo",
 abbigliamento:"abito,accappatoio,anfibi,autoreggenti,ballerine,bandana,basco,bavaglino,bermuda,berretto,bikini,blazer,blusa,body,bolero,bombetta,bomber,borsa,borsetta,boxer,bretelle,bustino,caftano,calza,calze,calzettoni,calzini,calzino,calzoni,camice,camicetta,camicia,camicia da notte,canotta,canottiera,cappellino,cappello,cappotto,cappuccio,cardigan,casacca,cerchietto,ciabatta,ciabatte,cilindro,cinta,cintura,colbacco,collant,completo,coppola,coprispalle,corsetto,costume,costume da bagno,cravatta,cuffia,culotte,decolleté,divisa,dolcevita,doppiopetto,eskimo,espadrillas,farfallino,fascia,fazzoletto,felpa,foulard,frac,fuseaux,gambaletti,ghette,giacca,giaccone,giarrettiera,gilet,giubbino,giubbotto,golf,gonna,gonnellina,grembiule,guaina,guanti,guanto,impermeabile,infradito,jeans,kilt,kimono,k way,kway,leggings,lupetto,maglia,maglietta,maglione,manopole,mantella,mantello,marsupio,minigonna,mocassini,mocassino,montgomery,mutande,mutandine,occhiali,occhiali da sole,pagliaccetto,pantalone,pantaloncini,pantaloni,pantofola,pantofole,papillon,paraorecchie,pareo,parigine,parka,passamontagna,pelliccia,perizoma,pigiama,piumino,pochette,polo,poncho,pullover,reggiseno,salopette,sandali,sandalo,sari,scaldamuscoli,scarpa,scarpe,scarpone,scarponi,scialle,sciarpa,shorts,slip,smoking,sneakers,sottoveste,soprabito,stivale,stivaletti,stivali,stola,tailleur,tight,toga,tonaca,top,trench,tunica,turbante,tuta,tutina,tutù,t shirt,uniforme,velo,veletta,vestaglia,vestito,zaino,zeppe,zoccoli,zoccolo,zuava,gonna pantalone,giacca a vento,scarpe da ginnastica,tacchi,tacco,stringhe,lacci,mantellina,scamiciato,prendisole,copricostume,canadese,tuta da sci,muta,salvagente,cuffia da bagno,ombrello,orologio,collana,bracciale,braccialetto,anello,orecchini,orecchino,spilla,gemelli,fermacravatta,fibbia,nastro,fiocco,elastico,molletta,spallina,bottone,colletto,polsino,tasca,manica,orlo,risvolto,cerniera,zip,imbottitura,fodera,reggicalze,redingote,negligé,nappina,ugg,uose",
-marche:"adidas,apple,amazon,audi,alfa romeo,armani,algida,alitalia,aprilia,asus,acer,american express,agip,aperol,averna,amadori,alpitour,autogrill,aia,arena,asics,avon,axe,ariston,artemide,alessi,abarth,aston martin,airbnb,android,adobe,ace,aquafresh,auchan,aldi,barilla,bmw,benetton,bulgari,bialetti,balocco,bauli,buitoni,bic,beretta,bosch,bugatti,bentley,burger king,brembo,bottega veneta,bata,breil,borotalco,bticino,bayer,booking,bridgestone,burberry,bershka,brioschi,bonduelle,beghelli,barbie,coca cola,chanel,carrefour,coop,conad,campari,cirio,citroen,canon,casio,calzedonia,carpisa,chicco,colgate,converse,cartier,chiquita,crodino,cynar,costa crociere,clementoni,caffarel,calvin klein,champion,chevrolet,chrysler,crai,coin,crocs,corona,ceres,cameo,citterio,colussi,compaq,disney,diesel,dolce e gabbana,dolce gabbana,ducati,dior,danone,dash,dove,durex,dacia,dell,decathlon,duracell,de cecco,delonghi,de longhi,diadora,divella,dixan,dreher,dyson,dunlop,deliveroo,dazn,despar,dhl,discovery,esselunga,enel,eni,esso,ebay,estathe,emporio armani,eurospin,expert,euronics,energizer,electrolux,epson,ellesse,eastpak,easyjet,edison,eminflex,erg,elah,emirates,ericsson,ferrari,fiat,ferrero,fanta,facebook,fendi,findus,fila,ford,foppapedretti,folletto,fastweb,ferrarelle,felce azzurra,fiorucci,fabbri,freddy,fujifilm,fisher price,ferragamo,flixbus,fedex,fineco,gucci,google,galbani,giochi preziosi,granarolo,geox,gillette,garnier,guess,gatorade,generali,giorgio armani,grom,golia,gabetti,garmin,gopro,goodyear,glovo,gmail,guzzini,gancia,garofalo,gardaland,honda,hyundai,haribo,heineken,hp,huawei,h m,hm,hugo boss,hermes,hasbro,heinz,hilton,hello kitty,harley davidson,hoover,hublot,hogan,havaianas,hot wheels,huggies,ikea,illy,instagram,intimissimi,iveco,intel,ibm,intesa sanpaolo,iliad,invicta,ichnusa,italo,imetec,indesit,ignis,ip,infasil,inglesina,intersport,iphone,ipad,jeep,jaguar,john deere,kinder,kellogg s,kelloggs,kia,kappa,kodak,kenwood,lamborghini,lavazza,lego,levissima,lancia,lacoste,lidl,loacker,louis vuitton,levi s,levis,lg,lenovo,luxottica,liu jo,lotto,lines,lysoform,lindt,lete,land rover,lexus,linkedin,lufthansa,lottomatica,la perla,lancome,l oreal,loreal,labello,lipton,lurpak,leerdammer,leroy merlin,lush,mulino bianco,mercedes,mcdonald s,mcdonalds,mc donald,mc donalds,maserati,motta,martini,microsoft,moncler,mutti,mediaset,mediaworld,mondadori,muller,mapei,max mara,missoni,moschino,mattel,michelin,mini,mitsubishi,mazda,motorola,moto guzzi,mv agusta,monini,melinda,milka,mentos,mars,m m s,maybelline,mastercard,mediolanum,moleskine,montblanc,marvel,mtv,messenger,meta,melegatti,maina,misura,molinari,montenegro,moretti,menabrea,manfrotto,nutella,nike,nestle,netflix,nintendo,nokia,nissan,nivea,nescafe,nespresso,nastro azzurro,napapijri,north face,new balance,nikon,nvidia,nesquik,negroni,novi,nonno nanni,natuzzi,nexi,omega,opel,oreo,orogel,oral b,oviesse,ovs,original marines,oro saiwa,olivetti,oppo,omnitel,orasi,oakley,oysho,prada,pirelli,piaggio,peroni,pepsi,perugina,parmalat,pampers,panasonic,pandora,philips,playstation,playmobil,pringles,puma,peugeot,porsche,poste italiane,pavesi,pam,penny,paypal,pinterest,pixar,polaroid,pupa,pantene,palmolive,perlana,plasmon,pernigotti,paluani,poltronesofa,poltrona frau,piquadro,pinko,patrizia pepe,philadelphia,powerade,primark,pull and bear,ponti,pomi,quechua,qatar airways,quaker,q8,quiksilver,ray ban,rayban,rai,renault,rolex,rana,rio mare,red bull,reebok,ryanair,rinascente,replay,robe di kappa,rovagnati,riso scotti,riso gallo,rummo,rocchetta,ricola,ringo,rolls royce,range rover,revlon,rimmel,ralph lauren,rimowa,samsung,sony,sky,spotify,starbucks,swatch,superga,sisley,stefanel,sammontana,san pellegrino,san benedetto,saiwa,star,simmenthal,sperlari,scavolini,smeg,seat,skoda,suzuki,subaru,smart,shell,sisal,snai,samsonite,swarovski,sephora,shein,salewa,speedo,sector,scottex,swiffer,svelto,scotch,sacla,santal,schweppes,sprite,seven up,skype,snapchat,siemens,sharp,sandisk,saeco,sorgenia,tim,tesla,toyota,twitter,tiktok,telegram,tod s,tods,tezenis,trussardi,tiffany,tissot,timberland,tommy hilfiger,tic tac,toblerone,twix,tuc,tavernello,trenitalia,trony,tempo,tampax,tena,tupperware,technogym,thun,tre marie,tassoni,triumph,tiscali,total,telepass,tripadvisor,twitch,the north face,unicredit,unieuro,uliveto,uber,umbro,under armour,uniqlo,upim,ups,unipol,ubisoft,vespa,volkswagen,versace,valentino,vodafone,volvo,visa,vans,vileda,vitasnella,valfrutta,valsoia,venchi,vigorsol,vidal,vichy,victoria s secret,vivident,voiello,vape,viakal,vim,vallelata,vecchia romagna,vueling,vinted,verisure,whatsapp,wind,walt disney,xiaomi,xbox,yamaha,youtube,yves saint laurent,zara,zuegg,zalando,zanussi,zoom,zippo,zegna,zucchi,zurich,ziguli,zymil,zoppas,zenith,abercrombie,acqua di parma,acqua panna,aeg,aermacchi,agnesi,air france,air jordan,alce nero,alcatel,alcott,alpina,alpinestars,amaro del capo,amaro lucano,american airlines,amica chips,anker,antinori,aquafan,arcaplanet,arnoldo mondadori,artsana,asahi,asiago,astra,atala,atari,autobianchi,avis,axa,bacardi,baci perugina,baileys,balenciaga,ballantines,bally,banca intesa,banca sella,banco bpm,bang olufsen,barbour,barclays,bburago,beck s,becks,benelli,bennet,berloni,bertolli,beta,bianchi,biotherm,birkenstock,birra moretti,blackberry,blaupunkt,blockbuster,blumarine,bnl,boeing,bofrost,bompiani,borbone,bormioli,borsalino,bose,bottega verde,boxeur des rues,bper,braun,breitling,brico,brooks,brunello cucinelli,brums,bud,budweiser,buffetti,buondi,burago,byblos,cacharel,cadbury,cadillac,caffe borbone,caffe vergnano,cagiva,calippo,camel,campagnolo,campbell,candy,cannondale,canali,candia,capri sun,carapelli,carlsberg,carpano,carrera,cartoon network,casa modena,caterpillar,cavalli,celio,cerruti,chanteclair,chupa chups,church s,cif,cinzano,cisalfa,cisco,citizen,clarks,clinique,club med,coccinelle,coccolino,colmar,columbia,comix,compass,continental,cornetto,corriere della sera,corsair,costa,crodo,cupra,cuki,daihatsu,daikin,dainese,dalani,danacol,daygum,de agostini,deagostini,de fonseca,delta,denim,desigual,deutsche bank,dimmidisi,diners,divani e divani,dkny,dodge,dolomite,dompe,doria,dr martens,dsquared,dufour,duplo,ea sports,edilkamin,einaudi,el charro,elica,elle,engie,enervit,erreà,errea,esprit,estee lauder,etihad,etro,eurobet,europcar,eurosport,everlast,evian,expedia,faber castell,facis,falconeri,famila,fassa bortolo,fay,feltrinelli,fernet branca,ferrino,fiesta,fini,fissler,fissan,fitbit,flos,focus,fonzies,fornarina,fox,franke,fratelli rossetti,freccia rossa,frecciarossa,frette,friskies,fruttolo,fuji,furla,galatine,galaxy,galak,gamestop,gant,gap,garelli,gas,gattinoni,gazzetta dello sport,geberit,general electric,general motors,geomag,gewiss,ghirardelli,gianfranco ferre,gilera,gioseppo,giotto,givenchy,glen grant,golden lady,goldenpoint,gorenje,grana padano,grand soleil,gran turismo,grissin bon,grohe,guaber,guinness,gulf,haier,haagen dazs,hamilton,hankook,harmont blaine,hawaiian tropics,head,henkel,herbalife,hertz,hisense,hitachi,hollister,honeywell,hotpoint,hummer,husqvarna,iberia,iceberg,ideal standard,imperial,infiniti,infostrada,ing,intermarche,invernizzi,iris ceramica,isuzu,italgas,italdesign,jacuzzi,jägermeister,jagermeister,jack daniel s,jack daniels,johnson,john frieda,jvc,karcher,kawasaki,kenzo,kfc,kiko,kimbo,kinder bueno,kit kat,kitkat,kleenex,knorr,ktm,la gazzetta,la molisana,la rinascente,la sportiva,lagostina,lancaster,latteria soresina,lattebusche,laura biagiotti,lauretana,le coq sportif,leffe,legnano,lenor,levi,lexmark,liabel,lierac,limoni,listerine,logitech,loison,longines,lonsdale,loro piana,lotus,lovable,lube,lucano,lumberjack,luxardo,mac,magnum,maggi,magneti marelli,maico,majorette,malaguti,malizia,mandarina duck,mango,manitoba,marazzi,marcolin,marella,marina rinaldi,marlboro,marshall,martini rossi,marzotto,massimo dutti,mastro lindo,matchbox,maxibon,max factor,mazzetti,meccano,melitta,meliconi,mellin,menarini,mercatone uno,merit,metro,micro machines,miele,milan,milupa,mini cooper,minolta,mirato,miroglio,miu miu,mizuno,momo,mon cheri,monge,monte dei paschi,morato,morellato,motul,msc,my little pony,naj oleari,nannini,national geographic,nec,neff,nerf,newport,nilfisk,nobili,nolan,nordica,norton,novotel,nuncas,nuvenia,oasis,off white,oki,olaz,old spice,old wild west,olympus,omino bianco,omsa,onitsuka,optimus,orangina,oregon,orzo bimbo,oscar mondadori,osram,ottica avanzi,oxford,pagani,pal zileri,palmera,pan di stelle,panini,parah,parmacotto,parmareggio,parker,pastiglie leone,patagonia,pavesini,pedigree,pelikan,pellini,penny market,pentax,pepe jeans,perfetti,pernod,pfizer,philip morris,phonola,piazza italia,pic,piccolini,pilot,pinarello,pioneer,pittarello,pizza hut,playboy,pocket coffee,polaretti,polase,polo ralph lauren,pompea,pontiac,popeyes,postal market,prenatal,procter gamble,profumerie douglas,pril,primigi,prosciutto di parma,proraso,prozis,pulsar,punto blanco,purina,quattro salti in padella,quixa,qvc,rado,raffaello,rainbow,ravensburger,rcs,real madrid,recaro,red valentino,remington,rexona,riello,rifle,rigoni di asiago,rimadesio,ritter sport,roadhouse,roberto cavalli,rocher,rodeo drive,rolling stone,roncadin,roncato,rossignol,rothmans,rowenta,royal canin,rustichella,ruffino,saab,sagem,saila,saint laurent,salomon,salvatore ferragamo,sambuca molinari,san carlo,san crispino,sanbitter,sandro ferrone,sant anna,santa lucia,sanyo,sapori,sara assicurazioni,sasch,saucony,schar,schwarzkopf,scout,sebago,seiko,selex,sennheiser,sergio tacchini,seven,shimano,silvian heach,simac,sinclair,singer,sixt,ski doo,skechers,slazenger,smemoranda,smith,snaidero,snickers,sofidel,sogni d oro,sonia rykiel,sorrisi e canzoni,spalding,sparco,spontex,sprayground,stabilo,stanhome,stella artois,stone island,stroili,subito,subway,sunsilk,superenalotto,supradyn,sutter,swisscom,tag heuer,tamoil,tantum verde,tassimo,tata,tchibo,teddy,tefal,telefunken,tele2,tempur,tenderly,tennent s,tennents,tesco,testanera,the body shop,thermomix,tigota,tigotà,timex,tirrenia,tommy,toni guy,topolino,toshiba,touring club,trenord,trivago,trollbeads,tronky,trudi,tudor,tuodi,turkish airlines,twinings,ubi banca,uci cinemas,ugg,uhu,ulysse nardin,unes,unilever,unipolsai,united colors of benetton,urban outfitters,vagisil,valleverde,valtur,vaporella,veet,velux,venus,veralab,vertu,victorinox,viennetta,vigorelli,villa massa,vimar,virgin,vitakraft,vivienne westwood,vodka absolut,voltaren,vorwerk,vuitton,zanichelli,zanotta,zara home,zenit,zeus,zignago,zuccari,juventus,inter,lazio,fiorentina,atalanta,sampdoria,genoa,udinese,sassuolo,bayern,chelsea,arsenal,ajax,benfica,psg,tottenham"
+marche:"adidas,apple,amazon,audi,alfa romeo,armani,algida,alitalia,aprilia,asus,acer,american express,agip,aperol,averna,amadori,alpitour,autogrill,aia,arena,asics,avon,axe,ariston,artemide,alessi,abarth,aston martin,airbnb,android,adobe,ace,aquafresh,auchan,aldi,barilla,bmw,benetton,bulgari,bialetti,balocco,bauli,buitoni,bic,beretta,bosch,bugatti,bentley,burger king,brembo,bottega veneta,bata,breil,borotalco,bticino,bayer,booking,bridgestone,burberry,bershka,brioschi,bonduelle,beghelli,barbie,coca cola,chanel,carrefour,coop,conad,campari,cirio,citroen,canon,casio,calzedonia,carpisa,chicco,colgate,converse,cartier,chiquita,crodino,cynar,costa crociere,clementoni,caffarel,calvin klein,champion,chevrolet,chrysler,crai,coin,crocs,corona,ceres,cameo,citterio,colussi,compaq,disney,diesel,dolce e gabbana,dolce gabbana,ducati,dior,danone,dash,dove,durex,dacia,dell,decathlon,duracell,de cecco,delonghi,de longhi,diadora,divella,dixan,dreher,dyson,dunlop,deliveroo,dazn,despar,dhl,discovery,esselunga,enel,eni,esso,ebay,estathe,emporio armani,eurospin,expert,euronics,energizer,electrolux,epson,ellesse,eastpak,easyjet,edison,eminflex,erg,elah,emirates,ericsson,ferrari,fiat,ferrero,fanta,facebook,fendi,findus,fila,ford,foppapedretti,folletto,fastweb,ferrarelle,felce azzurra,fiorucci,fabbri,freddy,fujifilm,fisher price,ferragamo,flixbus,fedex,fineco,gucci,google,galbani,giochi preziosi,granarolo,geox,gillette,garnier,guess,gatorade,generali,giorgio armani,grom,golia,gabetti,garmin,gopro,goodyear,glovo,gmail,guzzini,gancia,garofalo,gardaland,honda,hyundai,haribo,heineken,hp,huawei,h m,hm,hugo boss,hermes,hasbro,heinz,hilton,hello kitty,harley davidson,hoover,hublot,hogan,havaianas,hot wheels,huggies,ikea,illy,instagram,intimissimi,iveco,intel,ibm,intesa sanpaolo,iliad,invicta,ichnusa,italo,imetec,indesit,ignis,ip,infasil,inglesina,intersport,iphone,ipad,jeep,jaguar,john deere,kinder,kellogg s,kelloggs,kia,kappa,kodak,kenwood,lamborghini,lavazza,lego,levissima,lancia,lacoste,lidl,loacker,louis vuitton,levi s,levis,lg,lenovo,luxottica,liu jo,lotto,lines,lysoform,lindt,lete,land rover,lexus,linkedin,lufthansa,lottomatica,la perla,lancome,l oreal,loreal,labello,lipton,lurpak,leerdammer,leroy merlin,lush,mulino bianco,mercedes,mcdonald s,mcdonalds,mc donald,mc donalds,maserati,motta,martini,microsoft,moncler,mutti,mediaset,mediaworld,mondadori,muller,mapei,max mara,missoni,moschino,mattel,michelin,mini,mitsubishi,mazda,motorola,moto guzzi,mv agusta,monini,melinda,milka,mentos,mars,m m s,maybelline,mastercard,mediolanum,moleskine,montblanc,marvel,mtv,messenger,meta,melegatti,maina,misura,molinari,montenegro,moretti,menabrea,manfrotto,nutella,nike,nestle,netflix,nintendo,nokia,nissan,nivea,nescafe,nespresso,nastro azzurro,napapijri,north face,new balance,nikon,nvidia,nesquik,negroni,novi,nonno nanni,natuzzi,nexi,omega,opel,oreo,orogel,oral b,oviesse,ovs,original marines,oro saiwa,olivetti,oppo,omnitel,orasi,oakley,oysho,prada,pirelli,piaggio,peroni,pepsi,perugina,parmalat,pampers,panasonic,pandora,philips,playstation,playmobil,pringles,puma,peugeot,porsche,poste italiane,pavesi,pam,penny,paypal,pinterest,pixar,polaroid,pupa,pantene,palmolive,perlana,plasmon,pernigotti,paluani,poltronesofa,poltrona frau,piquadro,pinko,patrizia pepe,philadelphia,powerade,primark,pull and bear,ponti,pomi,quechua,qatar airways,quaker,q8,quiksilver,ray ban,rayban,rai,renault,rolex,rana,rio mare,red bull,reebok,ryanair,rinascente,replay,robe di kappa,rovagnati,riso scotti,riso gallo,rummo,rocchetta,ricola,ringo,rolls royce,range rover,revlon,rimmel,ralph lauren,rimowa,samsung,sony,sky,spotify,starbucks,swatch,superga,sisley,stefanel,sammontana,san pellegrino,san benedetto,saiwa,star,simmenthal,sperlari,scavolini,smeg,seat,skoda,suzuki,subaru,smart,shell,sisal,snai,samsonite,swarovski,sephora,shein,salewa,speedo,sector,scottex,swiffer,svelto,scotch,sacla,santal,schweppes,sprite,seven up,skype,snapchat,siemens,sharp,sandisk,saeco,sorgenia,tim,tesla,toyota,twitter,tiktok,telegram,tod s,tods,tezenis,trussardi,tiffany,tissot,timberland,tommy hilfiger,tic tac,toblerone,twix,tuc,tavernello,trenitalia,trony,tempo,tampax,tena,tupperware,technogym,thun,tre marie,tassoni,triumph,tiscali,total,telepass,tripadvisor,twitch,the north face,unicredit,unieuro,uliveto,uber,umbro,under armour,uniqlo,upim,ups,unipol,ubisoft,vespa,volkswagen,versace,valentino,vodafone,volvo,visa,vans,vileda,vitasnella,valfrutta,valsoia,venchi,vigorsol,vidal,vichy,victoria s secret,vivident,voiello,vape,viakal,vim,vallelata,vecchia romagna,vueling,vinted,verisure,whatsapp,wind,walt disney,xiaomi,xbox,yamaha,youtube,yves saint laurent,zara,zuegg,zalando,zanussi,zoom,zippo,zegna,zucchi,zurich,ziguli,zymil,zoppas,zenith,abercrombie,acqua di parma,acqua panna,aeg,aermacchi,agnesi,air france,air jordan,alce nero,alcatel,alcott,alpina,alpinestars,amaro del capo,amaro lucano,american airlines,amica chips,anker,antinori,aquafan,arcaplanet,arnoldo mondadori,artsana,asahi,asiago,astra,atala,atari,autobianchi,avis,axa,bacardi,baci perugina,baileys,balenciaga,ballantines,bally,banca intesa,banca sella,banco bpm,bang olufsen,barbour,barclays,bburago,beck s,becks,benelli,bennet,berloni,bertolli,beta,bianchi,biotherm,birkenstock,birra moretti,blackberry,blaupunkt,blockbuster,blumarine,bnl,boeing,bofrost,bompiani,borbone,bormioli,borsalino,bose,bottega verde,boxeur des rues,bper,braun,breitling,brico,brooks,brunello cucinelli,brums,bud,budweiser,buffetti,buondi,burago,byblos,cacharel,cadbury,cadillac,caffe borbone,caffe vergnano,cagiva,calippo,camel,campagnolo,campbell,candy,cannondale,canali,candia,capri sun,carapelli,carlsberg,carpano,carrera,cartoon network,casa modena,caterpillar,cavalli,celio,cerruti,chanteclair,chupa chups,church s,cif,cinzano,cisalfa,cisco,citizen,clarks,clinique,club med,coccinelle,coccolino,colmar,columbia,comix,compass,continental,cornetto,corriere della sera,corsair,costa,crodo,cupra,cuki,daihatsu,daikin,dainese,dalani,danacol,daygum,de agostini,deagostini,de fonseca,delta,denim,desigual,deutsche bank,dimmidisi,diners,divani e divani,dkny,dodge,dolomite,dompe,doria,dr martens,dsquared,dufour,duplo,ea sports,edilkamin,einaudi,el charro,elica,elle,engie,enervit,erreà,errea,esprit,estee lauder,etihad,etro,eurobet,europcar,eurosport,everlast,evian,expedia,faber castell,facis,falconeri,famila,fassa bortolo,fay,feltrinelli,fernet branca,ferrino,fiesta,fini,fissler,fissan,fitbit,flos,focus,fonzies,fornarina,fox,franke,fratelli rossetti,freccia rossa,frecciarossa,frette,friskies,fruttolo,fuji,furla,galatine,galaxy,galak,gamestop,gant,gap,garelli,gas,gattinoni,gazzetta dello sport,geberit,general electric,general motors,geomag,gewiss,ghirardelli,gianfranco ferre,gilera,gioseppo,giotto,givenchy,glen grant,golden lady,goldenpoint,gorenje,grana padano,grand soleil,gran turismo,grissin bon,grohe,guaber,guinness,gulf,haier,haagen dazs,hamilton,hankook,harmont blaine,hawaiian tropics,head,henkel,herbalife,hertz,hisense,hitachi,hollister,honeywell,hotpoint,hummer,husqvarna,iberia,iceberg,ideal standard,imperial,infiniti,infostrada,ing,intermarche,invernizzi,iris ceramica,isuzu,italgas,italdesign,jacuzzi,jägermeister,jagermeister,jack daniel s,jack daniels,johnson,john frieda,jvc,karcher,kawasaki,kenzo,kfc,kiko,kimbo,kinder bueno,kit kat,kitkat,kleenex,knorr,ktm,la gazzetta,la molisana,la rinascente,la sportiva,lagostina,lancaster,latteria soresina,lattebusche,laura biagiotti,lauretana,le coq sportif,leffe,legnano,lenor,levi,lexmark,liabel,lierac,limoni,listerine,logitech,loison,longines,lonsdale,loro piana,lotus,lovable,lube,lucano,lumberjack,luxardo,mac,magnum,maggi,magneti marelli,maico,majorette,malaguti,malizia,mandarina duck,mango,manitoba,marazzi,marcolin,marella,marina rinaldi,marlboro,marshall,martini rossi,marzotto,massimo dutti,mastro lindo,matchbox,maxibon,max factor,mazzetti,meccano,melitta,meliconi,mellin,menarini,mercatone uno,merit,metro,micro machines,miele,milan,milupa,mini cooper,minolta,mirato,miroglio,miu miu,mizuno,momo,mon cheri,monge,monte dei paschi,morato,morellato,motul,msc,my little pony,naj oleari,nannini,national geographic,nec,neff,nerf,newport,nilfisk,nobili,nolan,nordica,norton,novotel,nuncas,nuvenia,oasis,off white,oki,olaz,old spice,old wild west,olympus,omino bianco,omsa,onitsuka,optimus,orangina,oregon,orzo bimbo,oscar mondadori,osram,ottica avanzi,oxford,pagani,pal zileri,palmera,pan di stelle,panini,parah,parmacotto,parmareggio,parker,pastiglie leone,patagonia,pavesini,pedigree,pelikan,pellini,penny market,pentax,pepe jeans,perfetti,pernod,pfizer,philip morris,phonola,piazza italia,pic,piccolini,pilot,pinarello,pioneer,pittarello,pizza hut,playboy,pocket coffee,polaretti,polase,polo ralph lauren,pompea,pontiac,popeyes,postal market,prenatal,procter gamble,profumerie douglas,pril,primigi,prosciutto di parma,proraso,prozis,pulsar,punto blanco,purina,quattro salti in padella,quixa,qvc,rado,raffaello,rainbow,ravensburger,rcs,real madrid,recaro,red valentino,remington,rexona,riello,rifle,rigoni di asiago,rimadesio,ritter sport,roadhouse,roberto cavalli,rocher,rodeo drive,rolling stone,roncadin,roncato,rossignol,rothmans,rowenta,royal canin,rustichella,ruffino,saab,sagem,saila,saint laurent,salomon,salvatore ferragamo,sambuca molinari,san carlo,san crispino,sanbitter,sandro ferrone,sant anna,santa lucia,sanyo,sapori,sara assicurazioni,sasch,saucony,schar,schwarzkopf,scout,sebago,seiko,selex,sennheiser,sergio tacchini,seven,shimano,silvian heach,simac,sinclair,singer,sixt,ski doo,skechers,slazenger,smemoranda,smith,snaidero,snickers,sofidel,sogni d oro,sonia rykiel,sorrisi e canzoni,spalding,sparco,spontex,sprayground,stabilo,stanhome,stella artois,stone island,stroili,subito,subway,sunsilk,superenalotto,supradyn,sutter,swisscom,tag heuer,tamoil,tantum verde,tassimo,tata,tchibo,teddy,tefal,telefunken,tele2,tempur,tenderly,tennent s,tennents,tesco,testanera,the body shop,thermomix,tigota,tigotà,timex,tirrenia,tommy,toni guy,topolino,toshiba,touring club,trenord,trivago,trollbeads,tronky,trudi,tudor,tuodi,turkish airlines,twinings,ubi banca,uci cinemas,ugg,uhu,ulysse nardin,unes,unilever,unipolsai,united colors of benetton,urban outfitters,vagisil,valleverde,valtur,vaporella,veet,velux,venus,veralab,vertu,victorinox,viennetta,vigorelli,villa massa,vimar,virgin,vitakraft,vivienne westwood,vodka absolut,voltaren,vorwerk,vuitton,zanichelli,zanotta,zara home,zenit,zeus,zignago,zuccari,juventus,inter,lazio,fiorentina,atalanta,sampdoria,genoa,udinese,sassuolo,bayern,chelsea,arsenal,ajax,benfica,psg,tottenham,granoro,giovanni rana,scotti,curtiriso,flora,galbusera,gentilini,bistefani,alemagna,vergani,fraccaro,dal colle,brioss,smarties,bounty,maltesers,togo,ritz,cipster,lays,pata,doritos,halls,brooklyn,alpenliebe,rossana,fida,leone,matilde vicenzi,vicenzi,lazzaroni,amaretti,kellogg,cheerios,paneangeli,bertolini,mr day,roberto,giusto,nipiol,humana,motta gelati,toseroni,carte d or,ben jerry,eskigel,sanson,tonitto,centrale del latte,mila,vipiteno,sterzing,yomo,activia,fage,chobani,certosa,bel paese,kraft,sottilette,exquisa,auricchio,zanetti,mauri,igor,president,babybel,jocca,osella,prealpi,vismara,levoni,raspini,fileni,montana,manzotin,nostromo,as do mar,asdomar,mareblu,callipo,petti,de rica,santarosa,calve,hellmanns,biffi,develey,liebig,berio,farchioni,desantis,dante,sagra,oleificio zucchi,cuore,maya,vallé,gradina,rama,eridania,italia zuccheri,dietor,dietorella,rigoni,santa rosa,hero,sterilgarda,noberasco,marlene,del monte,dole,pink lady,sanpellegrino,vera,panna,santanna,lurisia,fiuggi,guizza,norda,recoaro,bitter campari,ramazzotti,fernet,branca,limoncetta,strega,disaronno,cointreau,grand marnier,kahlua,malibu,havana club,captain morgan,pampero,zacapa,absolut,smirnoff,grey goose,belvedere,skyy,keglevich,tanqueray,gordons,bombay,hendricks,beefeater,malfy,johnnie walker,chivas,jameson,glenfiddich,macallan,jim beam,four roses,hennessy,remy martin,martell,courvoisier,stock,nonino,poli,moet,moet chandon,veuve clicquot,dom perignon,krug,berlucchi,bellavista,ca del bosco,mionetto,valdo,ronco,frescobaldi,zonin,santa margherita,forst,poretti,tuborg,paulaner,franziskaner,warsteiner,monster,burn,energade,nestea,fuze tea,yoga,skipper,derby,oransoda,lemonsoda,pelmosoda,chinotto neri,cedrata tassoni,fever tree,segafredo,vergnano,splendid,hag,dolce gusto,caffe motta,mauro,quarta,danesi,hausbrandt,ottolina,bonomelli,infre,valverbe,domino s,dominos,la piadineria,rossopomodoro,alice pizza,spizzico,chef express,poke house,five guys,dunkin,krispy kreme,md,panorama,eurospar,interspar,iper,ipercoop,sigma,sisa,decò,tigros,il gigante,iperal,todis,dok,in s,prix,simply,sidis,conbipel,acqua e sapone,risparmio casa,happy casa,mondo convenienza,obi,bricocenter,brico io,bricoman,tecnomat,comet,maury s,pepco,action,tedi,kasanova,giunti,eataly,maxmara,twinset,elisabetta franchi,penny black,motivi,oltre,fiorella rubino,terranova,calliope,kiabi,stradivarius,asos,temu,yoox,wrangler,lee,fred perry,boss,michael kors,coach,the bridge,braccialini,o bag,obag,celine,loewe,marni,lanvin,supreme,cp company,woolrich,k way,peuterey,blauer,refrigiwear,australian,carhartt,dickies,hoka,golden goose,premiata,cafenoir,nero giardini,nerogiardini,igi co,scarpe e scarpe,primadonna,melluso,frau,yamamay,golden point,sloggi,wonderbra,playtex,infiore,ragno,idexe,mayoral,gocco,boboli,il gufo,monnalisa,brooks brothers,boggi,carlo pignatelli,pignatelli,boglioli,corneliani,lardini,isaia,kiton,brioni,cucinelli,herno,save the duck,ciesse,jansport,american tourister,delsey,persol,police,vogue,safilo,salmoiraghi vigano,nau,g shock,patek philippe,audemars piguet,iwc,panerai,festina,lorenz,philip watch,damiani,recarlo,pomellato,buccellati,brosway,nomination,kidult,luca barra,ops objects,marlu,unoaerre,chopard,fossil,daniel wellington,cluse,elvive,fructis,head shoulders,franck provost,wella,kerastase,biopoint,omia,clear,neutro roberts,roberts,paglieri,badedas,lux,fa,breeze,chilly,saugella,tantum,intima di karinzia,always,mustela,mentadent,az,sensodyne,elmex,oralb,meridol,parodontax,wilkinson,strep,deborah,collistar,wycon,essence,catrice,douglas,marionnaud,clarins,shiseido,la roche posay,avene,bionike,rilastil,somatoline,eucerin,cerave,aveeno,neutrogena,leocrema,glysolid,l erbolario,erbolario,yves rocher,rituals,kiehl s,paco rabanne,rabanne,azzaro,guerlain,creed,acqua di gio,chloe,narciso rodriguez,vernel,sole,ava,bio presto,biopresto,skip,persil,ariel,omo,vanish,napisan,amuchina,cillit bang,glassex,vetril,smac,anitra wc,wc net,domestos,finish,nelsen,sole piatti,fairy,calgon,pronto,emulsio,glade,air wick,airwick,ambi pur,raid,baygon,autan,off,regina,foxy,rotoloni regina,domopak,frio,scotch brite,arix,tonkita,leifheit,gimi,whirlpool,rex,beko,faber,foster,san giorgio,sangiorgio,moulinex,girmi,ariete,bimby,irobot,roomba,polti,vaporetto,bissell,severin,russell hobbs,kitchenaid,magimix,cecotec,klarstein,black decker,vaillant,junkers,beretta caldaie,immergas,baxi,ferroli,argo,olimpia splendid,aeternum,ballarini,barazzoni,tognana,richard ginori,villeroy boch,pasabahce,lekue,pyrex,snips,veneta cucine,stosa,febal,aran,chateau d ax,flou,dorelan,permaflex,falomo,kartell,foscarini,cassina,b b italia,molteni,calligaris,maisons du monde,vivo,realme,oneplus,honor,grundig,brionvega,mivar,sinudyne,tcl,nothing,pixel,windows,sega,activision,electronic arts,rockstar,konami,capcom,namco,roblox,minecraft,fortnite,steam,epic games,msi,fujitsu,amd,razer,brother,leica,dji,polar,suunto,amazfit,jbl,beats,harman kardon,sonos,technics,akai,aiwa,kingston,western digital,seagate,tp link,netgear,fritz,windtre,wind tre,ho mobile,kena,very mobile,postemobile,coopvoce,lycamobile,eolo,linkem,signal,reddit,discord,now tv,paramount,prime video,deezer,shazam,teams,yahoo,libero,virgilio,safari,chrome,firefox,opera,ios,linux,oracle,sap,dropbox,wetransfer,satispay,revolut,klarna,edreams,just eat,justeat,immobiliare,autoscout,aliexpress,etsy,openai,chatgpt,claude,alexa,siri,canale 5,italia 1,rete 4,la7,cielo,dmax,real time,boing,cartoonito,nickelodeon,warner,universal,dreamworks,mercedes benz,ds,genesis,ssangyong,ram,buick,gmc,lincoln,scania,man,daf,mclaren,mg,byd,geely,chery,omoda,jaecoo,great wall,dr,evo,lynk co,polestar,leapmotor,xpeng,nio,lada,mahindra,rivian,lucid,alpine,koenigsegg,de tomaso,innocenti,isotta fraschini,ape,laverda,fantic,italjet,motobecane,royal enfield,indian,kymco,sym,polaris,bottecchia,colnago,wilier,olmo,cinelli,de rosa,specialized,trek,giant,scott,merida,cube,lapierre,orbea,cervelo,brompton,nilox,enilive,api,totalenergies,repsol,beyfin,keropetrol,yokohama,firestone,kleber,nokian,sava,marangoni,marelli,castrol,mobil,selenia,liqui moly,arexons,norauto,midas,carglass,locauto,maggiore,agv,x lite,caberg,shoei,arai,hjc,spidi,tucano urbano,atomic,tecnica,dynastar,fischer,lange,dalbello,scarpa,aku,lowa,meindl,asolo,vibram,mammut,millet,dynafit,jack wolfskin,wilson,babolat,prince,yonex,molten,mikasa,select,macron,givova,legea,joma,hummel,mares,cressi,seac,domyos,bpm,credem,widiba,illimity,hype,bancoposta,postepay,maestro,amex,western union,allianz,cattolica,reale mutua,genertel,genialloyd,prima,verti,conte it,linear,eni plenitude,plenitude,a2a,hera,iren,acea,illumia,eon,snam,terna,wizz air,wizzair,volotea,ita airways,air one,meridiana,neos,klm,british airways,itabus,marino bus,moby,grimaldi,gnv,caronte,bartolini,brt,gls,sda,tnt,poste,inpost,francorosso,bravo,veratour,eden viaggi,mirabilandia,leolandia,gig,quercetti,sevi,peg perego,brevi,cam,bebe confort,maxi cosi,cybex,stokke,monopoly,risiko,editrice giochi,trivial pursuit,uno,dal negro,modiano,polistil,pokemon,staedtler,carioca,pritt,vinavil,attak,bostik,saratoga,pattex,post it,aurora,waterman,paper mate,tombow,pigna,favini,fabriano,maped,lyra,caran d ache,turtle,tachipirina,aspirina,moment,buscopan,maalox,enterogermina,dulcolax,fastum gel,lasonil,vicks,bisolvon,fluimucil,rinazina,actigrip,zerinol,efferalgan,brufen,nurofen,buscofen,citrosodina,biochetasi,gaviscon,multicentrum,massigen,be total,pesoforma,aboca,neo borocillina,benagol,iodosan,cerotto ansaplasto,ansaplast,hansaplast,control,akuel,clearblue,chesterfield,winston,lucky strike,diana,ms,iqos,glo,rizla,beta utensili,usag,makita,dewalt,hilti,stihl,einhell,valex,ryobi,metabo,milwaukee,festool,stanley,facom,kerakoll,weber,knauf,saint gobain,iris,florim,ideal,hansgrohe,paffoni,gessi,pozzi ginori,catalano,legrand,abb,schneider,varta,mellerware,new holland,same,landini,komatsu,fendt,claas,mcculloch,oleo mac,efco,gardena,claber,compo,quartirolo,quasar,hallmark,hamleys,hilfiger,htc,husky,hugo,hydrogen,universo sport,uvex,zerowatt,zewa,oreal,quadrifoglio,quattroruote,pasta zara,felicetti,la rustichella,benedetto cavalieri,poiatti,pallante,tamma,riscossa,pasta liguori,afeltra,mancini,verrigni,del verde,delverde,cocco,martelli,armando,il ceppo,avesani,voltan,surgital,italpizza,buitoni bella napoli,sofficini,capitan findus,frosta,pescanova,igloo,gran pavesi,abbracci,gocciole,tarallucci,macine,galletti,baiocchi,nascondini,campagnole,rigoli,cuor di mela,plumcake,girella,tegolino,yo yo,flauti,pan goccioli,kinder pingui,kinder sorpresa,ovetto kinder,delice,mikado,oro ciok,urra,fiordifrutta,nocciolata,pan di zenzero,di leo,fette biscottate,monviso,gluten free,balconi,freddi,bauli motta,cova,marchesi,cuneesi,streglio,majani,baratti e milano,amarelli,menozzi,condorelli,strega alberti,fiasconaro,di stefano,pariani,babbi,vicenzovo,mielizia,ambrosoli,apicoltura piana,rodolfi,annalisa,la torrente,ciao il pomodoro,valbona,neri,peperlizia,berni,condiriso,cuore di natura,d amico,coelsanus,robo,louit freres,orco,drogheria e alimentari,cannamela,ariosto,tec al,san martino,pane degli angeli,fecola,lievital,molino rossetto,molino spadoni,caputo,petra,antico molino,lo conte,barilla flour,conbio,ecor,naturasi,probios,germinal,isola bio,vitasoya,alpro,sojasun,kioene,garden gourmet,beyond meat,quorn,salumificio beretta,golfera,villani,fumagalli,clai,king s,kings,senfter,recla,moser,pedrazzoli,ibis,galloni,ferrarini,grandi salumifici,rigamonti,bervini,martelli salumi,veroni,leoncini,colverde,brazzale,gran moravia,ambrosi,trentingrana,soresina,mila latte,frascheri,latte tigullio,latte maremma,mukki,arborea,latte sole,zappalà,merano,latte trento,latterie vicentine,padania,granterre,biraghi,occelli,beppino occelli,cademartori,carozzi,arrigoni,igor gorgonzola,brunelli,central,pecorino pinna,fratelli pinna,sigillo,caseificio longo,delizia,sabelli,francia latticini,mandara,spinosa,santa lucia galbani,elvezia,emmi,entremont,bridel,boursin,kiri,la vache qui rit,mio,fiorello,linea osella,dalton,dalmazia,cantine riunite,caviro,cavit,mezzacorona,la vis,rotari,ferrari trento,franciacorta,cesarini sforza,astoria,bottega,villa sandi,la marca,carpene malvolti,riccadonna,bosca,toso,fontanafredda,batasiolo,pio cesare,gaja,ceretto,banfi,biondi santi,sassicaia,tignanello,ornellaia,masi,allegrini,zenato,bertani,cusumano,planeta,donnafugata,florio,pellegrino,argiolas,sella e mosca,feudi di san gregorio,mastroberardino,leone de castris,umani ronchi,lungarotti,cecchi,melini,piccini,castellani,san michele appiano,livio felluga,jermann,pedavena,theresianer,birra del borgo,baladin,collesi,flea,angelo poretti,splugen,von wunster,wuhrer,pilsner urquell,grolsch,amstel,kronenbourg,hoegaarden,chimay,duvel,kilkenny,harp,sapporo,kirin,tsingtao,miller,coors,desperados,san miguel,estrella,mahou,sagres,plose,san bernardo,maniva,dolomia,acqua eva,sant angelo,santa croce,egeria,claudia,nepi,san gemini,sangemini,boario,brio blu,brio,perrier,vittel,contrex,fiji,solan,mountain dew,dr pepper,royal crown,san carlo cola,molecola,galvanina,paoletti,lurisia chinotto,spumador,san bitter,gingerino,crodo twist,ace brio,pfanner,sterzing vipiteno,yoga optimum,amita,juice plus,innocent,tropicana,caffe corsini,caffe toraldo,passalacqua,moreno,kose,saicaf,sandalj,mokarabia,costadoro,goppion,diemme,julius meinl,jacobs,douwe egberts,senseo,keurig,lipton yellow label,pompadour,teekanne,clipper,dammann,whittard,vecchio amaro del capo,amaro silano,jefferson,braulio,unicum,petrus,china martini,biancosarti,punt e mes,antica formula,campari soda,gordon s,martin miller,monkey 47,gin mare,engine,vodka roberto cavalli,ciroc,finlandia,stolichnaya,russian standard,wyborowa,zubrowka,don papa,kraken,diplomatico,brugal,appleton,matusalem,legendario,jose cuervo,sierra,patron,don julio,bulleit,maker s mark,wild turkey,talisker,lagavulin,laphroaig,oban,aberlour,monkey shoulder,dewar s,cutty sark,j b,famous grouse,tullamore dew,bushmills,nikka,suntory,limoncello pallini,pallini,toschi,amarena fabbri,maraschino,vov,zabov,marsala,antony morato,gaudi,please,denny rose,rinascimento,kocca,nuna lie,vicolo,susy mix,glamorous,met jeans,jeckerson,roy rogers,siviglia,pt torino,dondup,department 5,re hash,entre amis,incotex,paul shark,harmont,marina yachting,henry cotton s,henry lloyd,north sails,slam,murphy nye,la martina,baci e abbracci,happiness,guru,a style,frankie morello,john richmond,richmond,philipp plein,plein sport,just cavalli,love moschino,boutique moschino,armani exchange,ea7,versace jeans,ermanno scervino,scervino,ermanno firenze,anna molinari,genny,renato balestra,krizia,les copains,costume national,n21,msgm,gcds,palm angels,marcelo burlon,represent,amiri,jacquemus,ami paris,acne studios,apc,maison kitsune,isabel marant,zadig voltaire,sandro,maje,the kooples,comme des garcons,yohji yamamoto,issey miyake,alexander mcqueen,stella mccartney,paul smith,ted baker,belstaff,canada goose,parajumpers,ten c,aspesi,add,duvetica,ciesse piumini,museum,freedomday,yes zee,censured,4giveness,f k,fk project,effek,mc2 saint barth,saint barth,sundek,arena costumi,jaked,goldbergh,vist,cmp,campagnolo cmp,brugi,icepeak,dare2b,regatta,craghoppers,marmot,arc teryx,montura,rock experience,odlo,x bionic,skins,compressport,cep,macpac,fjallraven,kanken,herschel,osprey,deuter,vaude,ortlieb,cult,harmont e blaine,guardiani,alberto guardiani,cesare paciotti,paciotti,fabi,santoni,doucal s,moreschi,tricker s,camper,geox respira,stonefly,enval soft,enval,igi,keys,docksteps,wrangler footwear,dockers,sperry,merrell,keen,teva,ipanema,melissa,hey dude,scholl,fit flop,fitflop,balducci,naturino,falcotto,pablosky,flower mountain,w6yz,ash,sun68,blauer footwear,date,d a t e,national standard,veja,autry,p448,diadora heritage,onitsuka tiger,le coq,gola,patrick,kickers,palladium,sorel,moon boot,colors of california,love boots,xti,mtng,refresh,tamaris,marco tozzi,rieker,ara,gabor,ecco,igi and co,borbonese,gherardini,mandarina,cromia,gianni chiarini,chiarini,secret pon pon,marc ellis,v73,save my bag,segue,ynot,y not,gabs,campomaggi,il bisonte,tucano,momo design,nava design,sabelt,bric s,brics,ciak roncato,tumi,kipling,napapijri bags,herlitz,seven zaini,amen,boccadamo,ambrosia,zancan,comete,salvini,miluna,bliss,nimei,giorgio visconti,crivelli,roberto coin,vhernier,chantecler,dodo,queriot,rue des mille,kulto,swatch bijoux,pianegonda,nanan,chrysalis,rosato,le bebe,lebebe,mabina,unica,michela coppola,bliss gioielli,time force,vagary,eberhard,locman,perseo,sector no limits,lorenzo,paul picot,oris,mido,certina,movado,baume mercier,jaeger lecoultre,vacheron constantin,richard mille,girard perregaux,blancpain,breguet,chronotech,liu jo luxury,sting,italia independent,web eyewear,arnette,revo,serengeti,maui jim,smith optics,briko,salice,rudy project,bolle,cebe,etnia barcelona,hawkers,meller,ray flector,boingo,glassing,mykita,lindberg,silhouette,zeiss,essilor,acuvue,bausch lomb,alcon,cooper vision,bionsen,nidra,dermomed,spuma di sciampagna,sciampagna,genera,splend or,splendor,antica erboristeria,pasta del capitano,marvis,biorepair,blanx,benefit,curaprox,gum,tau marin,polident,kukident,corega,schick,bic soleil,figaro,floid,lycia,neutrale,sanex,cadum,le petit marseillais,l occitane,occitane,body shop,nuxe,caudalie,filorga,phyto,klorane,ducray,a derma,uriage,isdin,heliocare,angstrom,delice solaire,bilboa,hawaiian tropic,piz buin,australian gold,collistar uomo,kiehls,tom ford,jo malone,byredo,le labo,xerjoff,tiziana terenzi,montale,mancera,nasomatto,diptyque,penhaligon s,trussardi parfums,bulgari profumi,joop,davidoff,dunhill,mugler,thierry mugler,nina ricci,issey,kenzoki,lolita lempicka,police to be,adidas cosmetics,nyx,sleek,urban decay,too faced,anastasia,huda beauty,fenty,rare beauty,charlotte tilbury,nars,bobbi brown,smashbox,origins,aveda,redken,matrix,olaplex,moroccanoil,ghd,babyliss,imetec bellissima,bellissima,gama,parlux,winni s,winnis,emulsio il salvalegno,smacchio tutto,smac express,vetrix,fornet,bref,harpic,sanibon,mister muscolo,mr muscle,duck,citrosil,dettol,sagrotan,candeggina ace,dexal,deox,scala,dual power,soflan,fabuloso,madel,spic e span,pronto legno,pledge,orphea,arexons svitol,svitol,wd 40,wd40,saratoga silicone,sigill,millechiodi,loctite,super attak,mapei keracolor,sikkens,boero,max meyer,maxmeyer,san marco,caparol,baldini,panasonic evolta,century,philips hue,vortice,maurer,papillon,vigor,fervi,kapriol,u power,upower,cofra,beta work,diadora utility,sparco teamwork,lavor,annovi reverberi,black and decker,bosch professional,hikoki,hitachi koki,worx,parkside,silvercrest,ernesto,crivit,livergy,esmara,lupilu,bompani,glem gas,glemgas,lofra,ilve,bertazzoni,steel cucine,nardi,apell,barazza,plados,schock,blanco,franke acqua,grundfos,aermec,climaveneta,hisense clima,samsung electronics,gree,midea,comfee,electroline,innoliving,bimar,ardes,beper,melchioni,trevi,majestic,audiola,brondi,saiet,wiko,zte,meizu,tecno,infinix,poco,redmi,iqoo,fairphone,crosscall,doogee,ulefone,blackview,cubot,umidigi,microsoft surface,chromebook,gigabyte,aorus,hyperx,steelseries,trust,hama,sitecom,d link,dlink,zyxel,ubiquiti,linksys,devolo,belkin,ugreen,baseus,aukey,cellularline,cellular line,celly,sbs,puro,tucano tech,nedis,one for all,strong,humax,digiquest,telesystem,i can,zephir,bush,akai pro,yamaha audio,denon,marantz,onkyo,klipsch,focal,kef,bowers wilkins,dali,audio pro,edifier,creative,soundcore,skullcandy,plantronics,jabra,shure,akg,audio technica,beyerdynamic,rode,blue yeti,elgato,wacom,huion,kobo,kindle,pocketbook,tomtom,navman,nest,ring,arlo,eufy,ezviz,reolink,imou,tado,netatmo,sonoff,shelly,abarth 595,fiat professional,brabus,amg,ac schnitzer,ruf,mansory,novitec,caterham,morgan,donkervoort,tvr,westfield,ginetta,radical,dallara,pininfarina,bertone,zagato,touring,giannini,martini racing,exagon,aiways,maxus,dfsk,dongfeng,faw,jac,baic,changan,haval,ora,tank,wey,denza,zeekr,smart brabus,mazzanti,puritalia,tazzari,xev,microlino,aixam,ligier,chatenet,casalini,grecav,bellier,estrima,biro,ineos,tvs,bajaj,cf moto,cfmoto,zontes,voge,qjmotor,keeway,moto morini,swm,bimota,energica,zero motorcycles,niu,super soco,askoll,lambretta,royal alloy,peugeot motocycles,derbi,rieju,sherco,gas gas,gasgas,tm racing,vent,mondial,fb mondial,polini,malossi,akrapovic,arrow,leovince,termignoni,givi,kappa moto,shad,sena,cardo,ohlins,bilstein,sachs,monroe,kyb,valeo,hella,denso,ngk,champion candele,mahle,mann filter,bosal,exide,fiamm,midac,banner,optima,sachs frizioni,luk,textar,ferodo,ate,trw,brembo freni,sparco racing,omp,oz racing,mak,fondmetal,dezent,borbet,rial,aez,nexen,kumho,toyo,falken,giti,sailun,linglong,triangle,apollo,vredestein,uniroyal,semperit,barum,matador,sebring,riken,kormoran,tigar,fulda,debica,cooper,general tire,maxxis,cst,mitas,metzeler,heidenau,il centesimo,ard discount,in grande,maxi sidis,alì,ali supermercati,aliper,cadoro,familia,orvea,rossetto,pim,carrefour express,conad city,conad superstore,coop alleanza,unicoop,novacoop,nova coop,dem,elite,pewex,emi,triscount,ma,emme piu,md discount,ins,eurocash,costco,walmart,sainsbury,asda,waitrose,marks spencer,edeka,rewe,kaufland,netto,spar,leclerc,system u,casino,monoprix,mercadona,dia,pingo doce,biedronka,albert heijn,jumbo,migros,denner,mediaset premium,upim pop,galeries lafayette,harrods,selfridges,el corte ingles,brico center,self,ottimax,maury,satur,toys center,toys r us,rocco giocattoli,legami,flying tiger,tiger,muji,miniso,clayton,nature et decouvertes,librerie coop,libraccio,hoepli,ubik,giunti al punto,mondadori store,game stop,euronova,d mail,dmail,bata store,king sport,df sport specialist,game 7,sport incontro,maxi zoo,maxizoo,fressnapf,zooplus,isola dei tesori,l isola dei tesori,viridea,bakker,flora 2000,felix,gourmet,sheba,whiskas,kitekat,cesar,almo nature,schesir,hill s,hills,eukanuba,iams,farmina,natural trainer,trainer,cibau,virtus,trixie,ferplast,catsan,frontline,advantix,seresto,scalibor,enterolactis,yovis,reuterin,lactoflorene,maalox plus,riopan,gaviscon advance,lansox,mylicon,guttalax,pursennid,moviprep,imodium,dissenten,plasil,travelgum,xamamina,aspi gola,oki task,momendol,antalfebal,zerinoflu,vivin c,vivinc,fluifort,fluibron,lisomucil,mucosolvan,sinecod,bronchenolo,golamixin,froben,iruxol,gentalyn,connettivina,fitostimoline,bepanthenol,foille,reparil,flector,dicloreum,muscoril,thermacare,salonpas,zirtec,reactine,fexallegra,argotone,narhinel,isomar,physiomer,sterimar,optrex,iridina,imidazyl,collirio alfa,sanofi,novartis,roche,angelini,zambon,recordati,chiesi,bracco,alfasigma,sandoz,mylan,doc generici,eg stada,solgar,named,esi,specchiasol,kilocal,xls,bios line,equilibra,matt,pool pharma,guna,boiron,weleda,dr hauschka,sella,banca generali,azimut,allianz bank,bnp paribas,findomestic,agos,santander,n26,wise,buddybank,isybank,flowe,tinaba,banca ifis,cariparma,credit agricole,friuladria,carige,banco desio,banca popolare di bari,sparkasse,volksbank,mps,poste vita,vittoria assicurazioni,itas,groupama,helvetia,hdi,direct line,conte,bene assicurazioni,net insurance,metlife,aviva,octopus,pulsee,wekiwi,enegan,green network,optima italia,iberdrola,estra,dolomiti energia,alperia,agsm,aim,gelsia,linea piu,spusu,digi mobil,feder mobile,nt mobile,elite mobile,1mobile,daily telecom,open fiber,fibercop,infratel,retelit,irideos,aeroitalia,skyalps,swiss,austrian,brussels airlines,tap,aegean,finnair,sas,norwegian,united,jetblue,cathay pacific,qantas,latam,itaca,settemari,th resorts,alpitour world,nicolaus,futura vacanze,veraclub,iperclub,bluserena,club esse,club del sole,human company,msc crociere,royal caribbean,norwegian cruise,princess,cunard,liberty lines,snav,medmar,siremar,toremar,moby lines,corsica ferries,anek,minoan,cotral,atm,atac,gtt,amt,anm,busitalia,arriva,sais,segesta,interbus,italia trasporto,marriott,accor,nh hotel,best western,radisson,sheraton,hyatt,four seasons,ritz carlton,gazzetta,corriere,repubblica,sole 24 ore,tuttosport,diabolik,vanity fair,gente,oggi,chi,rds,rtl 102 5,radio deejay,m2o,radio italia,virgin radio,radio 105,r101,kiss kiss,goldbet,gratta e vinci,jenga,cluedo,scarabeo,taboo,pictionary,twister,dixit,uno flip,exploding kittens,transformers,polly pocket,bratz,winx,gormiti,beyblade,bakugan,paw patrol,peppa pig,sylvanian families,playdoh,play doh,didò,crayola,paciocchini,cicciobello,sbrodolina,emiglio,sapientino,faro,cobi,megabloks,mega bloks,subbuteo,tamagotchi,furby,quantas,quaranta,quick,qwant,quattro castella,hakle,halo,haba,hasbro gaming,head and shoulders,heidi,hipp,holle,honda marine,hotpoint ariston,ubena,ugg australia,ultrabait,uniqa,usborne,utet,jaeger,janome,jil sander,jimmy choo,jolly,xerox,xlab,xylitol,xentra,yale,yankee candle,yarrah,yotobi,zerosete,zespri,zott,zwilling"
 };
 const LIST = {}, SQ = {};
 /* ogni elenco ha anche la forma senza spazi: «cocacola» e «newyork» valgono come «coca cola» e «new york» */
@@ -299,6 +314,7 @@ function inList(cat, w){ const set = LIST[cat]; if(!set) return false; const n =
 const LOAN = new Set('bar,pub,computer,pc,mouse,tablet,smartphone,notebook,laptop,monitor,display,router,modem,scanner,hard disk,pen drive,joystick,joypad,console,playstation,xbox,nintendo,game boy,gameboy,wii,iphone,ipad,ipod,mac,tv,hi fi,stereo,walkman,cd,dvd,blu ray,lego,puzzle,skateboard,skate,snowboard,surf,kayak,frisbee,boomerang,yo yo,yoyo,trolley,beauty case,beauty,shopper,jeans,t shirt,top,shorts,leggings,sneakers,blazer,bomber,parka,trench,pullover,cardigan,bikini,slip,boxer,pile,k way,kway,piercing,extension,gel,spray,shampoo,mascara,lip gloss,gloss,eyeliner,fard,phon,water,wc,box,garage,camper,roulotte,jeep,suv,scooter,quad,pick up,bus,pullman,tram,taxi,yacht,kart,go kart,tir,guard rail,airbag,toast,sandwich,hamburger,hot dog,ketchup,chips,pop corn,popcorn,brownie,cupcake,muffin,pancake,plumcake,cheesecake,cracker,wafer,snack,yogurt,bacon,roast beef,wurstel,kebab,sushi,cocktail,drink,whisky,gin,rum,vodka,brandy,punch,file,cd rom,floppy,chip,led,laser,flash,spot,poster,post it,scotch,block notes,notes,badge,pass,ticket,voucher,coupon,depliant,brochure,flyer,banner,gadget,souvenir,kit,set,container,pallet,pos,e book,ebook,kindle,drone,robot,tapis roulant,cyclette,step,kettlebell,barbecue,grill,wok,mixer,freezer,boiler,timer,plaid,zip,patch,pin,sticker,shaker,tupperware,thermos,tetrapak,pouf,sofa,futon,abat jour,abatjour,parquet,moquette,linoleum,plexiglas,plexiglass,nylon,lycra,jersey,tweed,denim,velcro,teflon,pyrex,polaroid,reflex,webcam,speaker,headset,juke box,jukebox,flipper,slot machine,videogame,playmobil,barbie,hoverboard,segway,caddy,van,minivan,city car,station wagon,cabrio,coupé,spider,limousine,shuttle,jet,hard drive,power bank,powerbank,smartwatch,airpods,auricolari bluetooth,bluetooth,wi fi,wifi,password,email,mail,chat,app,link,social,selfie,video,film,cartoon,fumetto,comic,manga,anime,quiz,show,festival,party,weekend,picnic,camping,bungalow,residence,hotel,motel,hostel,bed and breakfast,resort,spa,fitness,jogging,stretching,pilates,yoga,rugby,golf,tennis,basket,volley,baseball,hockey,cricket,curling,bowling,football,goal,corner,dribbling,pressing,derby,team,coach,mister,boss,manager,leader,baby sitter,babysitter,dj,vip,star,fan,hobby,jolly,joker,poker,bridge,bingo,jackpot,ticket,budget,business,marketing,shopping,outlet,discount,store,shop,market,supermarket,fast food,self service,take away,delivery,brunch,lunch,happy hour,snack bar,wine bar,night club,disco,jeans,look,make up,trucco,nail art,lifting,peeling,scrub,jacuzzi,idromassaggio,water bed,loft,open space,living,dressing,box doccia,jet ski,windsurf,kitesurf,rafting,trekking,bike,mountain bike,bmx,roller,rollerblade,monopattino,go pro,gopro,reflex,zoom,flash,tripod,stand,rack,case,cover,sim,chip,tag,token,ticket'.split(',').map(norm).filter(Boolean));
 /* suggerimenti: parole semplici e sicure per le tre categorie di base; per le altre si pesca dall'elenco della categoria */
 const HINT = {
+marche:'adidas,apple,armani,barilla,bmw,benetton,coca cola,conad,chicco,diesel,dove,dash,esselunga,enel,eni,ferrero,fiat,fanta,gucci,galbani,geox,hp,haribo,heineken,ikea,illy,intimissimi,jeep,juventus,kinder,kappa,kellogg,lego,levissima,lavazza,mulino bianco,mcdonalds,motta,nike,nutella,nivea,omsa,opel,oreo,puma,prada,pepsi,quechua,qatar airways,rolex,ray ban,rio mare,samsung,sony,swatch,tim,toyota,tezenis,uniqlo,unieuro,uhu,vodafone,vespa,volvo,whirlpool,wind,yamaha,yomo,zara,zuegg,zalando',
 nomi:'alice,andrea,anna,antonio,aurora,alessandro,beatrice,bruno,bianca,barbara,carlo,chiara,claudio,cristina,davide,daniela,diego,dario,elena,elisa,emma,enrico,francesco,federica,filippo,franco,giulia,giovanni,giorgio,greta,helena,hugo,ilaria,irene,ivan,isabella,luca,laura,lorenzo,lucia,marco,maria,matteo,martina,nicola,noemi,nadia,nino,olga,oscar,ottavio,orlando,paolo,paola,pietro,patrizia,quinto,quirino,roberto,rita,riccardo,rosa,sara,simone,stefano,sofia,tommaso,teresa,tiziana,tito,ugo,umberto,ursula,valentina,valerio,vittorio,viola,zeno,zoe,zaira',
 citta:'ancona,aosta,arezzo,asti,atene,bari,bologna,bergamo,brescia,berlino,catania,cagliari,como,cremona,dublino,domodossola,dubai,empoli,enna,edimburgo,firenze,ferrara,foggia,genova,gorizia,ginevra,helsinki,hannover,houston,imola,imperia,ischia,istanbul,lecce,livorno,lucca,londra,milano,messina,modena,madrid,napoli,novara,nizza,nuoro,olbia,oristano,orvieto,oslo,palermo,padova,parma,parigi,quito,quebec,roma,ravenna,rimini,rovigo,siena,salerno,sassari,siracusa,torino,trieste,trento,taranto,udine,urbino,utrecht,venezia,verona,vicenza,vienna,zagabria,zurigo,zara',
 cose:'ago,anello,armadio,aspirapolvere,astuccio,bicchiere,borsa,bottiglia,bicicletta,barca,cucchiaio,coltello,cuscino,coperta,candela,divano,dado,dentifricio,diario,elastico,elica,elmetto,etichetta,forchetta,finestra,forbici,fiammifero,giornale,gomma,guanto,giocattolo,hamburger,hotel,imbuto,incudine,interruttore,ingranaggio,lampada,libro,letto,lavagna,matita,martello,mestolo,moneta,nastro,nave,navicella,occhiali,ombrello,orologio,orecchino,penna,piatto,pentola,porta,quaderno,quadro,quadrante,righello,ruota,radio,rubinetto,sedia,scarpa,sapone,specchio,tavolo,tazza,telefono,tenda,uncino,utensile,urna,valigia,vaso,ventilatore,vite,zaino,zappa,zerbino,zanzariera'
@@ -310,6 +326,13 @@ function pickHint(cat, letter, taken){
   return pool.length ? pool[Math.floor(Math.random() * pool.length)] : '';
 }
 const NOT_THINGS = ['animali','mestieri','emozioni'];
+/* le soluzioni da mostrare quando in una categoria non ci è riuscito nessuno: parole conosciute, non a caso tra le più rare */
+function solutions(cat, letter, taken){
+  const src = HINT[cat] ? HINT[cat].split(',') : (LIST[cat] ? [...LIST[cat]] : []);
+  const ok = w => startsOk(w, letter) && !tooShort(w) && !taken.has(canon(w)) && !learned('no', cat, w) && w.length <= 16;
+  /* gli elenchi di categoria cominciano dalle parole più comuni: si pesca tra le prime dodici */
+  return shuffle(src.filter(ok).slice(0, 12)).slice(0, 4);
+}
 /* un infinito è un verbo se nel vocabolario esistono anche il suo gerundio e il suo imperfetto */
 function isVerb(w){ const t = norm(w); if(!VOC || t.indexOf(' ') >= 0) return false; const m = /^(.{2,})(are|ere|ire)$/.exec(t); if(!m) return false;
   const st = m[1], a = m[2] === 'are'; return VOC.has(st + (a ? 'ando' : 'endo')) && VOC.has(st + (a ? 'ava' : m[2] === 'ere' ? 'eva' : 'iva')); }
@@ -349,16 +372,17 @@ const use = n => { try{ return (window.claude && window.claude.use) ? Promise.re
 let roomCap = null, roomKnown = false, sampleCap = null, SRV = null, judgePw = '', pwMsg = '';
 try{ judgePw = localStorage.getItem('ncc-pw') || ''; }catch(e){}
 /* fuori da Claude: lo stesso gioco usa il piccolo server (giudice con la chiave Anthropic e stanze per il QR) */
-const srvReady = fetch('/api/ncc-pop/stato').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { SRV = (j && typeof j === 'object' && j.gioco === 'ncc') ? j : null; if(SRV && view === 'setup' && document.activeElement && document.activeElement.tagName !== 'INPUT') render(); return SRV; });
+const srvReady = fetch('api/ncc-pop/stato').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { SRV = (j && typeof j === 'object' && j.gioco === 'ncc') ? j : null; if(SRV && view === 'setup' && document.activeElement && document.activeElement.tagName !== 'INPUT') render(); return SRV; });
 const srvJudge = () => !!(SRV && SRV.giudice && judgePw);
 const segreto = () => { const b = new Uint8Array(16); crypto.getRandomValues(b); return Array.from(b, x => ('0' + x.toString(16)).slice(-2)).join(''); };
 function serverRoom(){
   return {chiavi:true, join: async (name, opz) => {
-    const id = Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4);
+    const chi = opz && opz.chi;      // un telefono che rientra si ripresenta come prima, e ritrova il suo posto
+    const id = (chi && chi.id) || Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4);
     let peers = [], mine = {}, es = null, poll = null, gotEvent = false, closed = false, lastPost = 0;
     const subs = [];
-    const base = '/api/ncc-pop/stanza/' + encodeURIComponent(name);
-    const k = segreto();      // riconosce questo telefono: gli altri non la vedono mai
+    const base = 'api/ncc-pop/stanza/' + encodeURIComponent(name);
+    const k = (chi && chi.k) || segreto();      // riconosce questo telefono: gli altri non la vedono mai
     if(opz && opz.nuova){
       /* il server concede il codice solo se è libero: due partite non possono mai avere lo stesso */
       const r = await fetch(base + '/apri', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({id:id, k:k})});
@@ -366,7 +390,7 @@ function serverRoom(){
       if(!r.ok) throw new Error('stanza non disponibile');
     }
     /* se il messaggio non arriva si riprova, con i dati più recenti */
-    const post = (giro = 0) => { lastPost = Date.now(); return fetch(base + '/presenza', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({id:id, k:k, presenza:mine})}).then(r => r.status === 429 || r.status === 503, () => true).then(rifai => { if(rifai && !closed && giro < 4) return new Promise(ok => setTimeout(ok, 400 * (giro + 1))).then(() => post(giro + 1)); }); };
+    const post = (giro = 0) => { lastPost = Date.now(); return fetch(base + '/presenza', {method:'POST', keepalive:true, headers:{'content-type':'application/json'}, body:JSON.stringify({id:id, k:k, presenza:mine})}).then(r => r.status === 429 || r.status === 503, () => true).then(rifai => { if(rifai && !closed && giro < 4) return new Promise(ok => setTimeout(ok, 400 * (giro + 1))).then(() => post(giro + 1)); }); };
     const take = arr => {
       if(closed || !Array.isArray(arr)) return;
       peers = arr.map(p => ({peer:p.peer, isMe:p.peer === id, presence:p.presence || {}, updatedAt:p.updatedAt || 0}));
@@ -376,15 +400,21 @@ function serverRoom(){
       subs.slice().forEach(f => { try{ f({peers:peers}); }catch(e){} });
     };
     const startPoll = () => { if(poll || closed) return; if(Object.keys(mine).length) post(); poll = setInterval(() => { fetch(base + '/stato?id=' + id).then(r => r.ok ? r.json() : null).then(take).catch(() => {}); }, 700); };
-    try{
-      es = new EventSource(base + '/eventi?id=' + id + '&k=' + k);
-      es.onerror = () => { if(es && es.readyState === 2){ es = null; startPoll(); } };      // niente flusso (server pieno): si passa subito alle richieste a intervalli
-      es.onopen = () => { if(Object.keys(mine).length) post(); };
-      es.onmessage = ev => { gotEvent = true; try{ take(JSON.parse(ev.data)); }catch(e){} };
-    }catch(e){ es = null; }
+    const flusso = () => {
+      try{
+        const f = new EventSource(base + '/eventi?id=' + id + '&k=' + k);
+        es = f;
+        f.onerror = () => { if(es === f && f.readyState === 2){ es = null; startPoll(); } };      // niente flusso (server pieno): si passa subito alle richieste a intervalli
+        f.onopen = () => { if(Object.keys(mine).length) post(); };
+        f.onmessage = ev => { gotEvent = true; try{ take(JSON.parse(ev.data)); }catch(e){} };
+      }catch(e){ es = null; }
+    };
+    flusso();
     /* se dopo 4 secondi il flusso di eventi non ha portato nulla, si passa alle richieste a intervalli */
     setTimeout(() => { if(!gotEvent && !closed){ try{ if(es) es.close(); }catch(e){} es = null; startPoll(); } }, 4000);
-    return {name:name,
+    return {name:name, io:{id:id, k:k},
+      /* dopo una pausa il flusso può sembrare aperto ed essere morto: si riapre da capo */
+      sveglia: () => { if(closed) return; if(!poll){ try{ if(es) es.close(); }catch(e){} es = null; flusso(); } post(); },
       presence: async patch => { Object.keys(patch).forEach(k => { if(patch[k] === null) delete mine[k]; else mine[k] = patch[k]; }); await post(); },
       peers: () => peers,
       onPeers: f => { subs.push(f); return () => { const i = subs.indexOf(f); if(i >= 0) subs.splice(i, 1); }; },
@@ -431,23 +461,58 @@ const sfx = {
 
 /* ————— motore (telefono che conduce) ————— */
 function newGame(){
+  scordaPartita();
   const players = []; for(let i=0;i<setup.n;i++) players.push(clean(setup.names[i]).slice(0,12) || ('Giocatore '+(i+1)));
   const lv = LEVELS[setup.level] || LEVELS.bimbi; D.turn = lv.ms;
-  G = {players, cats:setup.cats.slice(), rounds:Math.min(setup.rounds, lv.letters.length), order:setup.order, multi:setup.mode==='multi' && !!roomCap, code:'', level:setup.level, letters:lv.letters, turnMs:lv.ms,
+  G = {tid:(Date.now() % 1e8), players, cats:setup.cats.slice(), rounds:Math.min(setup.rounds, lv.letters.length), order:setup.order, multi:setup.mode==='multi' && !!roomCap, code:'', level:setup.level, letters:lv.letters, turnMs:lv.ms,
        round:0, letter:'', used:[], queue:[], qi:-1, turn:null, answers:[], scores:players.map(()=>0), base:[], deltas:players.map(()=>0), res:[], phase:'lobby', v:0, ai:0, hints:players.map(()=>1), hbonus:players.map(()=>false), hnew:[], vtime:players.map(()=>0), vtbase:[], time:players.map(()=>0), tbase:[], rtime:players.map(()=>0), nvalid:players.map(()=>0), vbase:[], bonus:null};
   me = {host:true, seat:0}; view = 'game';
 }
 function buildState(){
   const t = G.turn;
   return {v:G.v, ph:G.phase, pl:G.players, ca:G.cats, rn:G.round, rs:G.rounds, le:G.letter, ts:G.turnMs, lv:G.level, mu:G.multi?1:0, code:G.code, ai:G.ai,
-          tu: t ? [t.id,t.p,t.c,t.i,t.tot,t.remote?1:0,t.sim?1:0] : null, dn:(t && t.sim) ? t.done : null, pa:(t && t.sim) ? t.parts : null, sc:G.scores, ds:G.deltas, rt:G.rtime, ti:G.time, bo:G.bonus, hi:G.hints, hn:G.hnew, sk:G.skip || [], se:G.players.map((_, i) => i === 0 ? 'h' : (seatOwner[i] || '')),
-          res:(G.phase==='scores'||G.phase==='final') ? G.res : null};
+          tu: t ? [t.id,t.p,t.c,t.i,t.tot,t.remote?1:0,t.sim?1:0] : null, dn:(t && t.sim) ? t.done : null, pa:(t && t.sim) ? t.parts : null, hu:t ? t.hinted : [], sc:G.scores, ds:G.deltas, rt:G.rtime, ti:G.time, bo:G.bonus, hi:G.hints, hn:G.hnew, sk:G.skip || [], se:G.players.map((_, i) => i === 0 ? 'h' : (seatOwner[i] || '')), fu:G.fu || [],
+          res:(G.phase==='scores'||G.phase==='final') ? G.res : null, so:G.phase==='scores' ? G.sol : null};
 }
-function pub(){ const s = buildState(); if(R) R.presence({role:'host', s:s}).catch(()=>{}); show(s); }
+function pub(){ const s = buildState(); if(R) R.presence({role:'host', s:s}).catch(()=>{}); show(s); salvaPartita(); }
+const SALVA = 'ncc-conduco', SALVA_MS = 2 * 3600000;
+function salvaPartita(){ if(!G) return; try{ localStorage.setItem(SALVA, JSON.stringify({t:Date.now(), G:G, io:(R && R.io) || null, posti:seatOwner})); }catch(e){} }
+function partitaSalvata(){ try{ const v = JSON.parse(localStorage.getItem(SALVA) || 'null'); return (v && v.G && Array.isArray(v.G.players) && v.G.phase !== 'final' && Date.now() - v.t < SALVA_MS) ? v : null; }catch(e){ return null; } }
+function scordaPartita(){ try{ localStorage.removeItem(SALVA); }catch(e){} }
+async function riprendi(){
+  const v = partitaSalvata(); if(!v){ render(); return; }
+  await roomReady.catch(() => null);
+  G = v.G; D.turn = G.turnMs; me = {host:true, seat:0}; view = 'game'; phaseKey = '';
+  if(G.multi){
+    try{
+      try{ await openRoom(G.code, true, v.io); }
+      catch(e){ await openRoom(G.code, false, v.io); }      // il server è ripartito e qualcuno sta già aspettando
+      seatOwner = Object.assign({}, v.posti); remoteSeats = new Set(Object.keys(seatOwner).map(Number));
+      unsubPeers = R.onPeers(hostPeers, () => {});
+    }catch(e){ G = null; S = null; R = null; view = 'setup'; startMsg = 'Non riesco a riaprire la partita. Riprova tra qualche secondo.'; render(); return; }
+  }
+  /* a metà di un turno si aspetta che i telefoni si ricolleghino: riparte chi conduce, con un tocco */
+  if(['letter','handoff','turn','check'].indexOf(G.phase) >= 0){ G.dopo = G.phase; setPhase('pausa'); }
+  else setPhase(G.phase);
+}
+function continua(){
+  if(!G || G.phase !== 'pausa') return;
+  const d = G.dopo;
+  if(d === 'check'){ G.phase = 'check'; endRound(); return; }
+  if(d === 'letter'){ G.qi = -1; setPhase('letter'); after(D.letter, nextTurn); return; }
+  /* il turno interrotto si rifà da capo, e il suggerimento speso lì torna disponibile */
+  if(G.turn) (G.turn.hinted || []).forEach(p => G.hints[p]++);
+  G.qi--; nextTurn();
+}
+function vPausa(s){
+  if(!me.host) return topBar(s) + '<div class="slot big"></div><div class="stack center"><p class="note">'+esc(s.pl[0])+' è tornato: si riparte tra un attimo.</p></div>';
+  const chi = s.mu ? '<div class="chips" style="justify-content:center">' + s.pl.slice(1).map((n, i) => '<span class="chip" aria-pressed="'+remoteSeats.has(i + 1)+'" style="cursor:default">'+esc(n)+'</span>').join('') + '</div><p class="note center">In verde chi è già ricollegato.</p>' : '';
+  return topBar(s) + '<div class="slot turn"></div><div class="stack center"><div class="d out huge">Pausa</div>' + chi + '</div><button class="btn" type="button" data-act="continua">Continua</button>';
+}
 function setPhase(ph){ G.phase = ph; G.v++; pub(); }
 function startRounds(){ G.scores = G.players.map(()=>0); G.time = G.players.map(()=>0); G.rtime = G.players.map(()=>0); G.nvalid = G.players.map(()=>0); G.bonus = null; G.hints = G.players.map(()=>1); G.hbonus = G.players.map(()=>false); G.hnew = []; G.vtime = G.players.map(()=>0); G.round = 0; G.used = []; nextRound(); }
 function nextRound(){
-  G.round++;
+  G.round++; G.esempi = {};
   const pool = G.letters.filter(l => G.used.indexOf(l) < 0);
   /* si evita una lettera con cui nessuna delle categorie scelte si può giocare */
   const good = pool.filter(l => G.cats.some(ck => playable(ck, l))), from = good.length ? good : pool;
@@ -476,7 +541,7 @@ function nextTurn(){
   const q = G.queue[G.qi];
   if(q.sim){
     const parts = [0].concat([...remoteSeats].sort((a, b) => a - b));
-    G.turn = {id:G.round*100+G.qi, p:-1, c:q.c, i:q.i, tot:q.tot, remote:true, sim:true, parts:parts, done:[]};
+    G.turn = {id:++G.tid, hinted:[], p:-1, c:q.c, i:q.i, tot:q.tot, remote:true, sim:true, parts:parts, done:[]};
     setPhase('handoff');
     after(D.handoff, () => {
       setPhase('turn');
@@ -486,7 +551,7 @@ function nextTurn(){
     });
     return;
   }
-  G.turn = {id:G.round*100+G.qi, p:q.p, c:q.c, i:G.qi+1, tot:G.queue.length, remote:remoteSeats.has(q.p)};
+  G.turn = {id:++G.tid, hinted:[], p:q.p, c:q.c, i:G.qi+1, tot:G.queue.length, remote:remoteSeats.has(q.p)};
   setPhase('handoff');
   after(D.handoff, () => {
     setPhase('turn');
@@ -494,12 +559,17 @@ function nextTurn(){
     after(D.turn + (t.remote ? D.grace : 0), () => finishTurn(t.remote ? '' : ans.value, D.turn, !t.remote && hintFor === t.id));
   });
 }
-const spendHint = (p, used) => { if(used && G.hints[p] > 0) G.hints[p]--; };
+/* il suggerimento è speso appena compare, una volta sola: cancellare la parola non lo restituisce */
+function spendHint(p, used){
+  const t = G.turn;
+  if(!used || !t || t.hinted.indexOf(p) >= 0 || G.hints[p] < 1) return false;
+  t.hinted.push(p); G.hints[p]--; return true;
+}
 function simAnswer(p, w, ms, hinted){
   const t = G && G.turn;
   if(!t || !t.sim || G.phase !== 'turn' || t.parts.indexOf(p) < 0 || t.done.indexOf(p) >= 0) return;
   const a = G.answers[t.c][p]; a.w = clean(w); a.ms = a.w ? Math.max(0, Math.min(D.turn, Math.round(+ms) || D.turn)) : D.turn;
-  t.done.push(p); spendHint(p, hinted);
+  t.done.push(p); spendHint(p, hinted); a.h = t.hinted.indexOf(p) >= 0;
   if(p === 0){ ans.value = ''; if(a.w) sfx.ok(); else sfx.mute(); }
   if(t.parts.every(x => t.done.indexOf(x) >= 0)) return endSim();
   G.v++; pub();
@@ -518,7 +588,7 @@ function finishTurn(w, ms, hinted){
   if(!G || G.phase !== 'turn' || !G.turn || G.turn.sim) return;
   clearTimeout(tm);
   const t = G.turn, a = G.answers[t.c][t.p]; w = clean(w);
-  a.w = w; a.ms = w ? Math.max(0, Math.min(D.turn, Math.round(+ms) || D.turn)) : D.turn; spendHint(t.p, hinted);
+  a.w = w; a.ms = w ? Math.max(0, Math.min(D.turn, Math.round(+ms) || D.turn)) : D.turn; spendHint(t.p, hinted); a.h = t.hinted.indexOf(t.p) >= 0;
   if(w) sfx.ok(); else sfx.mute();
   ans.value = '';
   nextTurn();
@@ -549,10 +619,16 @@ function compute(){
     for(let p=0;p<P;p++){ const a = G.answers[c][p]; let pts = 0;
       if(a.st==='ok'){ if(cnt[canon(a.w)] > 1){ a.st='dup'; pts=5; } else pts=10; }
       else if(a.st==='no' || a.st==='let' || a.st==='rip') pts = -1;
-      G.deltas[p] += pts; row.push([a.w, pts, a.st]); }
+      G.deltas[p] += pts; row.push([a.w, pts, a.st, a.h ? 1 : 0]); }
     G.res.push(row);
   });
   G.scores = G.base.map((b,i) => b + G.deltas[i]);
+  if(!G.esempi) G.esempi = {};
+  G.sol = G.res.map((row, c) => {
+    if((G.skip && G.skip[c]) || row.some(r => r[2] === 'ok' || r[2] === 'dup')) return null;
+    if(!G.esempi[c]) G.esempi[c] = solutions(G.cats[c], G.letter, new Set(row.map(r => canon(r[0]))));
+    return G.esempi[c];
+  });
   /* velocità: una risposta giusta conta il suo tempo, una mancante o sbagliata conta 10 secondi pieni */
   G.rtime = new Array(P).fill(0); const nv = new Array(P).fill(0), vt = new Array(P).fill(0);
   G.cats.forEach((ck, c) => { if(G.skip && G.skip[c]) return; for(let p=0;p<P;p++){ const a = G.answers[c][p], good = a.st==='ok' || a.st==='dup'; G.rtime[p] += good ? a.ms : D.turn; if(good){ nv[p]++; vt[p] += a.ms; } } });
@@ -590,7 +666,7 @@ async function judge(){
       return apply(Array.isArray(out) ? out : (out && (out.risultati || out.results || out.valide || out.valid)));
     }
     if(srvJudge()){
-      const r = await fetch('/api/ncc-pop/giudica', {method:'POST', headers:{'content-type':'application/json'}, signal:ctl.signal,
+      const r = await fetch('api/ncc-pop/giudica', {method:'POST', headers:{'content-type':'application/json'}, signal:ctl.signal,
         body:JSON.stringify({password:judgePw, lettera:G.letter, voci:ask.map(i => ({c:i.ck, p:i.w, v:inVoc(i.w) === true}))})});
       clearTimeout(to);
       if(!r.ok) return fallback();
@@ -601,22 +677,56 @@ async function judge(){
 }
 
 /* ————— più telefoni ————— */
+/* CHI ESCE E RIENTRA (24/12/2026). Il telefono ricorda, per ogni partita, la sua identità e il posto scelto: se la pagina
+   si ricarica dopo aver risposto a un messaggio, torna a essere lo stesso giocatore invece di uno nuovo. */
+const SCHEDA = Math.random().toString(36).slice(2, 8);
+const RICORDO_MS = 12 * 3600000;
+const ricordo = code => { try{ const v = JSON.parse(localStorage.getItem('ncc-io-' + code) || 'null'); return (v && Date.now() - v.t < RICORDO_MS) ? v : null; }catch(e){ return null; } };
+function ricorda(code, patch){ try{ localStorage.setItem('ncc-io-' + code, JSON.stringify(Object.assign({}, ricordo(code), patch, {t:Date.now()}))); }catch(e){} }
+let stanza = '', awaySeats = new Set();
+/* se la stessa partita viene aperta in un'altra scheda di questo telefono, vale quella: questa si fa da parte */
+function altraScheda(){
+  if(me.host || !R || !stanza) return false;
+  let v = ''; try{ v = localStorage.getItem('ncc-scheda') || ''; }catch(e){}
+  if(v.indexOf(stanza + ':') !== 0 || v === stanza + ':' + SCHEDA) return false;
+  leaveRoom(); S = null; phaseKey = ''; view = 'joining'; joinMsg = 'Hai aperto la partita in un\'altra scheda: gioca da quella.'; render();
+  return true;
+}
+/* uscire (un messaggio, una chiamata) si dice agli altri; rientrando ci si ricollega */
+function esco(){ if(!me.host && R) R.presence({fuori:1}).catch(() => {}); }
+function torno(){ if(!R || altraScheda()) return; if(R.sveglia) R.sveglia(); if(!me.host) R.presence({fuori:null}).catch(() => {}); }
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') esco(); else torno(); });
+window.addEventListener('pagehide', esco);
+window.addEventListener('pageshow', ev => { if(ev.persisted) torno(); });
+window.addEventListener('online', torno);
+window.addEventListener('storage', ev => { if(ev.key === 'ncc-scheda') altraScheda(); });
 const peersOf = () => { try{ return R ? R.peers() : []; }catch(e){ return []; } };
 const myId = () => { const m = peersOf().find(p => p.isMe); return (m && m.peer) || ''; };
 function hostPeers(){
   if(!G) return;
   const ps = peersOf().filter(p => !p.isMe), alive = new Set(ps.map(p => p.peer)); let changed = false;
+  const via = new Set(ps.filter(p => (p.presence || {}).fuori).map(p => p.peer));
   Object.keys(seatOwner).forEach(k => { if(!alive.has(seatOwner[k])){ delete seatOwner[k]; changed = true; } });
   const seatOf = id => Object.keys(seatOwner).find(k => seatOwner[k] === id);
   ps.filter(p => (p.presence || {}).role === 'p').sort((a, b) => a.updatedAt - b.updatedAt).forEach(p => {
     const st = p.presence.seat, cur = seatOf(p.peer);
     if(Number.isInteger(st) && st > 0 && st < G.players.length){
       if(cur != null && +cur !== st){ delete seatOwner[cur]; changed = true; }
-      if(!seatOwner[st]){ seatOwner[st] = p.peer; changed = true; }
+      if(!seatOwner[st] || (seatOwner[st] !== p.peer && via.has(seatOwner[st]) && !via.has(p.peer))){ seatOwner[st] = p.peer; changed = true; }
     } else if(cur != null){ delete seatOwner[cur]; changed = true; }
   });
   remoteSeats = new Set(Object.keys(seatOwner).map(Number));
+  const fu = Object.keys(seatOwner).filter(k => via.has(seatOwner[k])).map(Number);
+  if(String(fu) !== String(G.fu || [])){ G.fu = fu; changed = true; }
   if(changed){ G.v++; pub(); }
+  if((G.phase === 'turn' || G.phase === 'handoff') && G.turn){
+    ps.forEach(p => {
+      const pr = p.presence || {}, seat = seatOf(p.peer); if(pr.su !== G.turn.id || seat == null) return;
+      const chi = +seat, tocca = G.turn.sim ? G.turn.parts.indexOf(chi) >= 0 : G.turn.p === chi;
+      if(tocca && spendHint(chi, true)){ G.v++; pub(); }
+    });
+  }
+  if(G.phase === 'pausa') render();
   if(G.phase === 'turn' && G.turn && G.turn.remote){
     const t = G.turn;
     ps.forEach(p => {
@@ -637,16 +747,20 @@ function clientPeers(){
     if(s && Array.isArray(s.pl) && Array.isArray(s.ca)){
       const se = Array.isArray(s.se) ? s.se : [];
       takenSeats = new Set(se.map((x, i) => (i > 0 && x && x !== myId()) ? i : -1).filter(i => i > 0));
-      /* il posto chiesto è finito a un altro telefono: si sceglie di nuovo */
-      if(me.seat > 0 && (me.seat >= s.pl.length || (se[me.seat] && myId() && se[me.seat] !== myId()))){ me.seat = -1; seatMsg = 'Quel posto è già stato preso: scegline un altro.'; try{ sessionStorage.removeItem('ncc-posto'); }catch(e){} if(R) R.presence({role:'p', seat:-1}).catch(() => {}); }
+      awaySeats = new Set(Array.isArray(s.fu) ? s.fu : []);
+      /* il posto chiesto è di un altro telefono collegato: si sceglie di nuovo */
+      if(me.seat > 0 && (me.seat >= s.pl.length || (se[me.seat] && myId() && se[me.seat] !== myId() && !awaySeats.has(me.seat)))){ me.seat = -1; seatMsg = 'Quel posto è già stato preso: scegline un altro.'; if(R) R.presence({role:'p', seat:-1}).catch(() => {}); }
+      /* appena il mio posto di prima è di nuovo libero me lo riprendo da solo */
+      const prima = (ricordo(stanza) || {}).posto;
+      if(me.seat === -1 && prima > 0 && prima < s.pl.length && myId() && (!se[prima] || se[prima] === myId())){ me.seat = prima; seatMsg = ''; if(R) R.presence({role:'p', seat:prima}).catch(() => {}); }
       view = 'game'; show(s);
     }
   }
   else if(view === 'game' && S && !lostTimer){ lostTimer = setTimeout(() => { lostTimer = null; if(me.host || view !== 'game') return; const still = peersOf().some(p => { const pr = p.presence || {}; return pr.role === 'host' && pr.s && !p.isMe; }); if(!still){ view = 'joining'; joinMsg = 'Collegamento con la partita perso. Chiedi a chi conduce di controllare il suo telefono.'; S = null; phaseKey = ''; render(); } }, 8000); }
 }
-async function openRoom(code, nuova){
+async function openRoom(code, nuova, chi){
   if(!roomCap) throw new Error('no-room');
-  R = roomCap.chiavi ? await roomCap.join('ncc-' + code, {nuova:!!nuova}) : await roomCap.join('ncc-' + code);
+  R = roomCap.chiavi ? await roomCap.join('ncc-' + code, {nuova:!!nuova, chi:chi || null}) : await roomCap.join('ncc-' + code);
   return R;
 }
 function leaveRoom(){ try{ if(unsubPeers) unsubPeers(); }catch(e){} unsubPeers = null; try{ if(R) R.leave().catch(()=>{}); }catch(e){} R = null; remoteSeats = new Set(); takenSeats = new Set(); seatOwner = {}; }
@@ -675,8 +789,12 @@ async function joinGame(code){
   if(!roomCap){ joinMsg = 'Da questo telefono non riesco a collegarmi alla partita. Riprova tra poco, oppure giocate tutti sul telefono di chi conduce.'; return render(); }
   try{
     leaveRoom(); me = {host:false, seat:-1}; G = null;
-    await openRoom(code);
-    let back = -1; try{ const m = /^([a-z]{4}):(\d+)$/.exec(sessionStorage.getItem('ncc-posto') || ''); if(m && m[1] === code) back = +m[2]; }catch(e){}
+    stanza = code;
+    const io = ricordo(code);
+    try{ localStorage.setItem('ncc-scheda', code + ':' + SCHEDA); }catch(e){}
+    await openRoom(code, false, io);
+    if(R.io) ricorda(code, R.io);
+    const back = (io && io.posto > 0) ? io.posto : -1;
     me.seat = back; seatMsg = '';
     await R.presence({role:'p', seat:back}).catch(()=>{});
     unsubPeers = R.onPeers(clientPeers, () => {});
@@ -689,7 +807,7 @@ function sendAnswer(w){
   const ms = w ? elapsedMs() : D.turn;
   w = clean(w); ans.value = '';
   if(w){ if(myRound !== S.rn){ myRound = S.rn; myWords = new Set(); } myWords.add(canon(w)); }
-  if(R) R.presence({a:{t:S.tu[0], w:w, ms:ms, h:(w && hintFor === S.tu[0]) ? 1 : 0}}).catch(()=>{});
+  if(R) R.presence({a:{t:S.tu[0], w:w, ms:ms, h:hintFor === S.tu[0] ? 1 : 0}}).catch(()=>{});
   if(w) sfx.ok(); else sfx.mute();
   layoutTurnbar();
 }
@@ -699,7 +817,16 @@ const isSim = s => !!(s && s.tu && s.tu[6]);
 const mySeat = () => me.host ? 0 : me.seat;
 const iAnswered = s => isSim(s) && writing(s) && ((s.dn || []).indexOf(mySeat()) >= 0 || (!me.host && sentFor === s.tu[0]));
 const myTurn = s => { if(!s || !s.tu) return false; if(isSim(s)) return (me.host || seated(s)) && (s.pa || []).indexOf(mySeat()) >= 0; return me.host ? !s.tu[5] : (s.tu[1] === me.seat && seated(s)); };
+let veglia = null, vegliaChiesta = false;
+function tieniAcceso(){
+  if(view !== 'game' || vegliaChiesta || (veglia && !veglia.released) || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+  vegliaChiesta = true;
+  navigator.wakeLock.request('screen').then(v => { veglia = v; vegliaChiesta = false; }, () => { vegliaChiesta = false; });
+}
+function lasciaAcceso(){ try{ if(veglia) veglia.release().catch(() => {}); }catch(e){} veglia = null; }
+document.addEventListener('visibilitychange', tieniAcceso);
 function show(s){
+  tieniAcceso();
   const key = s.ph + ':' + s.rn + ':' + (s.tu ? s.tu[0] : '');
   const fresh = key !== phaseKey;
   S = s; if(s.ts >= 5000 && s.ts <= 60000) D.turn = s.ts;
@@ -713,6 +840,7 @@ function show(s){
 }
 function onPhase(s){
   clearTimeout(localTO);
+  chiudiScheda(); wikiChiesti.clear();
   if(s.ph === 'letter'){ fx.spin(s.le); sfx.roll(); }
   else fx.setLetter(s.le || '?');
   if(s.ph === 'turn'){
@@ -740,7 +868,7 @@ function render(){
   else if(view === 'code') h = vCode();
   else if(view === 'joining') h = vJoining();
   else if(S && !me.host && me.seat === -1 && S.ph !== 'final') h = vPick(S);
-  else if(S) h = ({lobby:vLobby, letter:vLetter, handoff:vTurn, turn:vTurn, check:vCheck, scores:vScores, final:vFinal}[S.ph] || vJoining)(S);
+  else if(S) h = ({pausa:vPausa, lobby:vLobby, letter:vLetter, handoff:vTurn, turn:vTurn, check:vCheck, scores:vScores, final:vFinal}[S.ph] || vJoining)(S);
   screenEl.innerHTML = h;
   layoutTurnbar();
   const q = $('#qr'); if(q && S && S.code && shareUrl() && window.qrcode){ try{ const g = qrcode(0,'M'); g.addData(shareUrl() + '#stanza-' + S.code); g.make(); q.innerHTML = g.createSvgTag({cellSize:6, margin:0, scalable:true}); }catch(e){ q.remove(); } } else if(q) q.remove();
@@ -761,7 +889,9 @@ function vSetup(){
       judge +
       '<span class="micro rowlab">Punti</span><div class="pts"><span><b>+10</b>giusta</span><span><b>+5</b>doppia</span><span><b>0</b>muto</span><span><b>−1</b>inventata</span><span><b>−1</b>ripetuta</span><span><b>+20</b>al più veloce, a fine partita</span></div>' +
       '<p class="hint">Suggerimento: uno a testa per tutta la partita. Chi tiene la media delle risposte giuste sotto i 5 secondi ne vince un altro.</p>';
-  return '<div class="rel"><h1 class="logo"><span>Nomi</span><span>Cose</span><span>Città</span></h1><div class="slot home"></div></div>' +
+  const ferma = partitaSalvata();
+  return (ferma ? '<section class="card"><h2>Partita lasciata a metà</h2><p class="hint">'+esc(ferma.G.players.slice(0, 8).join(', '))+'</p><button type="button" class="btn alt sm" data-act="riprendi">Riprendi</button></section>' : '') +
+    '<div class="rel"><h1 class="logo"><span>Nomi</span><span>Cose</span><span>Città</span></h1><div class="slot home"></div></div>' +
     '<section class="card"><h2>Chi gioca</h2>' +
       '<div class="stepper"><button class="sq" type="button" data-act="n-" aria-label="Un giocatore in meno">−</button><b id="nplay">'+setup.n+'</b><button class="sq" type="button" data-act="n+" aria-label="Un giocatore in più">+</button><span class="micro">giocatori</span></div>' +
       '<div class="names">'+names+'</div></section>' +
@@ -786,8 +916,8 @@ function vJoining(){
 }
 function vPick(s){
   let seats = '', free = 0;
-  s.pl.forEach((n, i) => { if(i === 0) return; const tk = takenSeats.has(i); if(!tk) free++;
-    seats += tk ? '<div class="seat on"><span><i style="background:'+PCOL[i]+'"></i>'+esc(n)+'</span><small>già preso</small></div>' : '<button type="button" class="seat" data-act="seat" data-v="'+i+'"><span><i style="background:'+PCOL[i]+'"></i>'+esc(n)+'</span><small>sono io</small></button>'; });
+  s.pl.forEach((n, i) => { if(i === 0) return; const via = takenSeats.has(i) && awaySeats.has(i), tk = takenSeats.has(i) && !via; if(!tk) free++;
+    seats += tk ? '<div class="seat on"><span><i style="background:'+PCOL[i]+'"></i>'+esc(n)+'</span><small>già preso</small></div>' : '<button type="button" class="seat" data-act="seat" data-v="'+i+'"><span><i style="background:'+PCOL[i]+'"></i>'+esc(n)+'</span><small>'+(via ? 'è uscito: sono io' : 'sono io')+'</small></button>'; });
   return '<h1 class="d out huge">Chi sei?</h1>' + (seatMsg ? '<p class="note">'+esc(seatMsg)+'</p>' : '') +
     '<p class="note">'+(free ? 'Tocca il tuo nome: è il posto che '+esc(s.pl[0])+' ti ha assegnato.'+(s.ph !== 'lobby' ? ' La partita è già cominciata: entri dal prossimo turno.' : '') : 'Tutti i posti sono occupati.')+'</p>' +
     '<div class="stack">'+seats+'</div><button class="link" type="button" data-act="watch">Guardo soltanto</button>';
@@ -805,11 +935,13 @@ function vLobby(s){
       (missing.length ? '<button class="btn alt" type="button" disabled>Aspetto '+esc(missing.join(', '))+'</button><button class="link" type="button" data-act="go">Parti senza aspettare: chi manca scrive da questo telefono</button>'
                       : '<button class="btn" type="button" data-act="go">Tutti dentro: via!</button>');
   }
-  if(me.seat === -2) return '<div class="slot big"></div><div class="stack center"><p class="note">Stai guardando. Si parte quando '+esc(s.pl[0])+' preme Via.</p></div>';
+  if(me.seat === -2) return '<div class="slot big"></div><div class="stack center"><p class="note">Stai guardando. Si parte quando '+esc(s.pl[0])+' preme Via.</p>' + rientraBtn + '</div>';
   if(!seated(s)) return '<div class="slot big"></div><div class="stack center"><p class="note">Un attimo: confermo il tuo posto…</p></div>';
   return '<div class="slot big"></div><div class="stack center"><div class="d out who">'+esc(s.pl[me.seat]||'')+'</div><p class="note">Sei dentro. Si parte quando '+esc(s.pl[0])+' vede tutti collegati e preme Via.</p></div>';
 }
-const topBar = s => '<div class="top"><span class="pill micro">Lettera '+s.rn+' di '+s.rs+'</span>' + (s.tu ? '<span class="pill micro">'+(s.tu[6] ? 'Categoria ' : 'Turno ')+s.tu[3]+' di '+s.tu[4]+'</span>' : '') + (me.host ? '<button class="pill micro btnq" type="button" data-act="quit">'+(quitArm?'Sicuro?':'Esci')+'</button>' : '') + '</div>';
+/* chi sta solo guardando può sempre tornare a giocare: il tasto sta in alto, dove si vede senza scorrere */
+const rientraBtn = '<button class="pill micro btnq" type="button" data-act="rientra">Voglio giocare</button>';
+const topBar = s => '<div class="top"><span class="pill micro">Lettera '+s.rn+' di '+s.rs+'</span>' + (s.tu ? '<span class="pill micro">'+(s.tu[6] ? 'Categoria ' : 'Turno ')+s.tu[3]+' di '+s.tu[4]+'</span>' : '') + (me.host ? '<button class="pill micro btnq" type="button" data-act="quit">'+(quitArm?'Sicuro?':'Esci')+'</button>' : me.seat === -2 ? rientraBtn : '') + '</div>';
 function vLetter(s){
   const off = (s.sk || []).map((x, c) => x ? CATS[s.ca[c]].n : '').filter(Boolean);
   return topBar(s) + '<div class="slot big"></div><div class="stack center"><span class="micro pill">Si gioca con la</span><div class="d out huge">Lettera!</div>' + (off.length ? '<p class="note">Con questa lettera non si gioca: '+esc(off.join(', '))+'.</p>' : '') + '</div>';
@@ -819,7 +951,8 @@ function vTurn(s){
   if(isSim(s)){
     const done = s.dn || [], parts = s.pa || [], sent = iAnswered(s), who = mine ? s.pl[mySeat()] : 'Tutti';
     const lead = !writing(s) ? 'Pronti tutti' : (mine && !sent ? 'Scrivi,' : 'Scrivono tutti');
-    const chips = '<div class="chips center" style="justify-content:center">' + parts.map(i => '<span class="chip" aria-pressed="'+(done.indexOf(i) >= 0)+'" style="cursor:default">'+esc(s.pl[i])+'</span>').join('') + '</div>';
+    const chips = '<div class="chips center" style="justify-content:center">' + parts.map(i => '<span class="chip" aria-pressed="'+(done.indexOf(i) >= 0)+'" style="cursor:default">'+esc(s.pl[i])+((s.hu || []).indexOf(i) >= 0 ? ' <span aria-label="ha usato il suggerimento">💡</span>' : '')+'</span>').join('') + '</div>' +
+      ((s.hu || []).length ? '<p class="suggerito">💡 ha usato il suggerimento</p>' : '');
     let below = '';
     if(writing(s) && (!mine || sent)) below = '<p class="note center">'+(sent ? 'Inviata! Aspetta gli altri.' : secTxt()+' secondi per tutti, ognuno sul suo telefono.')+'</p>' + chips + '<div class="clock"><b id="tnum2">10</b><div class="bar"><i id="tfill2"></i></div></div>';
     else if(!writing(s) && !mine) below = '<p class="note center">Tra un attimo scrivono tutti insieme.</p>';
@@ -832,6 +965,7 @@ function vTurn(s){
   let below = '';
   if(!mine) below = '<p class="note center">'+(!writing(s) ? 'Tra un attimo tocca a '+esc(s.pl[p])+'.' : (s.tu[5] ? esc(s.pl[p])+' ha '+secTxt()+' secondi sul suo telefono.' : esc(s.pl[p])+' scrive dal telefono di '+esc(s.pl[0])+'.'))+'</p><div class="clock"><b id="tnum2">10</b><div class="bar"><i id="tfill2"></i></div></div>';
   else if(sent) below = '<p class="note center">Inviata!</p>';
+  if((s.hu || []).indexOf(p) >= 0) below += '<p class="suggerito">💡 '+esc(s.pl[p])+' ha usato il suggerimento</p>';
   return topBar(s) + '<div class="slot turn" data-ring="1"></div>' +
     '<div class="stack center"><span class="micro pill">'+lead+'</span><div class="d out who pop" data-k="'+s.tu[0]+'">'+esc(s.pl[p])+'</div>' +
     '<div class="d cat">'+esc(cat)+' <em>con la '+esc(s.le)+'</em></div></div>' + below;
@@ -850,6 +984,64 @@ function speedSheet(s, key, title, withBonus){
   const t = s[key] || [], idx = s.pl.map((_, i) => i).sort((a, b) => t[a] - t[b] || a - b), bo = s.bo || [];
   return '<div class="sheet"><h3>'+title+'</h3>' + idx.map((i, k) => '<div class="r"><i style="background:'+PCOL[i]+'"></i><b>'+esc(s.pl[i])+'</b><span class="w mu" style="opacity:1">'+(1 + idx.filter(j => (t[j] || 0) < (t[i] || 0)).length)+'º</span><span class="pt '+(withBonus && bo.indexOf(i) >= 0 ? 'p10' : 'p0')+'">'+(withBonus && bo.indexOf(i) >= 0 ? '+20' : secs(t[i] || 0))+'</span></div>').join('') + '</div>';
 }
+/* ————— «cos'è?»: la spiegazione da Wikipedia ————— */
+/* Si cerca solo il titolo preciso: una parola troncata o storpiata non trova niente e il tasto non compare.
+   Se Wikipedia rimanda a un titolo diverso, vale solo per le parole che stanno nel vocabolario. */
+const WIKI = new Map();          // parola → pagina trovata, oppure null
+const WIKI_NO = new Set('cazzo,cazzi,figa,fica,minchia,troia,puttana,stronzo,stronza,merda,culo,tette,pene,vagina,sesso,porno,coglione,coglioni,bocchino,pompino,scopare,sborra,zoccola,mignotta,frocio,negro'.split(','));
+const titolo = w => { const t = String(w).trim().toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
+function cercaWiki(w){
+  const k = norm(w);
+  if(WIKI.has(k)) return WIKI.get(k);
+  if(!k || tooShort(w) || k.split(' ').some(t => WIKI_NO.has(t))) return Promise.resolve(null);
+  const prova = t => fetch('https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=extracts%7Cdescription%7Cpageprops%7Cinfo&inprop=url&exintro=1&explaintext=1&exsentences=2&titles=' + encodeURIComponent(t))
+    .then(r => { if(!r.ok) throw new Error('wikipedia ' + r.status); return r.json(); })
+    .then(j => { const pg = j && j.query && j.query.pages && j.query.pages[0];
+      if(!pg || pg.missing || pg.invalid) return null;
+      const n = norm(String(pg.title).replace(/\s*\(.*\)$/, ''));
+      if(forms(k).indexOf(n) < 0 && inVoc(w) !== true) return null;
+      const varie = !!(pg.pageprops && 'disambiguation' in pg.pageprops);
+      return {titolo:pg.title, breve:varie ? '' : (pg.description || ''), testo:varie ? 'Questa parola può voler dire più cose: su Wikipedia trovi l\'elenco.' : (pg.extract || ''), url:pg.canonicalurl || pg.fullurl}; });
+  const maiuscole = titolo(w).replace(/ (\S)/g, (m, c) => ' ' + c.toUpperCase());
+  const q = prova(titolo(w)).then(p => p || (maiuscole !== titolo(w) ? prova(maiuscole) : null))
+    .then(p => { WIKI.set(k, p); return p; })
+    .catch(() => { WIKI.delete(k); return null; });      // senza rete si riproverà la prossima volta
+  WIKI.set(k, q);
+  return q;
+}
+/* per il riepilogo: la pagina se è già arrivata; altrimenti la si chiede e si ridisegna quando c'è */
+const wikiChiesti = new Set();
+function wikiFor(w){
+  const v = WIKI.get(norm(w));
+  if(v && !v.then) return v;
+  if(v === null || wikiChiesti.has(norm(w))) return null;
+  wikiChiesti.add(norm(w));
+  cercaWiki(w).then(p => { if(p && S && S.ph === 'scores'){ const top = ui.scrollTop; render(); ui.scrollTop = top; } });
+  return null;
+}
+const scheda = document.createElement('div');
+scheda.id = 'scheda'; scheda.hidden = true; scheda.setAttribute('role', 'dialog'); scheda.setAttribute('aria-modal', 'true');
+document.body.appendChild(scheda);
+let schedaDi = '';
+function chiudiScheda(){ scheda.hidden = true; schedaDi = ''; }
+function apriScheda(w){
+  const k = schedaDi = norm(w);
+  const disegna = p => {
+    if(schedaDi !== k) return;
+    scheda.innerHTML = '<div class="foglio"><h3>'+esc(p ? p.titolo : titolo(w))+'</h3>' +
+      (p ? (p.breve ? '<p class="breve">'+esc(p.breve)+'</p>' : '') + '<p class="testo">'+esc(p.testo)+'</p><a href="'+esc(p.url)+'" target="_blank" rel="noopener">Leggi tutto su Wikipedia</a><small>Testo di Wikipedia, licenza CC BY-SA</small>'
+         : '<p class="testo">'+(p === undefined ? 'Cerco…' : 'Non ho trovato una spiegazione.')+'</p>') +
+      '<button type="button" data-chiudi>Chiudi</button></div>';
+    scheda.hidden = false;
+  };
+  const v = WIKI.get(k);
+  if(v && !v.then) return disegna(v);
+  disegna(undefined);
+  Promise.resolve(cercaWiki(w)).then(disegna);
+}
+scheda.addEventListener('click', ev => { if(ev.target === scheda || ev.target.closest('[data-chiudi]')) chiudiScheda(); });
+document.addEventListener('keydown', ev => { if(ev.key === 'Escape') chiudiScheda(); });
+
 function vScores(s){
   let sheets = '';
   (s.res||[]).forEach((row, c) => {
@@ -857,10 +1049,13 @@ function vScores(s){
     sheets += '<div class="sheet"><h3>'+esc(CATS[s.ca[c]].n)+' con la '+esc(s.le)+'</h3>';
     row.forEach((a, p) => {
       const w = a[0], pts = a[1], st = a[2], can = me.host && (st==='ok'||st==='dup'||st==='no') && !tooShort(w);
-      const word = st==='vuoto' ? '<span class="w mu">non ha risposto</span>' : '<span><span class="w'+(pts<0?' no':'')+'">'+esc(w)+'</span>'+(st==='rip' ? ' <small class="tagrip">già usata</small>' : '')+'</span>';
+      const word = st==='vuoto' ? '<span class="w mu">non ha risposto</span>' : '<span><span class="w'+(pts<0?' no':'')+'">'+esc(w)+'</span>'+(st==='rip' ? ' <small class="tagrip">già usata</small>' : '')+(a[3] ? ' <span aria-label="con il suggerimento">💡</span>' : '')+'</span>';
       const inner = '<i style="background:'+PCOL[p]+'"></i><b>'+esc(s.pl[p])+'</b>'+word+'<span class="pt '+ptCls(pts)+'">'+ptTxt(pts)+'</span>';
       sheets += can ? '<button type="button" class="r" data-act="contest" data-c="'+c+'" data-p="'+p+'" aria-label="Cambia giudizio su '+esc(w)+'">'+inner+'</button>' : '<div class="r">'+inner+'</div>';
+      if(st === 'no' && wikiFor(w)) sheets += '<button type="button" class="cosa" data-act="wiki" data-w="'+esc(w)+'">Cos\'è «'+esc(w)+'»?</button>';
     });
+    const sol = (s.so || [])[c];
+    if(sol && sol.length) sheets += '<div class="sol"><span>Si poteva dire</span>' + sol.map(x => '<button type="button" data-act="wiki" data-w="'+esc(x)+'">'+esc(x)+'</button>').join('') + '</div>';
     sheets += '</div>';
   });
   const last = s.rn >= s.rs;
@@ -882,7 +1077,7 @@ function vFinal(s){
 }
 
 /* ————— comandi ————— */
-function goHome(){ clearTimeout(tm); clearTimeout(localTO); leaveRoom(); G = null; S = null; phaseKey = ''; me = {host:true, seat:0}; view = 'setup'; joinMsg = ''; ans.blur(); ui.scrollTop = 0; render(); }
+function goHome(){ if(me.host) scordaPartita(); lasciaAcceso(); chiudiScheda(); clearTimeout(tm); clearTimeout(localTO); leaveRoom(); G = null; S = null; phaseKey = ''; me = {host:true, seat:0}; view = 'setup'; joinMsg = ''; ans.blur(); ui.scrollTop = 0; render(); }
 ui.addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if(!b) return;
   const act = b.dataset.act, v = b.dataset.v;
@@ -900,7 +1095,7 @@ ui.addEventListener('click', ev => {
     if(sampleCap){ try{ Promise.resolve(sampleCap('Rispondi solo con la parola: pronto', {modelTier:'quick'})).catch(e => { if(e && e.code==='not_granted') sampleCap = null; }); }catch(e){} }
     if(SRV && SRV.giudice && judgePw){
       b.disabled = true;
-      fetch('/api/ncc-pop/accesso', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({password:judgePw})}).then(r => r.status).catch(() => 0).then(st => {
+      fetch('api/ncc-pop/accesso', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({password:judgePw})}).then(r => r.status).catch(() => 0).then(st => {
         if(st === 401 || st === 429){ pwMsg = st === 429 ? 'Troppi tentativi sbagliati. Aspetta dieci minuti, oppure svuota il campo e gioca senza Claude.' : 'Password del giudice sbagliata. Correggila, oppure svuota il campo per giocare senza Claude.'; render(); return; }
         pwMsg = ''; hostCreate();
       });
@@ -910,6 +1105,8 @@ ui.addEventListener('click', ev => {
     if(setup.mode === 'solo'){ try{ ans.focus({preventScroll:true}); }catch(e){} }
     hostCreate();
   }
+  else if(act === 'riprendi'){ riprendi(); }
+  else if(act === 'continua'){ try{ ans.focus({preventScroll:true}); }catch(e){} continua(); }
   else if(act === 'go'){ if(!G || G.phase !== 'lobby') return; try{ ans.focus({preventScroll:true}); }catch(e){} startRounds(); }
   else if(act === 'next'){ if(!G || G.phase!=='scores') return; if(G.round < G.rounds){ try{ ans.focus({preventScroll:true}); }catch(e){} nextRound(); } else { speedBonus(); setPhase('final'); } }
   else if(act === 'again'){ if(G){ try{ ans.focus({preventScroll:true}); }catch(e){} startRounds(); } }
@@ -918,8 +1115,10 @@ ui.addEventListener('click', ev => {
   else if(act === 'home'){ goHome(); }
   else if(act === 'code'){ view = 'code'; joinMsg = ''; render(); const c = $('#codein'); if(c) c.focus(); }
   else if(act === 'join'){ const c = $('#codein'); joinGame(c ? c.value : ''); }
-  else if(act === 'seat'){ me.seat = +v; seatMsg = ''; try{ if(S && S.code) sessionStorage.setItem('ncc-posto', S.code + ':' + me.seat); }catch(e){} if(R) R.presence({role:'p', seat:me.seat}).catch(()=>{}); render(); }
-  else if(act === 'watch'){ me.seat = -2; seatMsg = ''; render(); }
+  else if(act === 'seat'){ me.seat = +v; seatMsg = ''; ricorda(stanza, {posto:me.seat}); if(R) R.presence({role:'p', seat:me.seat}).catch(()=>{}); render(); }
+  else if(act === 'watch'){ me.seat = -2; seatMsg = ''; ricorda(stanza, {posto:0}); render(); }
+  else if(act === 'wiki'){ apriScheda(b.dataset.w); }
+  else if(act === 'rientra'){ me.seat = -1; seatMsg = ''; render(); }
 });
 ui.addEventListener('input', ev => { const t = ev.target; if(t && t.id === 'pw'){ judgePw = t.value; pwMsg = ''; pwAsked = false; try{ localStorage.setItem('ncc-pw', judgePw); }catch(e){} return; } if(t && t.dataset && t.dataset.i != null && t.id.indexOf('nm')===0){ setup.names[+t.dataset.i] = t.value; saveSetup(); } });
 function submitNow(){
@@ -938,7 +1137,10 @@ hintBtn.addEventListener('click', () => {
   else if(myRound === s.rn) taken = myWords;
   const w = pickHint(s.ca[s.tu[2]], s.le, taken);
   if(!w){ ans.placeholder = 'Nessun suggerimento per questa lettera'; return; }
-  hintFor = s.tu[0]; ans.value = w.toUpperCase(); sfx.ok(); layoutTurnbar();
+  hintFor = s.tu[0]; ans.value = w.toUpperCase(); sfx.ok();
+  if(!me.host){ if(R) R.presence({su:s.tu[0]}).catch(() => {}); }
+  else if(G && spendHint(hintSeat(s), true)){ G.v++; pub(); }
+  layoutTurnbar();
 });
 /* il suggerimento è speso quando parte una risposta in quel turno, anche se il giocatore ha poi cambiato la parola */
 sendBtn.addEventListener('pointerdown', ev => ev.preventDefault());   // il campo resta attivo e la tastiera non si chiude
