@@ -768,7 +768,7 @@ function BjResultStage({ t, dim }: { t: BjTbl; dim: { w: number; h: number } }) 
         <div className="seats4">
           {nos.map(no => {
             const s = t.seats[String(no)]!;
-            if (!s.playerId) return <div key={no} className="rs"><div className="rscards"><Card back w={34} /></div><div className="rsav" style={{ marginTop: 20 }}><Avatar size={44} /></div><div className="rsnm">Libero</div></div>;
+            if (!s.playerId) return <div key={no} className="rs" style={{ opacity: 0.5 }}><div className="rscards"><div style={{ width: 34, height: 48, borderRadius: 4, border: '1px dashed rgba(255,255,255,.2)' }} /></div><div className="rsav" style={{ marginTop: 20 }}><Avatar size={44} /></div><div className="rsnm">Libero</div></div>;
             const o = outcomeBadge(s.outcome);
             return (
               <div key={no} className="rs">
