@@ -1098,6 +1098,24 @@ function HomeJoinInner() {
         </button>
       )}
 
+      {/* ── Cambia partita: via d'uscita dal riaggancio automatico ──
+          Chi apre /home/join e viene riagganciato a una serata ancora attiva ma
+          SBAGLIATA deve poter tornare al codice, sia in attesa (lobby) sia nelle
+          schermate d'attesa "playing" (es. "l'animatore sta scegliendo…"). A gioco
+          attivo chiede conferma, per non uscire per sbaglio. Nascosto nelle
+          schermate fullscreen di Lockdown (come l'inbox, seguono il book). */}
+      {player && !(phase === 'playing' && String(session?.roundPayload?.mode) === 'home-lockdown') && (
+        <button onClick={() => {
+            if (phase === 'playing' && !window.confirm('Uscire da questa partita e inserire un altro codice?')) return;
+            clearJoin();
+            window.location.replace('/home/join');
+          }}
+          className="fixed z-[9990] left-3 top-[76px] flex h-9 items-center gap-1 rounded-full px-3 text-[12px] font-bold"
+          style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.25)', color: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(4px)' }}>
+          ⎋ Cambia partita
+        </button>
+      )}
+
       {/* ── Messaggi Segreti: incoming popup ── */}
       {chatPopup && (
         <div className="fixed bottom-24 inset-x-3 z-[9991] rounded-2xl p-4 shadow-2xl safe-bottom"
