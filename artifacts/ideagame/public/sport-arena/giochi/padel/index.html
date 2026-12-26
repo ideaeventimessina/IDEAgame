@@ -67,6 +67,15 @@ canvas{display:block;touch-action:none}
   color:var(--dark0);background:var(--ball);padding:14px 30px;border-radius:4px;
   box-shadow:0 10px 34px -8px rgba(216,242,74,.6);animation:respira 2.4s ease-in-out infinite}
 @keyframes respira{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.velo .obiettivo{font-size:16px;letter-spacing:.02em;color:rgba(234,242,247,.9);
+  margin:14px 0 0;font-weight:600;text-transform:none}
+.velo .obiettivo b{color:var(--ball);font-weight:800}
+.velo .comandi{display:flex;gap:14px;margin:18px 0 0;flex-wrap:wrap;justify-content:center}
+.velo .comandi span{background:rgba(255,255,255,.08);backdrop-filter:blur(3px);
+  border-radius:14px;padding:12px 18px;font-size:13px;line-height:1.5;font-weight:600;
+  color:rgba(234,242,247,.9);letter-spacing:.01em;text-transform:none;
+  box-shadow:0 6px 18px -8px rgba(0,0,0,.5)}
+.velo .comandi b{color:var(--ball);font-weight:800}
 #fine{display:none;opacity:0;transition:opacity .45s var(--e-out)}
 #fine h2{font-family:var(--font-display);font-size:clamp(34px,8vw,74px);margin:0;letter-spacing:-.04em}
 #fine p{font-family:var(--font-display);font-size:clamp(26px,5vw,44px);color:var(--ball);
@@ -138,8 +147,10 @@ canvas{display:block;touch-action:none}
 <div class="velo" id="overlay">
   <h1>PADEL<em>ARENA</em></h1>
   <div class="riga"></div>
-  <p>Gabbia di vetro · Notturna · Primo a 7</p>
-  <div id="tocca">TOCCA PER GIOCARE</div>
+  <p>Gabbia di vetro · Notturna · Uno contro uno</p>
+  <div class="obiettivo">Fai <b>7 punti</b> prima dell'avversario</div>
+  <div class="comandi"><span>👆 <b>Trascina</b><br>per muoverti</span><span>✋ <b>Tocca</b><br>per schiacciare</span></div>
+  <div id="tocca">GIOCA</div>
 </div>
 
 <div class="velo" id="fine">
