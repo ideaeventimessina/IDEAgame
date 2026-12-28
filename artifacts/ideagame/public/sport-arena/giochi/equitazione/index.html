@@ -201,6 +201,16 @@ function faretto(x, z){
 }
 faretto(-9, -10); faretto(9, -10); faretto(-9, 10); faretto(9, 10);
 
+/* Fill morbido dal lato camera + rim freddo dal fondo: staccano i cavalli
+   dal buio dell'arena e fanno leggere le forme tonde (look "eroe" Switch Sports),
+   senza slavare il maneggio notturno. */
+const fill = new THREE.DirectionalLight(0xe4f0ff, 0.42);
+fill.position.set(4, 7, 13);
+scena.add(fill);
+const rim = new THREE.DirectionalLight(0xbfe0ff, 0.55);
+rim.position.set(-3, 5, -14);
+scena.add(rim);
+
 /* ==================== maneggio ==================== */
 function texturaSabbia(){
   const c = document.createElement('canvas');
@@ -384,12 +394,15 @@ function creaCavallo(colore, manto){
   manto = manto || { corpo: 0x9c6b3e, criniera: 0x2e1c0e, muso: 0x5e3a20 };
   const radice = new THREE.Group();
   /* un filo di emissive sul manto evita che diventi un blob nero sotto la luce notturna */
-  const pelo = new THREE.MeshStandardMaterial({ color: manto.corpo, roughness: 0.62, emissive: manto.corpo, emissiveIntensity: 0.1 });
-  const peloMuso = new THREE.MeshStandardMaterial({ color: manto.muso, roughness: 0.6, emissive: manto.muso, emissiveIntensity: 0.08 });
-  const criniera = new THREE.MeshStandardMaterial({ color: manto.criniera, roughness: 0.68, emissive: manto.criniera, emissiveIntensity: 0.07 });
-  const zoccolo = new THREE.MeshStandardMaterial({ color: 0x241810, roughness: 0.45, metalness: 0.15 });
-  const occhioMat = new THREE.MeshStandardMaterial({ color: 0x0b0b0e, roughness: 0.25, emissive: 0x05050a });
-  const casacca = new THREE.MeshStandardMaterial({ color: colore, roughness: 0.55 });
+  /* pelo lucido-satinato: un filo di specular (roughness più bassa + leggero sheen)
+     dà il riflesso morbido del manto, il tocco "vivo" del look Switch Sports che
+     distingue un cavallo vero da un blob di creta. */
+  const pelo = new THREE.MeshPhysicalMaterial({ color: manto.corpo, roughness: 0.48, emissive: manto.corpo, emissiveIntensity: 0.09, sheen: 0.6, sheenRoughness: 0.5, sheenColor: 0xfff1dd });
+  const peloMuso = new THREE.MeshStandardMaterial({ color: manto.muso, roughness: 0.5, emissive: manto.muso, emissiveIntensity: 0.07 });
+  const criniera = new THREE.MeshStandardMaterial({ color: manto.criniera, roughness: 0.62, emissive: manto.criniera, emissiveIntensity: 0.07 });
+  const zoccolo = new THREE.MeshStandardMaterial({ color: 0x241810, roughness: 0.4, metalness: 0.2 });
+  const occhioMat = new THREE.MeshStandardMaterial({ color: 0x0b0b0e, roughness: 0.2, emissive: 0x05050a });
+  const casacca = new THREE.MeshPhysicalMaterial({ color: colore, roughness: 0.42, sheen: 0.5, sheenRoughness: 0.6, sheenColor: 0xffffff });
   const pelle = new THREE.MeshStandardMaterial({ color: 0xf2c9a0, roughness: 0.6 });
 
   const corpo = new THREE.Group();
@@ -402,15 +415,21 @@ function creaCavallo(colore, manto){
   busto.castShadow = true;
   corpo.add(busto);
   const groppa = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), pelo);
-  groppa.position.set(0, 0.06, 0.56);
-  groppa.scale.set(0.92, 1.0, 0.9);
+  groppa.position.set(0, 0.0, 0.52);
+  groppa.scale.set(0.86, 0.9, 1.05);        /* quarto posteriore ovale, non palla */
   groppa.castShadow = true;
   corpo.add(groppa);
   const petto = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 12), pelo);
   petto.position.set(0, 0.0, -0.56);
-  petto.scale.set(0.9, 1.0, 0.9);
+  petto.scale.set(0.92, 1.02, 0.92);
   petto.castShadow = true;
   corpo.add(petto);
+  /* garrese: rialzo della spalla dove il collo incontra il dorso → profilo da cavallo */
+  const garrese = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 12), pelo);
+  garrese.position.set(0, 0.17, -0.4);
+  garrese.scale.set(0.85, 0.7, 1.1);
+  garrese.castShadow = true;
+  corpo.add(garrese);
 
   /* --- collo inclinato, affusolato --- */
   const collo = new THREE.Group();
@@ -460,10 +479,18 @@ function creaCavallo(colore, manto){
     occhio.position.set(l * 0.1, 0.03, -0.05);
     testaG.add(occhio);
   }
-  const ciuffo = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.05), criniera);
-  ciuffo.position.set(0, 0.11, 0.0);
-  ciuffo.rotation.x = -0.3;
+  /* ciuffo morbido fra le orecchie + due ciocche che ricadono: non un mattoncino */
+  const ciuffo = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.08, 6, 10), criniera);
+  ciuffo.position.set(0, 0.1, 0.02);
+  ciuffo.rotation.x = -0.35;
+  ciuffo.castShadow = true;
   testaG.add(ciuffo);
+  for(const l of [-1, 1]){
+    const ciocchina = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.07, 5, 8), criniera);
+    ciocchina.position.set(l * 0.035, 0.07, -0.02);
+    ciocchina.rotation.set(-0.5, 0, l * 0.2);
+    testaG.add(ciocchina);
+  }
 
   /* --- coda folta e fluente --- */
   const coda = new THREE.Group();
@@ -504,33 +531,74 @@ function creaCavallo(colore, manto){
   const zAntSx = zampa(-1, -1), zAntDx = zampa(1, -1);
   const zPostSx = zampa(-1, 1), zPostDx = zampa(1, 1);
 
+  /* --- fantino in posizione raccolta da corsa: silk di squadra, casco con
+         visierina, braccia sulle redini, gambe piegate lungo i fianchi --- */
+  const stivale = new THREE.MeshStandardMaterial({ color: 0x1a1206, roughness: 0.38, metalness: 0.22 });
   const fantino = new THREE.Group();
-  fantino.position.set(0, 0.34, -0.05);
+  fantino.position.set(0, 0.3, 0.02);
   corpo.add(fantino);
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.32, 6, 10), casacca);
-  torso.position.y = 0.24;
-  torso.rotation.x = -0.25;
+
+  const bacino = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.07, 6, 10), casacca);
+  bacino.position.set(0, 0.14, 0.04);
+  bacino.castShadow = true;
+  fantino.add(bacino);
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.115, 0.26, 6, 10), casacca);
+  torso.position.set(0, 0.3, -0.12);
+  torso.rotation.x = -0.78;                   /* piegato in avanti sul collo */
   torso.castShadow = true;
   fantino.add(torso);
-  const testaFant = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 10), pelle);
-  testaFant.position.y = 0.46;
+
+  const testaFant = new THREE.Mesh(new THREE.SphereGeometry(0.08, 14, 12), pelle);
+  testaFant.position.set(0, 0.45, -0.27);
   testaFant.castShadow = true;
   fantino.add(testaFant);
-  const casco = new THREE.Mesh(new THREE.SphereGeometry(0.105, 14, 10, 0, 6.3, 0, 1.7), casacca);
-  casco.position.y = 0.48;
+  const casco = new THREE.Mesh(new THREE.SphereGeometry(0.092, 16, 12, 0, 6.3, 0, 1.95), casacca);
+  casco.position.set(0, 0.47, -0.27);
+  casco.castShadow = true;
   fantino.add(casco);
+  const visiera = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.022, 0.08), stivale);
+  visiera.position.set(0, 0.45, -0.34);
+  visiera.castShadow = true;
+  fantino.add(visiera);
+
+  /* braccia tese in avanti-basso: mani verso il garrese (redini) */
   function braccioFantino(lato){
     const s = new THREE.Group();
-    s.position.set(lato * 0.13, 0.34, -0.06);
+    s.position.set(lato * 0.1, 0.33, -0.17);
     fantino.add(s);
-    const arto = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.24, 4, 8), pelle);
-    arto.rotation.x = 1.1;
-    arto.position.set(0, -0.05, -0.13);
+    const arto = new THREE.Mesh(new THREE.CapsuleGeometry(0.035, 0.24, 5, 8), casacca);
+    arto.rotation.x = 1.3;
+    arto.position.set(0, -0.06, -0.11);
     arto.castShadow = true;
     s.add(arto);
+    const mano = new THREE.Mesh(new THREE.SphereGeometry(0.034, 8, 8), pelle);
+    mano.position.set(0, -0.12, -0.22);
+    s.add(mano);
     return s;
   }
   braccioFantino(-1); braccioFantino(1);
+
+  /* gambe piegate che scendono lungo i fianchi del cavallo, con stivali scuri */
+  function gambaFantino(lato){
+    const g = new THREE.Group();
+    g.position.set(lato * 0.15, 0.06, 0.02);
+    fantino.add(g);
+    const coscia = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.13, 5, 8), casacca);
+    coscia.rotation.x = 1.35;
+    coscia.position.set(0, -0.02, -0.09);
+    coscia.castShadow = true;
+    g.add(coscia);
+    const stinco = new THREE.Mesh(new THREE.CapsuleGeometry(0.046, 0.2, 5, 8), stivale);
+    stinco.position.set(lato * 0.04, -0.18, -0.05);
+    stinco.castShadow = true;
+    g.add(stinco);
+    const piede = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.05, 0.13), stivale);
+    piede.position.set(lato * 0.04, -0.3, -0.08);
+    piede.castShadow = true;
+    g.add(piede);
+    return g;
+  }
+  gambaFantino(-1); gambaFantino(1);
 
   const anello = new THREE.Mesh(
     new THREE.RingGeometry(0.4, 0.5, 28),
