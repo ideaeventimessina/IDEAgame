@@ -152,7 +152,7 @@ const LARGO_VASCA = 3.1;
 const VEL_MAX = 6.6;
 const IMPULSO = 1.55;
 const SCATTO_COSTO = 0.36, COLPO_COSTO = 0.1, RIGENERO_FIATO = 0.15;
-const VASCHE_VITTORIA = 5;
+const VASCHE_VITTORIA = 3; /* primo a 3 vasche = "migliore di 5", come promette la schermata iniziale (prima era 5 = di fatto migliore di 9, partita infinita) */
 
 function gt(v, a, b){ return Math.max(a, Math.min(b, v)); }
 function xt(a, b, t){ return a + (b - a) * t; }
@@ -184,8 +184,8 @@ composer.addPass(bloom);
 composer.addPass(new OutputPass());
 composer.setSize(innerWidth, innerHeight);
 
-scena.add(new THREE.AmbientLight(0x3a4a5c, 0.85));
-const luna = new THREE.DirectionalLight(0xcfe6ff, 0.9);
+scena.add(new THREE.AmbientLight(0x3a4a5c, 0.95));
+const luna = new THREE.DirectionalLight(0xcfe6ff, 1.0);
 luna.position.set(-6, 14, -8);
 luna.castShadow = true;
 luna.shadow.mapSize.set(2048, 2048);
@@ -602,12 +602,17 @@ function loop(ora){
   animaNuotatore(nuotatoreO, S.velO, dt);
 
   S.shake = Math.max(0, S.shake - dt * 3);
-  const puntoAvanti = Math.min(nuotatoreP.position.z, nuotatoreO.position.z);
+  // La camera segue SEMPRE il nuotatore del giocatore: è il suo avatar e deve
+  // restare sempre in scena, in una posizione costante e leggibile. Prima seguiva
+  // il leader (min delle z): appena l'IA scattava avanti il giocatore finiva fuori
+  // campo dietro la camera e sembrava che il gioco non rispondesse. L'avversario
+  // nella corsia accanto resta comunque visibile davanti quando è in testa.
+  const puntoAvanti = nuotatoreP.position.z;
   S.camZ = xt(S.camZ, puntoAvanti, 1 - Math.pow(0.002, dt));
   const shk = S.shake * S.shake;
   // Camera CENTRATA sulla vasca: stesso asse X del mirino (0) così le due corsie
   // restano simmetriche e non c'è metà schermo nera di lato. Dietro al nuotatore
-  // in testa, leggermente dall'alto, per leggere bene la piscina.
+  // del giocatore, leggermente dall'alto, per leggere bene la piscina.
   camera.position.set(Xe(-1, 1) * shk * 0.25, 3.7 + Xe(-1, 1) * shk * 0.2, S.camZ + 5.6);
   camera.lookAt(0, 0.45, S.camZ - 3.2);
 

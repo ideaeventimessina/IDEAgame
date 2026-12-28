@@ -184,7 +184,7 @@ function cieloArcade(){
 }
 const scena = new THREE.Scene();
 scena.background = cieloArcade();
-scena.fog = new THREE.Fog(0x9fd0f5, 58, 135);
+scena.fog = new THREE.Fog(0x7fb2da, 62, 145);
 
 const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 100);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -194,14 +194,14 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.85;
+renderer.toneMappingExposure = 0.78;
 document.getElementById('app').appendChild(renderer.domElement);
 
 /* IBL morbida da RoomEnvironment: dà alle superfici pulite un riflesso tenue
    e uniforme, la "plastica premium" dello stile arcade. */
 const pmrem = new THREE.PMREMGenerator(renderer);
 scena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scena.environmentIntensity = 0.42;
+scena.environmentIntensity = 0.32;
 pmrem.dispose();
 
 /* Bloom arcade: un alone gentile solo sui punti più luminosi (linee bianche,
@@ -210,18 +210,18 @@ pmrem.dispose();
    Catena: RenderPass → UnrealBloom → OutputPass (tone-map ACES in uscita). */
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scena, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.22, 0.5, 0.9);
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.13, 0.5, 0.94);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 composer.setSize(innerWidth, innerHeight);
 
 /* Luce di cielo/terreno: riempie le ombre di azzurro in alto e di verde erba
    in basso, niente nero. Giornata limpida. */
-const emisfero = new THREE.HemisphereLight(0xcfe8ff, 0x3f7a34, 0.52);
+const emisfero = new THREE.HemisphereLight(0xcfe8ff, 0x3f7a34, 0.40);
 scena.add(emisfero);
 
 /* Sole: key morbida e calda, ombre soffici (PCFSoft già impostato). */
-const sole = new THREE.DirectionalLight(0xfff1d6, 1.5);
+const sole = new THREE.DirectionalLight(0xfff1d6, 1.35);
 sole.position.set(-9, 18, 10);
 sole.castShadow = true;
 sole.shadow.mapSize.set(2048, 2048);

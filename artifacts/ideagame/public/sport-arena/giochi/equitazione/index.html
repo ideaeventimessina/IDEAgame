@@ -397,18 +397,18 @@ function creaCavallo(colore, manto){
   radice.add(corpo);
 
   /* --- tronco pieno: barile + spalla + groppa, forme morbide leggibili --- */
-  const busto = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.74, 8, 16), pelo);
-  busto.rotation.z = Math.PI / 2;
+  const busto = new THREE.Mesh(new THREE.CapsuleGeometry(0.27, 0.92, 8, 16), pelo);
+  busto.rotation.x = Math.PI / 2;
   busto.castShadow = true;
   corpo.add(busto);
-  const groppa = new THREE.Mesh(new THREE.SphereGeometry(0.33, 16, 12), pelo);
-  groppa.position.set(0, 0.03, 0.42);
-  groppa.scale.set(1, 1.02, 0.9);
+  const groppa = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), pelo);
+  groppa.position.set(0, 0.06, 0.56);
+  groppa.scale.set(0.92, 1.0, 0.9);
   groppa.castShadow = true;
   corpo.add(groppa);
-  const petto = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), pelo);
-  petto.position.set(0, 0.0, -0.42);
-  petto.scale.set(1, 1.04, 0.85);
+  const petto = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 12), pelo);
+  petto.position.set(0, 0.0, -0.56);
+  petto.scale.set(0.9, 1.0, 0.9);
   petto.castShadow = true;
   corpo.add(petto);
 
@@ -482,7 +482,7 @@ function creaCavallo(colore, manto){
   /* --- zampe distinte e corpose, con zoccolo (kinematica invariata) --- */
   function zampa(lato, avanti){
     const anca = new THREE.Group();
-    anca.position.set(lato * 0.16, -0.12, avanti * 0.38);
+    anca.position.set(lato * 0.17, -0.12, avanti * 0.46);
     corpo.add(anca);
     const coscia = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.32, 6, 10), pelo);
     coscia.position.y = -0.18;

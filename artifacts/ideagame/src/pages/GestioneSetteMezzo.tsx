@@ -21,6 +21,10 @@ import { useRiposo, useSerataCasinoFerma } from '@/hooks/useRiposo';
 
 const API = ((import.meta.env.BASE_URL as string) || '/') + 'api';
 const ORIGIN = window.location.origin + ((import.meta.env.BASE_URL as string) || '/');
+// I deep-link (QR monitor/regia/telefono/mazziere) DEVONO puntare alla rotta
+// /gestione/casino, dove vive il parser dei parametri sm/smplay/smregia/smdealer.
+// Senza questo pezzo il QR apre la radice "/" (la home) ignorando il parametro.
+const CBASE = ORIGIN + 'gestione/casino';
 const AB = (import.meta.env.BASE_URL as string) || '/';
 const api = (path: string, body?: unknown, method = 'POST') =>
   fetch(`${API}${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: method === 'GET' ? undefined : JSON.stringify(body ?? {}) }).then(r => r.json());
@@ -579,7 +583,7 @@ export function SetteMezzoMonitor({ displayCode }: { displayCode: string }) {
     4: { left: '40%', top: '86%' }, 5: { left: '20%', top: '74%' }, 6: { left: '12%', top: '44%' }, 7: { left: '50%', top: '90%' },
   };
   const circ = (i: number, n: number) => { const a = (30 + (i / n) * 300) * Math.PI / 180; return { left: `${50 + 40 * Math.cos(a)}%`, top: `${58 + 34 * Math.sin(a)}%` }; };
-  const joinUrl = `${ORIGIN}?smplay=${displayCode}`;
+  const joinUrl = `${CBASE}?smplay=${displayCode}`;
   const h0 = t.history[0];
 
   const hybrid = t.mode === 'hybrid';
@@ -710,7 +714,7 @@ export function SetteMezzoRegia({ displayCode }: { displayCode: string }) {
   }, [sid, t]);
   if (!t) return <div className="smr"><style>{REGIA_CSS}</style><div className="wrap"><h1>Regia Sette e Mezzo</h1><div className="sub">Carico…</div></div></div>;
   const closed = t.phase === 'waiting' || t.phase === 'result';
-  const monUrl = `${ORIGIN}?sm=${displayCode}`, playUrl = `${ORIGIN}?smplay=${displayCode}`;
+  const monUrl = `${CBASE}?sm=${displayCode}`, playUrl = `${CBASE}?smplay=${displayCode}`;
   const mainBtn = t.phase === 'betting'
     ? <button className="gbtn" disabled={busy} onClick={() => call('/gestione/casino/sm/deal', {})}>🂠 Chiudi puntate e distribuisci</button>
     : t.phase === 'playing'
@@ -742,7 +746,7 @@ export function SetteMezzoRegia({ displayCode }: { displayCode: string }) {
             : <>
                 <div className="links">
                   {dealerCode
-                    ? <a className="lnk" href={`${ORIGIN}?smdealer=${dealerCode}`} target="_blank" rel="noreferrer"><span className="qr"><QRCodeSVG value={`${ORIGIN}?smdealer=${dealerCode}`} size={64} /></span><span className="lt">Telefono mazziere<small>inquadra il QR</small></span></a>
+                    ? <a className="lnk" href={`${CBASE}?smdealer=${dealerCode}`} target="_blank" rel="noreferrer"><span className="qr"><QRCodeSVG value={`${CBASE}?smdealer=${dealerCode}`} size={64} /></span><span className="lt">Telefono mazziere<small>inquadra il QR</small></span></a>
                     : <div className="lnk"><span className="lt">Mazziere legato ✓<small>riassegna per rivedere il QR</small></span></div>}
                 </div>
                 <div className="row" style={{ marginTop: 10 }}>
@@ -929,9 +933,9 @@ export function SetteMezzoTablesView({ sessionId }: { sessionId: string }) {
               <div style={{ fontFamily: 'monospace', color: '#9fc8a8' }}>{tb.displayCode}</div>
             </div>
             <div className="row" style={{ marginTop: 10 }}>
-              <a className="fbtn" style={{ textAlign: 'center', textDecoration: 'none' }} href={`${ORIGIN}?sm=${tb.displayCode}`} target="_blank" rel="noreferrer">🖥 Monitor</a>
-              <a className="fbtn" style={{ textAlign: 'center', textDecoration: 'none' }} href={`${ORIGIN}?smregia=${tb.displayCode}`} target="_blank" rel="noreferrer">🎛 Regia</a>
-              <a className="fbtn" style={{ textAlign: 'center', textDecoration: 'none' }} href={`${ORIGIN}?smplay=${tb.displayCode}`} target="_blank" rel="noreferrer">📱 Gioca</a>
+              <a className="fbtn" style={{ textAlign: 'center', textDecoration: 'none' }} href={`${CBASE}?sm=${tb.displayCode}`} target="_blank" rel="noreferrer">🖥 Monitor</a>
+              <a className="fbtn" style={{ textAlign: 'center', textDecoration: 'none' }} href={`${CBASE}?smregia=${tb.displayCode}`} target="_blank" rel="noreferrer">🎛 Regia</a>
+              <a className="fbtn" style={{ textAlign: 'center', textDecoration: 'none' }} href={`${CBASE}?smplay=${tb.displayCode}`} target="_blank" rel="noreferrer">📱 Gioca</a>
             </div>
           </div>
         ))}

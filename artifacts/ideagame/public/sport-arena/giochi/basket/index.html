@@ -162,7 +162,10 @@ function Xe(a, b){ return a + Math.random() * (b - a); }
 
 /* ==================== scena ==================== */
 const scena = new THREE.Scene();
-scena.fog = new THREE.Fog(0x060a10, 20, 42);
+/* Sfondo palestra notturna (non nero puro): riempie il vuoto sopra il campo,
+   soprattutto in verticale sul telefono, e si fonde con la nebbia all'orizzonte. */
+scena.background = new THREE.Color(0x16263c);
+scena.fog = new THREE.Fog(0x16263c, 26, 54);
 
 const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 100);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -172,12 +175,12 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.10;
+renderer.toneMappingExposure = 1.18;
 document.getElementById('app').appendChild(renderer.domElement);
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 scena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scena.environmentIntensity = 0.11;
+scena.environmentIntensity = 0.38;
 pmrem.dispose();
 
 /* Bloom arcade: un alone gentile solo sui punti più luminosi (fari, LED, retina,
@@ -186,13 +189,13 @@ pmrem.dispose();
    Catena: RenderPass → UnrealBloom → OutputPass (tone-map ACES in uscita). */
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scena, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.24, 0.5, 0.9);
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.20, 0.5, 0.9);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 composer.setSize(innerWidth, innerHeight);
 
-scena.add(new THREE.AmbientLight(0x1c2230, 0.22));
-const luna = new THREE.DirectionalLight(0xcfe6ff, 0.14);
+scena.add(new THREE.AmbientLight(0x3a4556, 0.55));
+const luna = new THREE.DirectionalLight(0xdbecff, 0.75);
 luna.position.set(-7, 15, -9);
 luna.castShadow = true;
 luna.shadow.mapSize.set(2048, 2048);
@@ -441,17 +444,20 @@ const texturaRete = reteCanestro();
 
 function canestro(z, direzione){
   const g = new THREE.Group();
-  const matPalo = new THREE.MeshStandardMaterial({ color: 0x1a2028, roughness: 0.55, metalness: 0 });
+  const matPalo = new THREE.MeshStandardMaterial({ color: 0x2b323c, roughness: 0.5, metalness: 0 });
   const matTabellone = new THREE.MeshStandardMaterial({ color: 0xeef3f8, roughness: 0.3, transparent: true, opacity: 0.92 });
   const matAnello = new THREE.MeshStandardMaterial({ color: 0xff5a2b, roughness: 0.32, metalness: 0, emissive: 0xff5a2b, emissiveIntensity: 0.55 });
 
-  const palo = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, ALTEZZA_CANESTRO + 0.9, 12), matPalo);
-  palo.position.set(0, (ALTEZZA_CANESTRO + 0.9) / 2, z + direzione * 1.35);
+  /* Palo e braccio DIETRO il tabellone (lato muro): prima stavano sul lato campo
+     e, con la camera che ora segue l'azione, formavano una grossa barra nera che
+     tagliava il centro dello schermo. Dietro il tabellone restano nascosti. */
+  const palo = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, ALTEZZA_CANESTRO + 0.9, 12), matPalo);
+  palo.position.set(0, (ALTEZZA_CANESTRO + 0.9) / 2, z - direzione * 0.3);
   palo.castShadow = true;
   g.add(palo);
 
-  const braccio = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 1.35), matPalo);
-  braccio.position.set(0, ALTEZZA_CANESTRO + 0.42, z + direzione * 0.68);
+  const braccio = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.92), matPalo);
+  braccio.position.set(0, ALTEZZA_CANESTRO + 0.42, z + direzione * 0.16);
   braccio.castShadow = true;
   g.add(braccio);
 
@@ -653,7 +659,7 @@ function suono(tipo, forza = 1){
 const S = {
   fase: 'attesa', pt: [0, 0], vel: new THREE.Vector3(), difficolta: 0,
   targetP: new THREE.Vector2(0, META_LUNGO - 2), targetO: new THREE.Vector2(0, -(META_LUNGO - 2)),
-  possesso: 'p', shake: 0, camX: 0, potenzaTiro: 0
+  possesso: 'p', shake: 0, camX: 0, camZ: META_LUNGO - 2 - 4.2, potenzaTiro: 0
 };
 let velP = new THREE.Vector2(), velO = new THREE.Vector2();
 
@@ -884,7 +890,11 @@ function tira(chi, potente){
 
 function fisicaPalla(dt){
   if(S.possesso){
-    if(S.possesso === 'p' && finestraTiro > 0){
+    // Breve attesa d'armamento (~0.14s) prima di lasciar partire il tiro: così il
+    // DOPPIO TAP fa in tempo a registrarsi e diventa schiacciata da 3. Prima il
+    // tiro partiva al primo frame e il secondo tap arrivava sempre troppo tardi,
+    // quindi la schiacciata non usciva mai. Resta comunque reattivo.
+    if(S.possesso === 'p' && finestraTiro > 0 && finestraTiro < 0.16){
       tira('p', S.potenzaTiro > 0);
       S.potenzaTiro = 0; finestraTiro = 0;
       return;
@@ -912,10 +922,14 @@ function fisicaPalla(dt){
         return;
       }
     }
-    const tabelloneZ = cnst.tabelloneZ;
-    const versoTabellone = (cnst.direzione > 0 ? palla.position.z > tabelloneZ - 0.06 : palla.position.z < tabelloneZ + 0.06);
-    if(versoTabellone && Math.abs(palla.position.x) < 0.75 && palla.position.y > ALTEZZA_CANESTRO - 0.5 && palla.position.y < ALTEZZA_CANESTRO + 0.5){
-      palla.position.z = tabelloneZ - cnst.direzione * 0.06;
+    /* Il tabellone respinge SOLO dietro il ferro (lato muro): prima il suo piano
+       stava DAVANTI al canestro e intercettava ogni tiro preciso ~0.04s prima
+       che raggiungesse il ferro, rimandando indietro la palla → canestri quasi
+       impossibili. Ora un tiro buono entra e solo i tiri lunghi/storti sbattono. */
+    const retroFerro = cnst.z - cnst.direzione * 0.1;
+    const oltreFerro = (cnst.direzione > 0 ? palla.position.z < retroFerro : palla.position.z > retroFerro);
+    if(oltreFerro && Math.abs(palla.position.x) < 0.75 && palla.position.y > ALTEZZA_CANESTRO - 0.5 && palla.position.y < ALTEZZA_CANESTRO + 0.5){
+      palla.position.z = retroFerro;
       S.vel.z = -S.vel.z * 0.5;
       S.vel.x *= 0.85;
     }
@@ -971,7 +985,7 @@ function loop(ora){
     if(tastiPremuti.has('ArrowRight') || tastiPremuti.has('KeyD')) S.targetP.x += t7;
     S.targetP.x = gt(S.targetP.x, -META_LARGO + 0.6, META_LARGO - 0.6);
     S.targetP.y = S.possesso === 'p'
-      ? gt(canestroA.z + 1.8, -(META_LUNGO - 1), META_LUNGO - 0.6)
+      ? gt(canestroA.z + 4.2, -(META_LUNGO - 1), META_LUNGO - 0.6)
       : gt(palla.position.z, META_LUNGO - 6, META_LUNGO - 0.6);
   }
 
@@ -1022,9 +1036,16 @@ function loop(ora){
 
   S.shake = Math.max(0, S.shake - dt * 3);
   S.camX = xt(S.camX, gt(palla.position.x * 0.1, -1, 1), 1 - Math.pow(0.004, dt));
+  /* La camera SEGUE l'azione in profondità: prima era fissa in fondo al campo e
+     tutta la fase d'attacco si schiacciava lontana e minuscola sotto il punteggio
+     (ingiocabile). Ora resta dietro il giocatore con un po' di anticipo verso il
+     canestro che attacca, così lui e il canestro restano grandi e centrati. */
+  const focoZ = gt(giocatore.position.z - 4.2, -7.2, META_LUNGO - 2);
+  S.camZ = xt(S.camZ, focoZ, 1 - Math.pow(0.0025, dt));
+  const offZ = baseCamPos.z - centroSguardo.z;
   const shk = S.shake * S.shake;
-  camera.position.set(baseCamPos.x + S.camX + Xe(-1, 1) * shk * 0.4, baseCamPos.y + Xe(-1, 1) * shk * 0.3, baseCamPos.z);
-  camera.lookAt(centroSguardo.x + S.camX * 0.4, centroSguardo.y, centroSguardo.z);
+  camera.position.set(baseCamPos.x + S.camX + Xe(-1, 1) * shk * 0.4, baseCamPos.y + Xe(-1, 1) * shk * 0.3, S.camZ + offZ + Xe(-1, 1) * shk * 0.2);
+  camera.lookAt(centroSguardo.x + S.camX * 0.4, centroSguardo.y, S.camZ);
 
   composer.render();
 }
