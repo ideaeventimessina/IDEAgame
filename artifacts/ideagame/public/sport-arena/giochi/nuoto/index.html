@@ -114,16 +114,16 @@ canvas{display:block;touch-action:none}
   <a id="marchio" href="/sport-arena" target="_top">NUOTO <b>ARENA</b></a>
   <div id="punteggio"><b class="p1">0</b><i>—</i><b class="p2">0</b></div>
   <div id="frase"></div>
-  <div id="aiuto"><b>Tocca a ritmo</b> per nuotare<br><b>Doppio tap</b>: scatto finale · Migliore di 5 vasche</div>
-  <div id="fiato"><div id="fiatoBarra"></div></div>
+  <div id="aiuto"><b>Tocca veloce</b> per nuotare · più tocchi, più veloce<br>Sei il nuotatore <b>AZZURRO</b> · Migliore di 5 vasche</div>
+  <div id="fiato" style="display:none"><div id="fiatoBarra"></div></div>
 </div>
 
 <div class="velo" id="overlay">
   <h1>NUOTO<em>ARENA</em></h1>
   <div class="riga"></div>
   <p>Piscina notturna · Uno contro uno · Migliore di 5</p>
-  <div class="obiettivo">Vinci <b>3 vasche</b> su 5</div>
-  <div class="comandi"><span>👆 <b>Tocca a ritmo</b><br>per nuotare</span><span>⚡ <b>Doppio tap</b><br>scatto finale</span></div>
+  <div class="obiettivo">Sei l'<b>AZZURRO</b> · vinci <b>3 vasche</b> su 5</div>
+  <div class="comandi"><span>👆 <b>Tocca veloce</b><br>per nuotare</span><span>⚡ <b>Più tocchi</b><br>più veloce</span></div>
   <div id="tocca">GIOCA</div>
 </div>
 
@@ -362,6 +362,9 @@ function creaNuotatore(colore, prefisso){
     const box = new THREE.Box3().setFromObject(modello);
     const scala = ALTEZZA_NUOTATORE / (box.max.y - box.min.y);
     modello.scale.setScalar(scala);
+    /* il modello nasce con la testa verso la camera (+Z): ruotandolo di π guarda
+       il traguardo (−Z), così nuota in avanti e non all'indietro. */
+    modello.rotation.y = Math.PI;
     radice.add(modello);
 
     const mixer = new THREE.AnimationMixer(modello);
@@ -383,6 +386,25 @@ const nuotatoreO = creaNuotatore(PALETTE_p2, 'p2');
 nuotatoreP.position.set(CORSIA_P_X, 0.16, META_VASCA - 1.2);
 nuotatoreO.position.set(CORSIA_O_X, 0.16, META_VASCA - 1.2);
 scena.add(nuotatoreP, nuotatoreO);
+
+/* Marker "TU": cartello fluttuante sul MIO nuotatore (azzurro), così si capisce
+   subito chi comando (prima due nuotatori identici, nessun segno di identità). */
+function etichettaTU(coloreHex){
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128;
+  const x = cv.getContext('2d');
+  x.font = 'bold 74px Poppins, Arial, sans-serif';
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.lineWidth = 10; x.strokeStyle = 'rgba(6,20,30,.85)'; x.strokeText('TU', 128, 64);
+  x.fillStyle = coloreHex; x.fillText('TU', 128, 64);
+  const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 4;
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+  spr.scale.set(1.5, 0.75, 1);
+  spr.position.set(0, 1.55, 0.2);
+  spr.renderOrder = 10;
+  return spr;
+}
+const tuMarker = etichettaTU('#5fe0f5');
+nuotatoreP.add(tuMarker);
 
 /* ==================== camera ==================== */
 function impostaCamera(){
@@ -502,24 +524,15 @@ function vascaVinta(chi){
   }, 1300);
 }
 
-/* ==================== input: tocco a ritmo ==================== */
-let ultimoTap = 0;
+/* ==================== input: ogni tocco è una bracciata ==================== */
 function colpisci(){
   if(S.fase !== 'gara') return;
-  if(S.fiato < 0.08) return;
-  const forza = 0.4 + 0.6 * S.fiato;
-  S.velP = Math.min(VEL_MAX, S.velP + IMPULSO * forza);
-  S.fiato = gt(S.fiato - COLPO_COSTO, 0, 1);
-  suono('bracciata', forza);
-  nuotatoreP.userData.colpo = 1;
-}
-function scatta(){
-  if(S.fase !== 'gara') return;
-  if(S.fiato < 0.15) return;
-  S.velP = Math.min(VEL_MAX * 1.35, S.velP + IMPULSO * 1.9);
-  S.fiato = gt(S.fiato - SCATTO_COSTO, 0, 1);
-  suono('scatto');
-  mostraFrase('SCATTO!', PALETTE_p1);
+  /* OGNI tocco = una bracciata piena. Più tocchi al secondo = più veloce.
+     Niente "fiato" che blocca il mashing e niente auto-scatto che lo prosciuga:
+     prima toccare veloce ti esauriva e non succedeva nulla. Ora toccare veloce
+     paga sempre — la velocità cala solo se SMETTI di toccare (l'acqua frena). */
+  S.velP = Math.min(VEL_MAX, S.velP + IMPULSO);
+  suono('bracciata', 0.9);
   nuotatoreP.userData.colpo = 1;
 }
 
@@ -528,18 +541,12 @@ addEventListener('keydown', e => {
     e.preventDefault();
     avviaPartita();
     colpisci();
-    const ora = performance.now();
-    if(ora - ultimoTap < 380){ scatta(); ultimoTap = 0; }
-    else ultimoTap = ora;
   }
 });
 addEventListener('pointerdown', e => {
   if(e.target && e.target.closest && e.target.closest('#rigioca, #marchio')) return;
   avviaPartita();
   colpisci();
-  const ora = performance.now();
-  if(ora - ultimoTap < 380){ scatta(); ultimoTap = 0; }
-  else ultimoTap = ora;
 }, { passive: true });
 
 /* ==================== animazione ==================== */
@@ -569,10 +576,10 @@ function pensaIA(dt){
   S.prossimoColpoO -= dt;
   if(S.prossimoColpoO <= 0){
     const forza = 0.5 + 0.5 * Xe(0.7, 1);
-    S.velO = Math.min(VEL_MAX * xt(0.92, 1.08, S.difficolta), S.velO + IMPULSO * forza);
+    S.velO = Math.min(VEL_MAX * xt(0.82, 0.97, S.difficolta), S.velO + IMPULSO * forza);  /* tetto IA SEMPRE sotto il giocatore (6.6): chi tocca a tutta vince sempre, ma la gara resta tirata */
     suono('bracciata', 0.5);
     nuotatoreO.userData.colpo = 1;
-    S.prossimoColpoO = xt(0.62, 0.34, S.difficolta) + Xe(-0.05, 0.08);
+    S.prossimoColpoO = xt(0.34, 0.20, S.difficolta) + Xe(-0.04, 0.06);  /* IA competitiva: nuota a buon ritmo, più veloce con la difficoltà */
   }
 }
 
@@ -584,12 +591,12 @@ function loop(ora){
   tPrec = ora;
 
   if(timerFrase > 0){ timerFrase -= dt; if(timerFrase <= 0) elFrase.style.opacity = '0'; }
-  S.fiato = gt(S.fiato + RIGENERO_FIATO * dt, 0, 1);
-  elFiatoBarra.style.width = (S.fiato * 100).toFixed(1) + '%';
 
   if(S.fase === 'gara'){
     pensaIA(dt);
-    const attrito = Math.pow(0.09, dt);
+    const attrito = Math.pow(0.45, dt);   /* freno dell'acqua ammorbidito: la velocità
+      si mantiene meglio tra un tocco e l'altro (prima crollava subito a zero,
+      rendendo tutto durissimo e l'IA lentissima). */
     S.velP *= attrito; S.velO *= attrito;
     nuotatoreP.position.z -= S.velP * dt;
     nuotatoreO.position.z -= S.velO * dt;
@@ -626,7 +633,7 @@ addEventListener('resize', () => {
   impostaCamera();
 });
 
-window.__nuoto = { S, nuotatoreP, nuotatoreO, scena, camera, renderer, vascaVinta, colpisci, scatta };
+window.__nuoto = { S, nuotatoreP, nuotatoreO, scena, camera, renderer, vascaVinta, colpisci };
 </script>
 
 <!-- Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M -->
