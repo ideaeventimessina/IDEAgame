@@ -30,7 +30,7 @@ export const RESTITUTION_PALLINA = 0.96;
 export const STOP_EPS = 4.0; // unità/s, sotto cui la pallina si ferma
 export const RESTITUTION_BIRILLO = 0.75;
 export const VELOCITA_ABBATTIMENTO = 55.0; // sotto cui il birillo non cade
-export const MAX_SPEED = 1050.0; // velocità della bianca a potenza piena
+export const MAX_SPEED = 2100.0; // velocità della bianca a potenza piena (raddoppiata: lo spacco ora apre davvero il rack; sicura col passo a 4 substep → niente tunneling)
 
 // piccola perdita nella componente parallela alla sponda (rimbalzo non speculare)
 export const ATTRITO_TANGENTE_SPONDA = 0.985;

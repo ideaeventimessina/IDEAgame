@@ -45,12 +45,12 @@ test("apply_shot: tiro pieno frontale, nessuno spin", () => {
   assert.equal(cue.wz, 0);
 });
 
-test("apply_shot: segue (dy=+0.8) -> wy positivo, valore esatto 46.6667", () => {
-  // speed = 1050*0.6 = 630 ; fattore = 5*630/(2*13.5) = 116.6667 ; b = 0.4
-  // wy = fattore*b*cos(0) = 46.66667 ; wx = -fattore*b*sin(0) = 0 ; wz = 0
+test("apply_shot: segue (dy=+0.8) -> wy positivo, valore esatto 93.3333", () => {
+  // speed = 2100*0.6 = 1260 ; fattore = 5*1260/(2*13.5) = 233.3333 ; b = 0.4
+  // wy = fattore*b*cos(0) = 93.33333 ; wx = -fattore*b*sin(0) = 0 ; wz = 0
   const cue = makeBall(0, 300, 250);
   applyShot(cue, 0.0, 0.6, { dx: 0.0, dy: 0.8 });
-  assert.ok(vicino(cue.wy, 46.66667), `wy=${cue.wy}`);
+  assert.ok(vicino(cue.wy, 93.33333), `wy=${cue.wy}`);
   assert.ok(vicino(cue.wx, 0));
   assert.ok(vicino(cue.wz, 0));
 });
@@ -58,14 +58,14 @@ test("apply_shot: segue (dy=+0.8) -> wy positivo, valore esatto 46.6667", () => 
 test("apply_shot: retro (dy=-0.8) -> wy negativo, segno opposto al segue", () => {
   const cue = makeBall(0, 300, 250);
   applyShot(cue, 0.0, 0.6, { dx: 0.0, dy: -0.8 });
-  assert.ok(vicino(cue.wy, -46.66667), `wy=${cue.wy}`);
+  assert.ok(vicino(cue.wy, -93.33333), `wy=${cue.wy}`);
 });
 
-test("apply_shot: effetto laterale (dx=1.0) -> wz negativo, valore esatto -97.2222", () => {
-  // speed=1050 ; fattore=5*1050/27=194.4444 ; a=0.5 ; wz=-fattore*a=-97.2222
+test("apply_shot: effetto laterale (dx=1.0) -> wz negativo, valore esatto -194.4444", () => {
+  // speed=2100 ; fattore=5*2100/27=388.8889 ; a=0.5 ; wz=-fattore*a=-194.4444
   const cue = makeBall(0, 300, 250);
   applyShot(cue, 0.0, 1.0, { dx: 1.0, dy: 0.0 });
-  assert.ok(vicino(cue.wz, -97.2222, 1e-3), `wz=${cue.wz}`);
+  assert.ok(vicino(cue.wz, -194.4444, 1e-3), `wz=${cue.wz}`);
 });
 
 test("apply_shot: dx fuori scala viene clampato a 1 (come clampf del Godot)", () => {
