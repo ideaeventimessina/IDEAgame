@@ -664,10 +664,11 @@ const S = {
 let velP = new THREE.Vector2(), velO = new THREE.Vector2();
 
 function posizioneIniziale(chiParte){
-  giocatore.position.set(0, 0, META_LUNGO - 2);
-  avversario.position.set(0, 0, -(META_LUNGO - 2));
-  S.targetP.set(0, META_LUNGO - 2);
-  S.targetO.set(0, -(META_LUNGO - 2));
+  /* mezza campo: tutti e due in attacco verso il canestro in alto (-Z) */
+  giocatore.position.set(0, 0, 2.6);
+  avversario.position.set(0, 0, -1.4);
+  S.targetP.set(0, 2.6);
+  S.targetO.set(0, -1.4);
   S.vel.set(0, 0, 0);
   S.possesso = chiParte || 'p';
 }
@@ -704,6 +705,7 @@ function avviaPartita(){
   elOverlay.style.transition = 'opacity .5s cubic-bezier(0.16,1,0.3,1)';
   elOverlay.style.opacity = '0';
   setTimeout(() => elOverlay.style.display = 'none', 520);
+  S.inizioMs = performance.now();   /* il tocco su GIOCA non deve diventare subito un tiro */
   S.fase = 'gioco';
 }
 function finePartita(){
@@ -727,7 +729,7 @@ function segna(chi, punti){
   if(S.fase !== 'gioco') return;
   S.fase = 'punto';
   S.pt[chi === 'p' ? 0 : 1] += punti;
-  (chi === 'p' ? canestroA : canestroB).glow = 1;
+  canestroA.glow = 1;   /* mezza campo: il canestro che si illumina è sempre quello attaccato */
   suono('canestro');
   aggiornaPunteggio(chi);
   mostraFrase(chi === 'p' ? (punti === 3 ? 'SCHIACCIATA DA 3!' : 'CANESTRO!') : 'CANESTRO AVVERSARIO',
@@ -760,9 +762,21 @@ addEventListener('visibilitychange', () => { if(document.hidden) tastiPremuti.cl
 
 let trascinando = false, mosso = false, giuX = 0, giuY = 0, giuT = 0, ultimoTap = 0;
 function attivo(){ return iniziato && S.fase !== 'finita'; }
+const _rayCampo = new THREE.Raycaster();
+const _ndcB = new THREE.Vector2();
+const _pianoCampoB = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const _puntoCampoB = new THREE.Vector3();
 function posaTarget(e){
-  const x = (e.clientX ?? 0) / innerWidth;
-  S.targetP.x = xt(-META_LARGO + 0.6, META_LARGO - 0.6, gt(x, 0, 1));
+  /* Il dito proietta dalla camera sul piano del campo: il giocatore va ESATTAMENTE
+     dove punti, in tutte le direzioni. Prima il tocco muoveva solo la X (destra/sinistra)
+     e la profondità era auto-pilotata: ti sentivi bloccato in una fascia. */
+  _ndcB.x = ((e.clientX ?? 0) / innerWidth) * 2 - 1;
+  _ndcB.y = -((e.clientY ?? 0) / innerHeight) * 2 + 1;
+  _rayCampo.setFromCamera(_ndcB, camera);
+  if(_rayCampo.ray.intersectPlane(_pianoCampoB, _puntoCampoB)){
+    S.targetP.x = gt(_puntoCampoB.x, -META_LARGO + 0.6, META_LARGO - 0.6);
+    S.targetP.y = gt(_puntoCampoB.z, -(META_LUNGO - 1.2), META_LUNGO - 0.6);
+  }
 }
 addEventListener('pointerdown', e => {
   if(e.target && e.target.closest && e.target.closest('#rigioca, #marchio')) return;
@@ -788,7 +802,10 @@ addEventListener('pointerup', () => {
 addEventListener('pointercancel', () => trascinando = false);
 
 let finestraTiro = 0;
-function armaTiro(){ finestraTiro = 0.3; }
+function armaTiro(){
+  if(performance.now() - (S.inizioMs || 0) < 450) return;   /* niente tiro nei primi istanti dopo GIOCA */
+  finestraTiro = 0.3;
+}
 
 /* ==================== animazione personaggio ==================== */
 function animaGiocatore(radice, velocita, dt, guarda){
@@ -848,23 +865,25 @@ function muoviVerso(radice, target, velMax, dt, vel){
 function pensaIA(dt){
   const diff = S.difficolta;
   if(S.possesso === 'o'){
-    const canestroTarget = canestroB;
-    S.targetO.set(gt(avversario.position.x * 0.3, -2.4, 2.4), xt(-(META_LUNGO - 2), canestroTarget.z + 1.6, 0.5 + diff * 0.35));
-    const dist = Math.hypot(avversario.position.x - S.targetO.x, avversario.position.z - S.targetO.y);
-    if(dist < 0.4 && Math.random() < 0.02 + diff * 0.02){
-      tira('o', Math.random() < 0.15 + diff * 0.2);
+    const zMira = canestroA.z + xt(3.4, 1.5, diff);        /* si avvicina al canestro prima di tirare (più vicino = più difficile) */
+    S.targetO.set(gt(avversario.position.x, -2.2, 2.2), zMira);
+    const dist = Math.hypot(avversario.position.x - S.targetO.x, avversario.position.z - zMira);
+    if(dist < 0.6 && Math.random() < 0.03 + diff * 0.03){
+      tira('o', false);
     }
   } else {
-    S.targetO.set(gt(palla.position.x * 0.5, -3, 3), gt(palla.position.z - 1.4, -(META_LUNGO - 1), -1));
+    /* difende: si mette TRA la palla e il canestro */
+    S.targetO.set(gt(palla.position.x * 0.6, -3, 3), gt(palla.position.z - 1.6, canestroA.z + 1.2, META_LUNGO - 2));
   }
 }
 
 /* ==================== tiro e fisica palla ==================== */
 function tira(chi, potente){
   const radice = chi === 'p' ? giocatore : avversario;
-  const canestroTarget = chi === 'p' ? canestroA : canestroB;
-  const miraX = gt(Xe(-0.18, 0.18), -RAGGIO_CANESTRO + 0.08, RAGGIO_CANESTRO - 0.08);
+  const canestroTarget = canestroA;                        /* mezza campo: si attacca SEMPRE questo canestro (niente più campo che gira) */
   const distanza = Math.hypot(radice.position.x, radice.position.z - canestroTarget.z);
+  const vicino = distanza < 2.9;                           /* sotto il ferro → SCHIACCIATA */
+  const miraX = gt(Xe(-0.18, 0.18), -RAGGIO_CANESTRO + 0.08, RAGGIO_CANESTRO - 0.08);
   const tempo = gt(distanza / 7.4, 0.42, 1.15);
   const dx = miraX - palla.position.x;
   const dz = canestroTarget.z - palla.position.z;
@@ -873,19 +892,20 @@ function tira(chi, potente){
   const vy = dy / tempo + 0.5 * G * tempo;
   S.vel.set(vx, vy, vz);
   S.possesso = null;
-  suono('retina', potente ? 1.2 : 1);
-  S.shake = potente ? 0.45 : 0.22;
+  S.ultimoTiro = chi;                                      /* chi ha tirato: a lui va il punto, non al lato del canestro */
+  S.ultimoTiroPotente = potente && !vicino;               /* 3 punti solo da lontano col doppio tap */
+  suono('retina', vicino ? 1.3 : 1);
+  S.shake = vicino ? 0.5 : 0.22;
   const u = radice.userData;
   u.tiro = 1;
-  if(potente){ u.saltoV = 5.4; u.salto = 0.001; }
+  u.saltoV = vicino ? 6.4 : 3.4; u.salto = 0.001;          /* salta SEMPRE sul tiro; la schiacciata è un salto grande */
   if(u.azioni){
     u.azioni.tiro.reset().play();
     u.azioni.tiro.crossFadeFrom(u.azioni[u.statoAnim] || u.azioni.idle, 0.08, false);
     u.statoAnim = 'tiro';
   }
   radice.userData.tiroDi = chi;
-  radice.userData.tiroPotente = potente;
-  if(chi === 'p') mostraFrase(potente ? 'TIRO DA 3!' : 'TIRO!', PALETTE.p1);
+  if(chi === 'p') mostraFrase(vicino ? 'SCHIACCIATA!' : (S.ultimoTiroPotente ? 'TIRO DA 3!' : 'TIRO!'), PALETTE.p1);
 }
 
 function fisicaPalla(dt){
@@ -901,9 +921,13 @@ function fisicaPalla(dt){
     }
     const portatore = S.possesso === 'p' ? giocatore : avversario;
     const davanti = portatore.userData.yaw;
-    palla.position.x = xt(palla.position.x, portatore.position.x + Math.sin(davanti) * 0.32, 1 - Math.pow(1e-4, dt));
-    palla.position.z = xt(palla.position.z, portatore.position.z + Math.cos(davanti) * 0.32, 1 - Math.pow(1e-4, dt));
-    palla.position.y = 0.5 + Math.abs(Math.sin(performance.now() / 1000 * 5)) * 0.35;
+    palla.position.x = xt(palla.position.x, portatore.position.x + Math.sin(davanti) * 0.34, 1 - Math.pow(1e-4, dt));
+    palla.position.z = xt(palla.position.z, portatore.position.z + Math.cos(davanti) * 0.34, 1 - Math.pow(1e-4, dt));
+    /* PALLEGGIO vero: la palla rimbalza fino quasi a terra e risale, col tonfo a ogni botta. */
+    const h = Math.abs(Math.sin(performance.now() / 1000 * 6.2));
+    palla.position.y = 0.16 + h * h * 0.92;
+    if(h < 0.12 && S.palleggioGiu){ suono('palleggio', 0.5); S.palleggioGiu = false; }
+    if(h > 0.5) S.palleggioGiu = true;
     return;
   }
   if(S.fase !== 'gioco') return;
@@ -911,17 +935,20 @@ function fisicaPalla(dt){
   S.vel.y -= G * dt;
   palla.position.addScaledVector(S.vel, dt);
 
-  for(const cnst of [canestroA, canestroB]){
+  /* CANESTRO: conta SOLO quello attaccato (canestroA) e il punto va a CHI HA TIRATO. */
+  {
+    const cnst = canestroA;
     const zPrima = palla.position.z - S.vel.z * dt;
     const attraversaPiano = (zPrima - cnst.z) * (palla.position.z - cnst.z) <= 0;
-    if(attraversaPiano && S.vel.y < 0){
-      if(Math.abs(palla.position.x) < RAGGIO_CANESTRO - 0.07 && Math.abs(palla.position.y - ALTEZZA_CANESTRO) < 0.3){
-        const chi = cnst === canestroA ? 'p' : 'o';
-        const tiratore = chi === 'p' ? giocatore : avversario;
-        segna(chi, tiratore.userData.tiroPotente ? 3 : 2);
-        return;
-      }
+    if(attraversaPiano && S.vel.y < 0 &&
+       Math.abs(palla.position.x) < RAGGIO_CANESTRO - 0.05 &&
+       Math.abs(palla.position.y - ALTEZZA_CANESTRO) < 0.32){
+      segna(S.ultimoTiro === 'o' ? 'o' : 'p', S.ultimoTiroPotente ? 3 : 2);
+      return;
     }
+  }
+
+  for(const cnst of [canestroA, canestroB]){
     /* Il tabellone respinge SOLO dietro il ferro (lato muro): prima il suo piano
        stava DAVANTI al canestro e intercettava ogni tiro preciso ~0.04s prima
        che raggiungesse il ferro, rimandando indietro la palla → canestri quasi
@@ -983,10 +1010,10 @@ function loop(ora){
   if(attivo()){
     if(tastiPremuti.has('ArrowLeft') || tastiPremuti.has('KeyA')) S.targetP.x -= t7;
     if(tastiPremuti.has('ArrowRight') || tastiPremuti.has('KeyD')) S.targetP.x += t7;
+    if(tastiPremuti.has('ArrowUp') || tastiPremuti.has('KeyW')) S.targetP.y -= t7;    /* su = verso il canestro */
+    if(tastiPremuti.has('ArrowDown') || tastiPremuti.has('KeyS')) S.targetP.y += t7;
     S.targetP.x = gt(S.targetP.x, -META_LARGO + 0.6, META_LARGO - 0.6);
-    S.targetP.y = S.possesso === 'p'
-      ? gt(canestroA.z + 4.2, -(META_LUNGO - 1), META_LUNGO - 0.6)
-      : gt(palla.position.z, META_LUNGO - 6, META_LUNGO - 0.6);
+    S.targetP.y = gt(S.targetP.y, -(META_LUNGO - 1.2), META_LUNGO - 0.6);
   }
 
   muoviVerso(giocatore, S.targetP, VEL_MAX_P, dt, velP);
@@ -1040,7 +1067,7 @@ function loop(ora){
      tutta la fase d'attacco si schiacciava lontana e minuscola sotto il punteggio
      (ingiocabile). Ora resta dietro il giocatore con un po' di anticipo verso il
      canestro che attacca, così lui e il canestro restano grandi e centrati. */
-  const focoZ = gt(giocatore.position.z - 4.2, -7.2, META_LUNGO - 2);
+  const focoZ = gt(palla.position.z - 3.0, -6.0, -0.5);   /* mezza campo: la camera tiene SEMPRE il canestro inquadrato, niente giro del campo */
   S.camZ = xt(S.camZ, focoZ, 1 - Math.pow(0.0025, dt));
   const offZ = baseCamPos.z - centroSguardo.z;
   const shk = S.shake * S.shake;
@@ -1057,7 +1084,7 @@ addEventListener('resize', () => {
   impostaCamera();
 });
 
-window.__basket = { S, palla, giocatore, avversario, scena, camera, renderer, segna, tira, fisicaPalla };
+window.__basket = { S, palla, giocatore, avversario, scena, camera, renderer, segna, tira, fisicaPalla, canestroA, canestroB, avviaPartita };
 </script>
 
 <!-- Questo codice è stato progettato, scritto e generato da Andrea Gentile C.f GNTNDR88S28F158M -->
