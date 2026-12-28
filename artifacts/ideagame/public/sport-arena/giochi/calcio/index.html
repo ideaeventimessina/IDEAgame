@@ -417,6 +417,11 @@ function creaGiocatore(colore, prefisso){
 
 const giocatore = creaGiocatore(PALETTE.p1, 'p1');
 giocatore.position.set(0, 0, META_LUNGO - 2.2);
+/* il giocatore attacca la porta a −Z: deve guardare in avanti (campo avversario),
+   non la propria porta. yaw = π ⇒ fronte verso −Z. */
+giocatore.rotation.y = Math.PI;
+giocatore.userData.yaw = Math.PI;
+giocatore.userData.yawDes = Math.PI;
 scena.add(giocatore);
 
 const avversario = creaGiocatore(PALETTE.p2, 'p2');
@@ -516,6 +521,9 @@ function posizioneIniziale(){
   S.targetP.set(0, META_LUNGO - 2.2);
   S.targetO.set(0, -(META_LUNGO - 2.2));
   S.ultimoTocco = null;
+  /* rimetti il giocatore rivolto verso la porta avversaria dopo ogni gol */
+  giocatore.userData.yaw = giocatore.userData.yawDes = Math.PI;
+  giocatore.rotation.y = Math.PI;
 }
 posizioneIniziale();
 
@@ -601,9 +609,21 @@ addEventListener('visibilitychange', () => { if(document.hidden) tastiPremuti.cl
 
 let trascinando = false, mosso = false, giuX = 0, giuY = 0, giuT = 0, ultimoTap = 0;
 function attivo(){ return iniziato && S.fase !== 'finita'; }
+/* Controllo esatto: proietto il punto toccato dalla camera sul piano del campo
+   (unproject), così il giocatore va PRECISAMENTE dove punti — sotto il dito/palla —
+   seguendo la prospettiva, non una mappatura lineare approssimata. */
+const _rayCampo = new THREE.Raycaster();
+const _ndc = new THREE.Vector2();
+const _pianoCampo = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const _puntoCampo = new THREE.Vector3();
 function posaTarget(e){
-  const x = (e.clientX ?? 0) / innerWidth;
-  S.targetP.x = xt(-META_LARGO + 0.6, META_LARGO - 0.6, gt(x, 0, 1));
+  _ndc.x = ((e.clientX ?? 0) / innerWidth) * 2 - 1;
+  _ndc.y = -((e.clientY ?? 0) / innerHeight) * 2 + 1;
+  _rayCampo.setFromCamera(_ndc, camera);
+  if(_rayCampo.ray.intersectPlane(_pianoCampo, _puntoCampo)){
+    S.targetP.x = gt(_puntoCampo.x, -META_LARGO + 0.6, META_LARGO - 0.6);
+    S.targetP.y = gt(_puntoCampo.z, -(META_LUNGO - 0.8), META_LUNGO - 0.6);
+  }
 }
 addEventListener('pointerdown', e => {
   if(e.target && e.target.closest && e.target.closest('#rigioca, #marchio')) return;
@@ -783,8 +803,12 @@ function loop(ora){
   if(attivo()){
     if(tastiPremuti.has('ArrowLeft') || tastiPremuti.has('KeyA')) S.targetP.x -= t7;
     if(tastiPremuti.has('ArrowRight') || tastiPremuti.has('KeyD')) S.targetP.x += t7;
+    if(tastiPremuti.has('ArrowUp') || tastiPremuti.has('KeyW')) S.targetP.y -= t7;     /* su = verso porta avversaria */
+    if(tastiPremuti.has('ArrowDown') || tastiPremuti.has('KeyS')) S.targetP.y += t7;   /* giù = verso propria area */
     S.targetP.x = gt(S.targetP.x, -META_LARGO + 0.6, META_LARGO - 0.6);
-    S.targetP.y = gt(palla.position.z, META_LUNGO - 6.5, META_LUNGO - 0.6);
+    /* il giocatore può percorrere TUTTO il campo (era clampato a una fascia davanti
+       alla propria porta: ecco perché restavi bloccato). */
+    S.targetP.y = gt(S.targetP.y, -(META_LUNGO - 0.8), META_LUNGO - 0.6);
   }
 
   muoviVerso(giocatore, S.targetP, VEL_MAX_P, dt, velP);
@@ -794,7 +818,9 @@ function loop(ora){
     fisicaPalla(dt);
   }
 
-  animaGiocatore(giocatore, { x: velP.x, z: velP.y }, dt, S.fase === 'gioco' ? null : palla.position);
+  /* in corsa guarda dove va; da fermo guarda la palla (mai la propria porta) */
+  const fermoP = Math.hypot(velP.x, velP.y) < 0.5;
+  animaGiocatore(giocatore, { x: velP.x, z: velP.y }, dt, (S.fase === 'gioco' && !fermoP) ? null : palla.position);
   animaGiocatore(avversario, { x: velO.x, z: velO.y }, dt, null);
 
   bagliorePalla.position.copy(palla.position);
