@@ -21,18 +21,19 @@ import {
 
 const ORO_JONNY = '#F5C877';
 const BG = `${import.meta.env.BASE_URL}home-orbita-bg.png`;
-const ASSET_JONNY = `${import.meta.env.BASE_URL}brand/jonny-vinyl-placeholder.png`;
+const POSE = `${import.meta.env.BASE_URL}jonny/pose`;
 
-/** Jonny "fa le cose" dei giochi: narrazione viva che gira al centro finché non
- *  arriva il set di pose reali (image-to-image dal suo ritratto). */
-const AZIONI: { emoji: string; txt: string }[] = [
-  { emoji: '🙌', txt: 'vi accoglie' },
-  { emoji: '🎤', txt: 'canta al microfono' },
-  { emoji: '💪', txt: 'fa le flessioni' },
-  { emoji: '🎰', txt: 'punta al casinò' },
-  { emoji: '❓', txt: 'risponde ai quiz' },
-  { emoji: '📱', txt: 'gioca col telefono' },
-  { emoji: '🤳', txt: 'si fa un selfie' },
+/** Jonny "fa le cose" dei giochi: ogni azione ha la SUA posa reale (set generato dal
+ *  suo ritratto biondo). Il centro del portale fa un cross-fade tra queste pose, così
+ *  Jonny le fa DAVVERO — non è più solo una didascalia di testo. */
+const AZIONI: { emoji: string; txt: string; img: string }[] = [
+  { emoji: '🙌', txt: 'vi accoglie',        img: `${POSE}/accoglie.webp` },
+  { emoji: '🎤', txt: 'canta al microfono', img: `${POSE}/canta.webp` },
+  { emoji: '💪', txt: 'fa le flessioni',     img: `${POSE}/flessioni.webp` },
+  { emoji: '🎰', txt: 'punta al casinò',     img: `${POSE}/casino.webp` },
+  { emoji: '❓', txt: 'risponde ai quiz',    img: `${POSE}/quiz.webp` },
+  { emoji: '📱', txt: 'gioca col telefono',  img: `${POSE}/telefono.webp` },
+  { emoji: '🤳', txt: 'si fa un selfie',     img: `${POSE}/selfie.webp` },
 ];
 
 const ORDINE_FAMIGLIE: FamigliaGioco[] = ['app', 'tv', 'touch'];
@@ -461,18 +462,20 @@ export default function HomeOrbita() {
       {/* Canvas trasparente delle bolle (sopra la pittura, sotto Jonny) */}
       <div ref={containerRef} style={{ position: 'absolute', inset: 0, zIndex: 2 }} />
 
-      {/* Jonny vinyl al centro del portale. Il PNG ha gi√† il suo podio+bokeh dorato:
-          una maschera radiale ne sfuma i bordi cos√¨ si fonde nell'atmosfera scura. */}
-      <img
-        src={ASSET_JONNY}
-        alt="Jonny"
+      {/* Jonny vinyl al centro del portale: uno stack di pose reali che fanno cross-fade,
+          così Jonny ESEGUE davvero l'azione (canta, flette, punta, quiz, telefono, selfie).
+          Ogni posa ha podio+bokeh dorato identici; la maschera radiale ne sfuma i bordi. */}
+      <div
+        className="jonnyHero"
+        aria-label={`Jonny ${AZIONI[azione].txt}`}
+        role="img"
         style={{
           position: 'absolute',
           left: '50%',
           bottom: '13%',
           transform: 'translateX(-50%)',
           width: 'clamp(420px, 54vw, 780px)',
-          height: 'auto',
+          aspectRatio: '960 / 536',
           zIndex: 5,
           pointerEvents: 'none',
           WebkitMaskImage: 'radial-gradient(62% 76% at 50% 47%, #000 42%, transparent 80%)',
@@ -481,7 +484,27 @@ export default function HomeOrbita() {
           animation: 'jonnyIdle 4.6s ease-in-out infinite',
           willChange: 'transform',
         }}
-      />
+      >
+        {AZIONI.map((a, i) => (
+          <img
+            key={a.img}
+            src={a.img}
+            alt=""
+            aria-hidden
+            draggable={false}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+              opacity: i === azione ? 1 : 0,
+              transition: 'opacity 620ms ease-in-out',
+              willChange: 'opacity',
+            }}
+          />
+        ))}
+      </div>
       <style>{`
         @keyframes jonnyIdle {
           0%,100% { transform: translateX(-50%) translateY(0) rotate(-0.6deg); }
@@ -496,7 +519,8 @@ export default function HomeOrbita() {
           50%     { transform: translateY(5px); opacity: 0.9; }
         }
         @media (prefers-reduced-motion: reduce) {
-          img[alt="Jonny"] { animation: none !important; }
+          .jonnyHero { animation: none !important; }
+          .jonnyHero img { transition: none !important; }
         }
       `}</style>
 
