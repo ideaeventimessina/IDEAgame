@@ -481,7 +481,7 @@ export default function HomeOrbita() {
           WebkitMaskImage: 'radial-gradient(62% 76% at 50% 47%, #000 42%, transparent 80%)',
           maskImage: 'radial-gradient(62% 76% at 50% 47%, #000 42%, transparent 80%)',
           filter: 'drop-shadow(0 18px 42px rgba(0,0,0,0.6))',
-          animation: 'jonnyIdle 4.6s ease-in-out infinite',
+          animation: 'jonnyIdle 3.8s ease-in-out infinite',
           willChange: 'transform',
         }}
       >
@@ -498,17 +498,24 @@ export default function HomeOrbita() {
               width: '100%',
               height: '100%',
               objectFit: 'contain',
+              transformOrigin: '50% 90%',
               opacity: i === azione ? 1 : 0,
-              transition: 'opacity 620ms ease-in-out',
-              willChange: 'opacity',
+              // La posa entrante "salta su" col rimbalzo (back-out overshoot) mentre
+              // quella uscente si abbassa e svanisce: Jonny sembra fare un saltello a ogni azione.
+              transform: i === azione ? 'scale(1) translateY(0)' : 'scale(0.9) translateY(12px)',
+              transition: 'opacity 480ms ease, transform 640ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+              willChange: 'opacity, transform',
             }}
           />
         ))}
       </div>
       <style>{`
         @keyframes jonnyIdle {
-          0%,100% { transform: translateX(-50%) translateY(0) rotate(-0.6deg); }
-          50%     { transform: translateX(-50%) translateY(-11px) rotate(0.6deg); }
+          0%     { transform: translateX(-50%) translateY(0) rotate(-1.2deg); }
+          30%    { transform: translateX(-50%) translateY(-17px) rotate(1.2deg); }
+          55%    { transform: translateX(-50%) translateY(-8px) rotate(0.4deg); }
+          80%    { transform: translateX(-50%) translateY(-14px) rotate(-0.6deg); }
+          100%   { transform: translateX(-50%) translateY(0) rotate(-1.2deg); }
         }
         @keyframes azionePop {
           0%   { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.95); }
