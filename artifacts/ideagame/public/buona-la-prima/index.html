@@ -182,6 +182,12 @@ h1 span{color:transparent;background:linear-gradient(100deg,var(--gold),var(--go
 /* Righe classifica: evidenza oro per la mia */
 #rows li.mine{background:linear-gradient(var(--glass),var(--glass2));border-left:3px solid var(--gold);border-radius:0 10px 10px 0}
 .total b{color:transparent;background:linear-gradient(160deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text}
+/* Ancoraggio: la schermata di gioco non scivola; le ghiere si strofinano */
+html,body{overscroll-behavior:none}
+#game{touch-action:none}
+.dial{touch-action:none;cursor:ew-resize;position:relative}
+.dial::after{content:"";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:26px;height:3px;border-radius:2px;background:var(--glassline);opacity:.7}
+.dial button{touch-action:none}
 </style>
 </head>
 <body>
@@ -1177,7 +1183,7 @@ function renderUI(){
   $('cto').setAttribute('aria-pressed',cfg.cto);$('hss').setAttribute('aria-pressed',cfg.hss);
 }
 for(const k in DIALS){
-  const d=document.createElement('div');d.className='dial';
+  const d=document.createElement('div');d.className='dial';d.dataset.k=k;
   d.innerHTML=`<button data-k="${k}" data-s="-1" aria-label="${DIALS[k].label} indietro">‹</button><div><span class="micro">${DIALS[k].label}</span><b id="v_${k}"></b></div><button data-k="${k}" data-s="1" aria-label="${DIALS[k].label} avanti">›</button>`;
   $('dials').appendChild(d);
 }
@@ -1185,6 +1191,24 @@ for(const [v,l] of [['off','No flash'],['direct','Diretto'],['bounce','Soffitto'
 for(const v of [2500,3200,4300,5500,6500])$('segWB').insertAdjacentHTML('beforeend',`<button data-v="${v}">${v}</button>`);
 for(let i=0;i<19;i++)$('meter').appendChild(document.createElement('i'));
 $('dials').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=DIALS[b.dataset.k];d.i=clamp(d.i+ +b.dataset.s,0,d.v.length-1);renderUI()};
+/* Strofina a destra/sinistra per cambiare tempo/diaframma/ISO/focale.
+   La cattura del pointer scatta SOLO dopo un movimento vero (>4px): così
+   il tap sui pulsanti +/- resta un tap e non viene inghiottito. */
+(function(){var STEP=26,suppress=0;
+  document.querySelectorAll('#dials .dial').forEach(function(d){
+    var k=d.dataset.k;if(!k)return;var on=false,lastX=0,acc=0,tot=0,moved=false,cap=false,pid=null;
+    d.addEventListener('pointerdown',function(e){on=true;moved=false;cap=false;acc=0;tot=0;pid=e.pointerId;lastX=e.clientX;});
+    d.addEventListener('pointermove',function(e){if(!on)return;var dx=e.clientX-lastX;lastX=e.clientX;tot+=Math.abs(dx);acc+=dx;
+      if(!cap){if(tot>4){cap=true;try{d.setPointerCapture(pid)}catch(_){}}else return;}
+      var ch=false;
+      while(acc>=STEP){DIALS[k].i=clamp(DIALS[k].i+1,0,DIALS[k].v.length-1);acc-=STEP;ch=true;}
+      while(acc<=-STEP){DIALS[k].i=clamp(DIALS[k].i-1,0,DIALS[k].v.length-1);acc+=STEP;ch=true;}
+      if(ch){moved=true;renderUI();}e.preventDefault();},{passive:false});
+    function end(){if(!on)return;on=false;if(cap){try{d.releasePointerCapture(pid)}catch(_){}}if(moved)suppress=Date.now()+320;}
+    d.addEventListener('pointerup',end);d.addEventListener('pointercancel',end);
+  });
+  $('dials').addEventListener('click',function(e){if(Date.now()<suppress){e.stopPropagation();e.preventDefault();}},true);
+})();
 $('segFlash').onclick=e=>{const b=e.target.closest('button');if(b){cfg.flash=b.dataset.v;renderUI()}};
 $('segWB').onclick=e=>{const b=e.target.closest('button');if(b){cfg.wb=+b.dataset.v;renderUI()}};
 $('pow').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg.pow=clamp(cfg.pow+ +b.dataset.pow,0,POWERS.length-1);renderUI()};
