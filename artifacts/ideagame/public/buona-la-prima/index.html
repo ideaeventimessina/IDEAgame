@@ -849,6 +849,45 @@ function rice(g,t,T){
 }
 const riceFlying=t=>GRAINS.some(q=>t>q.t0&&t<q.t0+1.4);
 
+/* ---- effetti speciali: sparkular (scintille fredde), fuochi, polveri colorate ----
+   tutti FORTISSIMI e brevi: nello scatto passano per l'esposizione, quindi
+   bruciano se apri troppo / tempo lento. Tempi allineati ai momenti del livello. */
+const FXT={spark:10,fw:22,powder:33};
+const SPK=[];for(const s of [-1,1])for(let i=0;i<95;i++)SPK.push({sx:s*(.86+rnd()*.12),vx:(rnd()-.5)*.5,vy:2.5+rnd()*2.4,t0:FXT.spark+rnd()*1.0,life:.6+rnd()*.5});
+const FWC=['255,228,150','255,170,90','130,205,255','255,120,180','190,160,255'];
+const FW=[];for(let i=0;i<180;i++){const a=rnd()*6.283,s=1.7+rnd()*3.2;FW.push({a,s,t0:FXT.fw+(i<4?0:rnd()*.14),col:FWC[i%FWC.length],life:.95+rnd()*.8})}
+const PWC=['236,64,160','64,196,236','245,196,64','120,220,120','255,120,60'];
+const POW=[];for(const s of [-1,1])for(let i=0;i<11;i++)POW.push({sx:s*1.35,sy:-1.05-rnd()*.55,vx:-s*(.5+rnd()*.85),vy:-(.2+rnd()*.7),t0:FXT.powder+rnd()*.5,col:PWC[(i+(s>0?2:0))%PWC.length],r0:.12+rnd()*.1,life:1.0+rnd()*.6});
+function effects(g,t,T){
+  const dt=T||.02;
+  /* sparkular: due fontane di scintille che salgono e ricadono */
+  g.lineCap='round';g.lineWidth=.028;
+  for(const q of SPK){const u=t-q.t0;if(u<0||u>q.life)continue;
+    const vy=-(q.vy-8.4*u),x=q.sx+q.vx*u,y=-(q.vy*u-4.2*u*u);if(y>0)continue;
+    const fade=1-u/q.life;g.globalAlpha=.92*fade;g.strokeStyle=`rgba(255,${(232-u*55)|0},168,1)`;
+    g.beginPath();g.moveTo(x,y);g.lineTo(x-q.vx*dt,y-vy*dt);g.stroke();
+    if(u<.14)glow(g,q.sx,-.06,.5,'rgba(255,240,205,.55)');
+  }
+  /* fuochi d'artificio: scoppio radiale in alto */
+  const uf=t-FXT.fw,fcy=-2.55;
+  if(uf>-.05&&uf<1.9){if(uf<.2)glow(g,0,fcy,1.7,`rgba(255,248,222,${.95*(1-uf/.2)})`);
+    g.lineCap='round';g.lineWidth=.03;
+    for(const q of FW){const u=t-q.t0;if(u<0||u>q.life)continue;
+      const x=Math.cos(q.a)*q.s*u,y=fcy+Math.sin(q.a)*q.s*u+1.5*u*u;
+      const pu=Math.max(0,u-.07),px=Math.cos(q.a)*q.s*pu,py=fcy+Math.sin(q.a)*q.s*pu+1.5*pu*pu;
+      g.globalAlpha=Math.pow(1-u/q.life,1.3);g.strokeStyle=`rgba(${q.col},1)`;
+      g.beginPath();g.moveTo(px,py);g.lineTo(x,y);g.stroke();
+      blob(g,x,y,.05,.05,`rgba(${q.col},1)`)}
+  }
+  /* polveri colorate: nuvole che si gonfiano e svaniscono */
+  for(const q of POW){const u=t-q.t0;if(u<0||u>q.life)continue;
+    const x=q.sx+q.vx*u,y=q.sy+q.vy*u+.6*u*u,r=q.r0+u*.55;
+    g.globalAlpha=Math.sin(Math.min(1,u/q.life)*3.1416)*.72;glow(g,x,y,r,`rgba(${q.col},.9)`);
+  }
+  g.globalAlpha=1;
+}
+const fxFlash=t=>(t>FXT.spark-.1&&t<FXT.spark+1.1)||(t>FXT.fw-.1&&t<FXT.fw+1.6)||(t>FXT.powder-.1&&t<FXT.powder+1.5);
+
 const LEVELS=[
  {id:'chiesa',n:1,title:'Il sì',place:'In chiesa',dur:36,shots:12,back:2.6,subj:1,base:.06,noFlash:true,
   brief:'Luce poca e ferma. Il flash è vietato: al secondo lampo il parroco ti accompagna fuori.',
@@ -869,7 +908,15 @@ const LEVELS=[
   scenes:[
    {from:0,ev:5,k:3000,name:'lampadine calde',call:'Lento in sala',wash:null,hint:'Luce calda e poca: diaframma aperto, ISO alti, bianco 3200.'},
    {from:16,ev:4,k:6500,name:'LED blu',call:'DJ: luci blu!',wash:'rgba(30,70,200,.34)',hint:'Uno stop in meno e luce fredda: bianco 6500, via il CTO.'},
-   {from:28,ev:3.5,k:2500,name:'sole candele',call:'Luci giù: solo candele!',wash:'rgba(120,42,0,.36)',hint:'Candele: bianco 2500 e tutta la luce che hai.'}]}
+   {from:28,ev:3.5,k:2500,name:'sole candele',call:'Luci giù: solo candele!',wash:'rgba(120,42,0,.36)',hint:'Candele: bianco 2500 e tutta la luce che hai.'}]},
+ {id:'effetti',n:4,title:'Effetti speciali',place:'In sala',dur:40,shots:12,back:4.2,subj:1,base:.22,fx:true,mirror:true,
+  brief:'Sparkular, fuochi e polveri: fortissimi e durano un attimo. Cogli il picco senza bruciare tutto.',
+  choreo:choreoBallo,back_:drawRoom,ground:drawFloor,fill:'#160d14',lamps:LIGHTS,zio:[[5,8],[27,30]],
+  moments:[{id:'scintille',name:'Scintille',t:10,call:'«VIA LE SCINTILLE!»'},{id:'fuochi',name:'Fuochi',t:22,call:'«FUOCHI!»'},{id:'polveri',name:'Polveri',t:33,call:'«POLVERI!»'}],
+  scenes:[
+   {from:0,ev:4,k:3200,name:'sala al buio',call:'Si parte!',wash:'rgba(20,10,30,.30)',hint:'Scoppi fortissimi e brevi: ISO non alti, tempo veloce (1/250+), diaframma medio. Cogli il picco.'},
+   {from:16,ev:3.5,k:4000,name:'attesa fuochi',call:'Pronti ai fuochi…',wash:'rgba(16,10,26,.32)',hint:'Per i fuochi: 1/250 o più veloce, f/5.6, e scatta sul picco dello scoppio.'},
+   {from:28,ev:4.5,k:4500,name:'nuvole di colore',call:'Polveri in arrivo!',wash:'rgba(26,12,24,.30)',hint:'Le polveri sono meno forti: esponi un filo in più e prendi la nuvola piena, non il vuoto.'}]}
 ];
 let L=LEVELS[2];
 
@@ -911,6 +958,7 @@ function drawFinder(t){
   if(L.mirror)mirror(vg,tmp,ps,.2);
   vg.drawImage(tmp,0,0);
   if(L.rice)on(vg,ps,g=>rice(g,t,.008));
+  if(L.fx){vg.globalCompositeOperation='lighter';on(vg,ps,g=>effects(g,t,0));vg.globalCompositeOperation='source-over'}
   const u=uncle(t);if(u)on(vg,proj(W,H,f,p.d-1.4,0),g=>drawUncle(g,u));
   if(sc.wash){vg.fillStyle=sc.wash;vg.fillRect(0,0,W,H)}
   const vv=vg.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.62);vv.addColorStop(0,'rgba(0,0,0,0)');vv.addColorStop(1,'rgba(0,0,0,.72)');
@@ -1054,6 +1102,10 @@ function capture(t){
     for(let i=0,j=0;i<a.length;i+=4,j+=3){const oa=a[i+3];if(oa)for(let c=0;c<3;c++)A[j+c]=A[j+c]*(1-oa)+a[i+c]*amb*tA[c];
       if(sharp&&sharp[i+3])for(let c=0;c<3;c++)F[j+c]+=sharp[i+c]*flash*.6*tF[c]}
   }
+  if(L.fx){
+    const a=layer(g=>{g.globalCompositeOperation='lighter';on(g,ps,h=>effects(h,t,T))});
+    for(let i=0,j=0;i<a.length;i+=4,j+=3){const oa=a[i+3];if(oa)for(let c=0;c<3;c++)A[j+c]+=a[i+c]*amb*9*tA[c]}
+  }
   const u=uncle(t);
   if(u)put((g,dt)=>on(g,pu,h=>drawUncle(h,uncle(t+dt)||u)),coc(f,N,d,d-1.4)*.42,Math.pow(d/(d-1.4),2));
 
@@ -1178,7 +1230,7 @@ G.mode=SAVE.mode||'easy';
 function renderMap(){
   $('levels').innerHTML=LEVELS.map((l,i)=>{const b=SAVE[l.id];
     return `<button class="lv" data-i="${i}"><span class="lvthumb"><img src="${l.id}.jpg" alt="" loading="lazy"><b>${l.n}</b></span><span class="lvtxt"><strong>${l.title}</strong><small>${l.place}. ${l.brief}</small></span><em class="${b!=null?'done':''}">${b!=null?b:'–'}</em></button>`}).join('')
-    +(LEVELS.every(l=>SAVE[l.id]!=null)?`<div class="total"><b>${Math.round(LEVELS.reduce((a,l)=>a+SAVE[l.id],0)/3)}</b><span class="micro">media del matrimonio</span></div>`:'');
+    +(LEVELS.every(l=>SAVE[l.id]!=null)?`<div class="total"><b>${Math.round(LEVELS.reduce((a,l)=>a+SAVE[l.id],0)/LEVELS.length)}</b><span class="micro">media del matrimonio</span></div>`:'');
   for(const b of $('segMode').children)b.setAttribute('aria-pressed',b.dataset.v===G.mode);
 }
 function renderUI(){
