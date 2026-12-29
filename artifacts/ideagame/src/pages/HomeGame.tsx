@@ -2246,6 +2246,21 @@ export default function HomeGame() {
               </div>
             </div>
 
+            {/* JONNY PADRONE DI CASA — presenza host sul palco (solo TV/schermo grande,
+                nel margine libero a sinistra, non invade il tabellone né i tasti). */}
+            {!compactScreen && (
+              <div className="pointer-events-none absolute left-5 z-30 flex items-end gap-2"
+                style={{ bottom: '92px' }}>
+                <JonnyAvatar mood={jonnyMood} size={148} />
+                {jonnyMsg && (
+                  <div className="mb-8 max-w-[210px] rounded-2xl px-4 py-2 text-sm italic font-bold text-white/80"
+                    style={{ background: 'rgba(10,2,28,0.82)', border: '1px solid rgba(245,182,66,0.3)', backdropFilter: 'blur(10px)', boxShadow: '0 8px 30px rgba(0,0,0,0.4)' }}>
+                    "{jonnyMsg}"
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Content — fit-to-screen: il tabellone RIEMPIE il maxi-schermo senza
                 mai tagliare i tasti in basso (vedi AutoFitBoard). */}
             <div className={`relative flex min-h-0 flex-1 overflow-hidden ${compactScreen ? (portraitScreen ? 'flex-col gap-2 px-2 py-2' : 'flex-row gap-2 px-2 py-1') : 'px-6 py-3'}`}>
