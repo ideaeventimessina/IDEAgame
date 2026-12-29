@@ -86,6 +86,17 @@ async function ensureUsers(): Promise<void> {
 
     await chiudiPasswordDiFabbrica(ownerPassword);
     if (existing.length > 0) {
+      // Il Secret è AUTOREVOLE: se l'owner esiste ma la sua password NON è quella
+      // del Secret (owner creato prima senza Secret, o con una password diversa),
+      // la riallinea al boot. Così "imposta IDEAGAME_OWNER_PASSWORD (>=12) + riavvia"
+      // basta sempre, in locale e in produzione. La password resta FUORI dal codice.
+      const u = existing[0]!;
+      if (ownerPassword && ownerPassword.length >= 12 && u.passwordHash
+          && !(await bcrypt.compare(ownerPassword, u.passwordHash))) {
+        await db.update(usersTable).set({ passwordHash: await bcrypt.hash(ownerPassword, 12) })
+          .where(eq(usersTable.id, u.id));
+        logger.warn("startup: password del proprietario riallineata al Secret IDEAGAME_OWNER_PASSWORD");
+      }
       return;
     }
 
