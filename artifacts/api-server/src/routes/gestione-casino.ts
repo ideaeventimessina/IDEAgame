@@ -195,6 +195,9 @@ router.post("/gestione/casino/sessions", async (req, res): Promise<void> => {
   // Setup primo ingresso: quanti dealer/tavoli + fiche iniziali (default 500).
   const dealers = Math.min(12, Math.max(0, Math.round(Number(req.body?.dealers ?? 0)) || 0));
   const startFish = Math.min(100000, Math.max(0, Math.round(Number(req.body?.startFish ?? DEFAULT_START_FISH)) || DEFAULT_START_FISH));
+  // Tavolo STANDALONE (lanciato da fuori, dal planetario): niente registrazione centrale
+  // "Entra & gioca", il giocatore si registra (nome+selfie) direttamente dal QR della sedia.
+  const standalone = req.body?.standalone === true;
   let masterCode = makeCode(), joinCode = makeCode();
   for (let i = 0; i < 6; i++) {
     const [m] = await db.select({ id: casinoSessionsTable.id }).from(casinoSessionsTable).where(eq(casinoSessionsTable.masterCode, masterCode));
@@ -205,7 +208,7 @@ router.post("/gestione/casino/sessions", async (req, res): Promise<void> => {
   const tvCode = makeCode();
   const expiresAt = new Date(Date.now() + 12 * 60 * 60 * 1000);
   const [session] = await db.insert(casinoSessionsTable).values({
-    name, masterCode, joinCode, expiresAt, config: { startFish, tvCode },
+    name, masterCode, joinCode, expiresAt, config: { startFish, tvCode, ...(standalone ? { standalone: true } : {}) },
   }).returning();
   // Crea i tavoli richiesti, ognuno col suo dealerCode.
   for (let n = 1; n <= dealers; n++) {
@@ -519,7 +522,10 @@ router.get("/gestione/casino/table/:code", async (req, res): Promise<void> => {
   const found = await findGameTable(String(req.params["code"]), { soloLettura: true });
   if (!found) { res.status(404).json({ error: "Tavolo non trovato" }); return; }
   const st = await tableState(found.sessionId, found.table);
-  res.json({ ...st, sessionId: found.sessionId, seatNo: found.seatNo ?? null, isDealer: !!found.isDealer });
+  // standalone: il giocatore può registrarsi (nome+selfie) direttamente dal QR della sedia.
+  const [sess] = await db.select({ config: casinoSessionsTable.config }).from(casinoSessionsTable).where(eq(casinoSessionsTable.id, found.sessionId));
+  const standalone = ((sess?.config ?? {}) as { standalone?: boolean }).standalone === true;
+  res.json({ ...st, sessionId: found.sessionId, seatNo: found.seatNo ?? null, isDealer: !!found.isDealer, standalone });
 });
 
 // ── Il giocatore si siede a una postazione (scan QR sedia) ──────────────────────

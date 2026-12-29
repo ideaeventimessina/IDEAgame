@@ -191,6 +191,7 @@ type GameTableState = {
   table: { id: string; name: string; displayCode: string; phase: 'betting' | 'spinning' | 'result'; round: number; seats: Record<string, SeatInfo>; bets: { id: string; seatNo: number; playerId: string; kind: string; numbers: number[]; amount: number }[]; result: { number: number; at: string } | null; history: number[]; dealerCode?: string | null };
   betsBySeat: Record<string, number>;
   sessionId?: string; seatNo?: string | null; isDealer?: boolean; hasDealer?: boolean;
+  standalone?: boolean;  // tavolo lanciato da fuori: registrazione (nome+selfie) dal QR della sedia
 };
 const spotOf = (kind: string, numbers: number[]) => kind === 'straight' ? `n:${numbers[0]}` : kind;
 
@@ -1778,6 +1779,54 @@ export function RouletteTableView({ displayCode }: { displayCode: string }) {
 
 
 // ── Controller sedia (telefono): punta dal tuo saldo sul tappeto ────────────────
+// Registrazione INLINE dal QR della sedia — SOLO tavoli standalone (fuori dal casinò):
+// nome + selfie → crea il giocatore nella sessione del tavolo → si siede subito a QUESTA sedia.
+function SeatRegister({ sessionId, seatCode }: { sessionId: string; seatCode: string }) {
+  const [nick, setNick] = useState('');
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const fileRef = useRef<HTMLInputElement>(null);
+  const pick = async (f?: File) => { if (!f) return; try { setPhoto(await fileToAvatarDataUrl(f)); setErr(''); } catch { /* ignora */ } };
+  const go = async () => {
+    if (!nick.trim()) { setErr('Scrivi il tuo nome'); return; }
+    if (!photo) { setErr('Scatta il selfie per sederti'); return; } // SELFIE OBBLIGATORIO
+    setBusy(true); setErr('');
+    try {
+      const p = await api(`/gestione/casino/sessions/${sessionId}/players`, { nickname: nick.trim(), photo });
+      if (p?.playerCode) {
+        try { localStorage.setItem('casino_player', p.playerCode); } catch { /* */ }
+        await api(`/gestione/casino/table/seat`, { seatCode, playerCode: p.playerCode });
+        window.location.reload();  // SeatController rileva il giocatore e mostra il tappeto
+        return;
+      }
+      setErr(p?.error || 'Errore, riprova');
+    } finally { setBusy(false); }
+  };
+  return (
+    <div style={{ height: '100%', overflowY: 'auto', background: BG, color: '#fff', fontFamily: "'Outfit',system-ui,sans-serif", display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: '24px 22px' }}>
+      <div style={{ fontSize: 'clamp(11px,2.8vw,13px)', letterSpacing: '0.18em', textTransform: 'uppercase', color: GOLD, fontWeight: 900 }}>Tavolo · Siediti</div>
+      <div style={{ fontSize: 'clamp(22px,6vw,30px)', fontWeight: 900, textAlign: 'center', lineHeight: 1.1 }}>Entra al tavolo</div>
+      <div style={{ opacity: 0.7, fontSize: 'clamp(13px,3.4vw,15px)', textAlign: 'center', maxWidth: 320 }}>Scatta il selfie e scrivi il nome: ricevi <b style={{ color: GOLD }}>500 fiche</b> e ti siedi subito.</div>
+      <input ref={fileRef} type="file" accept="image/*" capture="user" style={{ display: 'none' }} onChange={e => pick(e.target.files?.[0])} />
+      <label onClick={() => fileRef.current?.click()} style={{ cursor: 'pointer', marginTop: 4 }}>
+        {photo
+          ? <img src={photo} alt="selfie" style={{ width: 112, height: 112, borderRadius: '50%', objectFit: 'cover', border: `3px solid ${GOLD}` }} />
+          : <span style={{ width: 112, height: 112, borderRadius: '50%', display: 'grid', placeItems: 'center', border: `3px dashed ${GOLD}`, background: 'rgba(0,0,0,0.25)', fontSize: 40 }}>📸</span>}
+      </label>
+      <div style={{ fontWeight: 800, fontSize: 13, color: photo ? GOLD : 'rgba(255,255,255,0.7)' }}>{photo ? 'Tocca per rifare il selfie' : 'Tocca per il selfie (obbligatorio)'}</div>
+      <input value={nick} onChange={e => setNick(e.target.value)} placeholder="Il tuo nome" maxLength={30}
+        onKeyDown={e => e.key === 'Enter' && go()}
+        style={{ width: '100%', maxWidth: 320, padding: '14px 16px', borderRadius: 14, border: `1px solid ${GOLD}55`, background: 'rgba(0,0,0,0.3)', color: '#fff', fontSize: 17, textAlign: 'center', outline: 'none' }} />
+      {err && <div style={{ color: '#ff8a8a', fontWeight: 700, fontSize: 14 }}>{err}</div>}
+      <button disabled={busy || !nick.trim() || !photo} onClick={go}
+        style={{ width: '100%', maxWidth: 320, padding: '15px', borderRadius: 14, border: 'none', background: (busy || !nick.trim() || !photo) ? 'rgba(197,151,77,0.3)' : `linear-gradient(135deg,${GOLD},#b07d2e)`, color: '#1a1206', fontWeight: 900, fontSize: 17, cursor: 'pointer' }}>
+        {busy ? '…' : 'Siediti al tavolo'}
+      </button>
+    </div>
+  );
+}
+
 function SeatController({ seatCode }: { seatCode: string }) {
   useFullscreenOnFirstGesture();
   const [st, setSt] = useState<GameTableState | null>(null);
@@ -1846,13 +1895,19 @@ function SeatController({ seatCode }: { seatCode: string }) {
   };
   const undo = async () => { await api(`/gestione/casino/table/undo`, { seatCode }); };
 
-  if (err === 'no-player') return (
-    <Center><div style={{ maxWidth: 340 }}>
-      <div style={{ fontSize: 40 }}>🪑</div>
-      <div style={{ fontSize: 20, fontWeight: 900, margin: '10px 0' }}>Prima accedi come giocatore</div>
-      <div style={{ opacity: 0.6, fontSize: 14 }}>Inquadra il QR “Entra &amp; gioca” sulla TV per ricevere le fiche, poi riscansiona il QR di questa postazione.</div>
-    </div></Center>
-  );
+  if (err === 'no-player') {
+    // Standalone (tavolo fuori dal casinò): ci si registra (nome+selfie) dal QR della sedia.
+    if (!st) return <Center>Carico il tavolo…</Center>;
+    if (st.standalone && st.sessionId) return <SeatRegister sessionId={st.sessionId} seatCode={seatCode} />;
+    // Casinò-evento: registrazione centrale una volta, poi ci si siede.
+    return (
+      <Center><div style={{ maxWidth: 340 }}>
+        <div style={{ fontSize: 40 }}>🪑</div>
+        <div style={{ fontSize: 20, fontWeight: 900, margin: '10px 0' }}>Prima accedi come giocatore</div>
+        <div style={{ opacity: 0.6, fontSize: 14 }}>Inquadra il QR “Entra &amp; gioca” sulla TV per ricevere le fiche, poi riscansiona il QR di questa postazione.</div>
+      </div></Center>
+    );
+  }
   if (err) return <Center>{err}</Center>;
   if (!st || !me) return <Center>Mi siedo al tavolo…</Center>;
   const t = st.table;

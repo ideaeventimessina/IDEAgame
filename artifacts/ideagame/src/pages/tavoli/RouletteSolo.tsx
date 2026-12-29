@@ -32,7 +32,7 @@ export default function RouletteSolo() {
         // 1) sessione leggera (nessun dealer pre-creato: i posti si riempiono col QR selfie)
         const sRes = await fetch(`${API}/gestione/casino/sessions`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: 'Roulette', dealers: 0, startFish: 500 }),
+          body: JSON.stringify({ name: 'Roulette', dealers: 0, startFish: 500, standalone: true }),
         });
         const session = await sRes.json();
         if (!session?.id || !session?.masterCode) throw new Error('sessione non creata');
