@@ -39,7 +39,7 @@ async function main() {
     { slug: "quizzone", name: "Quizzone", tagline: "The flagship trivia showdown.", accentColor: "#5BC0EB", icon: "brain", settings: { rounds: 10, timeLimit: 25, scoringWeight: 1.2 } },
     { slug: "saramusica", name: "SaraMusica", tagline: "Name the tune. Win the room.", accentColor: "#9B5DE5", icon: "music", settings: { rounds: 8, timeLimit: 20, scoringWeight: 1.1 } },
     { slug: "adult-only", name: "Adult Only", tagline: "Late-night, lights low, gloves off.", accentColor: "#FF1F6D", icon: "flame", adultOnly: true, settings: { rounds: 6, timeLimit: 40, scoringWeight: 1 } },
-    { slug: "sfida-di-ballo", name: "Sfida di Ballo", tagline: "Step. Spin. Slay the floor.", accentColor: "#00F5A0", icon: "sparkles", settings: { rounds: 5, timeLimit: 60, scoringWeight: 1.3 } },
+    { slug: "sfida-ballo", name: "Sfida di Ballo", tagline: "Step. Spin. Slay the floor.", accentColor: "#00F5A0", icon: "sparkles", settings: { rounds: 5, timeLimit: 60, scoringWeight: 1.3 } },
   ]);
 
   // Live event for Mango with 4 teams
@@ -51,7 +51,7 @@ async function main() {
     status: "live",
     brandColor: "#F5B642",
     expectedPlayers: 24,
-    enabledGames: ["percorso-a-risate", "quizzone", "saramusica", "sfida-di-ballo"],
+    enabledGames: ["percorso-a-risate", "quizzone", "saramusica", "sfida-ballo"],
     joinCode: "SORR40",
   }).returning();
 
@@ -71,7 +71,7 @@ async function main() {
     status: "draft",
     brandColor: "#E84A8E",
     expectedPlayers: 60,
-    enabledGames: ["gioco-delle-coppie", "saramusica", "sfida-di-ballo"],
+    enabledGames: ["gioco-delle-coppie", "saramusica", "sfida-ballo"],
     joinCode: "AURWED",
   });
 

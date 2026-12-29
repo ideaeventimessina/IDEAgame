@@ -335,6 +335,16 @@ function HomeJoinInner() {
       const me = data.players.find(p => p.id === pid);
       if (me) setPlayer(me);
 
+      // Riconcilia la FASE dallo stato scaricato: un resync (ritorno in primo piano,
+      // riconnessione socket) mentre il telefono è ancora in lobby deve farlo entrare
+      // nel gioco se la TV l'ha già avviato — altrimenti resta appeso su "la TV sta
+      // scegliendo…" finché non si ricarica a mano.
+      if (data.session.status === 'playing' && phaseRef.current === 'lobby') {
+        setPhase('playing');
+      } else if (data.session.status === 'ended' && phaseRef.current !== 'ended') {
+        setPhase('ended');
+      }
+
       // Update version tracking
       if (fetchedVersion > 0) {
         lastSeenVersionRef.current = fetchedVersion;
@@ -376,8 +386,8 @@ function HomeJoinInner() {
   useEffect(() => {
     const socket = getSocket();
     const onConnect = () => {
-      if (phaseRef.current === 'playing') {
-        _log('[HomeSync] socket reconnected while playing — auto-resyncing');
+      if (phaseRef.current === 'playing' || phaseRef.current === 'lobby') {
+        _log('[HomeSync] socket reconnected while', phaseRef.current, '— auto-resyncing');
         setTimeout(() => { void forceResync('socket-reconnect'); }, 800);
       }
     };
@@ -402,13 +412,13 @@ function HomeJoinInner() {
   // ── Visibility / focus / online listeners ─────────────────────────────────
   useEffect(() => {
     const onVisible = () => {
-      if (document.visibilityState === 'visible' && phaseRef.current === 'playing') {
+      if (document.visibilityState === 'visible' && (phaseRef.current === 'playing' || phaseRef.current === 'lobby')) {
         _log('[HomeSync] tab became visible — resyncing');
         void forceResync('visibilitychange');
       }
     };
     const onFocus = () => {
-      if (phaseRef.current === 'playing') {
+      if (phaseRef.current === 'playing' || phaseRef.current === 'lobby') {
         _log('[HomeSync] window focused — resyncing');
         void forceResync('window-focus');
       }

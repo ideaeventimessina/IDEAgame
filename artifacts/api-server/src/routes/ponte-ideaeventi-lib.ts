@@ -204,7 +204,7 @@ export const SKILL_MANIFEST = {
   giochi: [
     { slug: "quizzone",           nome: "Quizzone",            ai: true,  adult: false, showroom: false },
     { slug: "saramusica",         nome: "SaraMusica",          ai: true,  adult: false, showroom: false },
-    { slug: "sfida-di-ballo",     nome: "Sfida di Ballo",      ai: false, adult: false, showroom: true },
+    { slug: "sfida-ballo",     nome: "Sfida di Ballo",      ai: false, adult: false, showroom: true },
     { slug: "gioco-delle-coppie", nome: "Gioco delle Coppie",  ai: false, adult: false, showroom: true },
     { slug: "percorso-a-risate",  nome: "Serata Live",   ai: false, adult: false, showroom: true },
     { slug: "parola-alle-spalle", nome: "Parola alle Spalle",  ai: false, adult: false, showroom: true },

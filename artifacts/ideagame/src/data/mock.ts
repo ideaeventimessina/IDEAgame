@@ -37,7 +37,7 @@ export const GAMES: Game[] = [
     settings: { rounds: 6, timeLimit: 40, scoringWeight: 1 }
   },
   {
-    id: 'g6', slug: 'sfida-di-ballo', name: 'Sfida di Ballo',
+    id: 'g6', slug: 'sfida-ballo', name: 'Sfida di Ballo',
     tagline: 'Muoviti, spingi il limite, conquista la pista.',
     accentColor: '#00F5A0', icon: 'sparkles', enabled: true,
     settings: { rounds: 5, timeLimit: 60, scoringWeight: 1.3 }

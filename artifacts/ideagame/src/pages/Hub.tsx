@@ -67,7 +67,7 @@ type IconName = Parameters<typeof GameIcon>[0]['name'];
 const READY_SLUGS = new Set([
   'quizzone', 'gioco-coppie', 'gioco-delle-coppie',
   'percorso-a-risate', 'adult-only',
-  'sfida-ballo', 'sfida-di-ballo',
+  'sfida-ballo',
   'parola-alle-spalle', 'karaoke-battle', 'saramusica',
   'freestyle-battle',
 ]);
@@ -79,7 +79,6 @@ const SLUG_TO_BOARD: Record<string, string> = {
   'gioco-coppie':       '/coppie',
   'quizzone':           '/quizzone',
   'adult-only':         '/adult-only',
-  'sfida-di-ballo':     '/sfida-ballo',
   'sfida-ballo':        '/sfida-ballo',
   'parola-alle-spalle': '/parola-alle-spalle',
   'karaoke-battle':     '/karaoke-battle',
@@ -459,7 +458,7 @@ export default function Hub() {
     'quizzone',
     'saramusica',
     'adult-only',
-    'sfida-di-ballo',
+    'sfida-ballo',
     'parola-alle-spalle',
     'karaoke-battle',
   ];

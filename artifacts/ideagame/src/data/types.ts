@@ -10,7 +10,7 @@ export type GameSlug =
   | 'quizzone'
   | 'saramusica'
   | 'adult-only'
-  | 'sfida-di-ballo';
+  | 'sfida-ballo';
 
 export interface Tenant {
   id: string;
