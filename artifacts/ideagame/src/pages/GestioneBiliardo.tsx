@@ -25,6 +25,9 @@ import { ScreenFit } from '@/components/ScreenFit';
 import { CasPhone, Hero } from '../casino-ui/kit';
 import { useRiposo, useSerataCasinoFerma } from '@/hooks/useRiposo';
 import { ballClick, cushion, pocketDrop, cueStrike, unlockPoolAudio, setPoolMuted } from './biliardo/pool-audio';
+// FUSIONE: palline con la grafica del FLAGSHIP (fascia sfumata, dischi numero con anello,
+// font Outfit) — stesso materiale PBR già in uso qui. Il tavolo "casinò" resta il suo.
+import { ballTexture } from './biliardo/appearance';
 
 const BASE = (import.meta.env.BASE_URL as string) || '/';
 const API = BASE + 'api';
@@ -36,11 +39,31 @@ const api = (path: string, body?: unknown) =>
 /* ── geometria (px del tavolo dipinto) — IDENTICA al server ── */
 const CW = 1536, CH = 1024, BR = 23, BX0 = 132, BX1 = 1404, BY0 = 200, BY1 = 784, CAP = 42;
 const POCKETS: [number, number][] = [[164, 103], [770, 116], [1372, 85], [177, 926], [768, 937], [1363, 930]];
+
+/* FUSIONE stecca: stecca premium nello stile del FLAGSHIP (rastremata: punta di cuoio
+   azzurra + ghiera avorio, asta d'acero, giunto in ottone, calcio scuro) nella scala del
+   casinò. Sostituisce l'asta grezza con la punta blu piatta. La punta è vicino all'origine. */
+function buildCasinoCue(): THREE.Group {
+  const g = new THREE.Group(); g.visible = false;
+  const seg = (geo: THREE.CylinderGeometry, mat: THREE.Material, x: number, shadow = false) => {
+    const m = new THREE.Mesh(geo, mat); m.rotation.z = Math.PI / 2; m.position.x = x; if (shadow) m.castShadow = true; g.add(m);
+  };
+  const leather = new THREE.MeshStandardMaterial({ color: '#6f93c4', roughness: 0.85, metalness: 0 });
+  const ferrule = new THREE.MeshStandardMaterial({ color: '#efe7d2', roughness: 0.3, metalness: 0 });
+  const maple = new THREE.MeshStandardMaterial({ color: '#e7cd94', roughness: 0.34, metalness: 0 });
+  const brass = new THREE.MeshStandardMaterial({ color: '#c69a46', roughness: 0.25, metalness: 0.9 });
+  const butt = new THREE.MeshStandardMaterial({ color: '#241711', roughness: 0.42, metalness: 0 });
+  seg(new THREE.CylinderGeometry(7, 7, 10, 20), leather, -6);            // punta (cuoio)
+  seg(new THREE.CylinderGeometry(7.2, 7.6, 16, 20), ferrule, -19);       // ghiera (avorio)
+  seg(new THREE.CylinderGeometry(7.6, 11, 470, 24), maple, -262, true);  // asta (acero)
+  seg(new THREE.CylinderGeometry(11.4, 11.4, 14, 24), brass, -504);      // giunto (ottone)
+  seg(new THREE.CylinderGeometry(11, 13.5, 240, 24), butt, -631, true);  // calcio (scuro)
+  return g;
+}
 const DT = 1 / 240, DECEL = 900, E_CUSH = 0.75, E_BALL = 0.94, MAXV = 4800, STOPV = 8;
 /* EFFETTO (spin): follow/draw al contatto, effetto laterale su sponda, curva (swerve), throw sulla bilia colpita */
 const SPIN_FOLLOW = 0.62, SPIN_SIDE = 0.40, SPIN_CURVE = 0.5, SPIN_SLIDE = 0.85, SPIN_THROW = 0.06;
 const SPIN_EDGE = 0.8;   // intensità dell'effetto al bordo della bilia (9 punti) — stesso clamp del server
-const COLORS: Record<number, string> = { 1: '#f2c21b', 2: '#1f4ea8', 3: '#cf2a1c', 4: '#5c2d86', 5: '#e07a1e', 6: '#157a3e', 7: '#7c2420', 8: '#121416', 9: '#f2c21b', 10: '#1f4ea8', 11: '#cf2a1c', 12: '#5c2d86', 13: '#e07a1e', 14: '#157a3e', 15: '#7c2420' };
 
 type Ball = { id: number; x: number; y: number; in: boolean };
 type Seat = { playerId: string | null; nickname: string | null; avatarUrl: string | null; fish: number };
@@ -67,18 +90,6 @@ function usePool(code: string, ms = 400): PoolState | null {
 }
 
 /* texture sferica bilia (colore + numero) */
-function ballTexture(n: number): THREE.CanvasTexture {
-  const w = 1024, h = 512, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d')!;
-  const col = n === 0 ? '#f3ecd6' : COLORS[n]!, striped = n >= 9;
-  if (striped) { x.fillStyle = '#f6f0dd'; x.fillRect(0, 0, w, h); x.fillStyle = col; x.fillRect(0, h * 0.24, w, h * 0.52); }
-  else { x.fillStyle = col; x.fillRect(0, 0, w, h); }
-  if (n !== 0) for (const cx of [w * 0.25, w * 0.75]) {
-    x.beginPath(); x.arc(cx, h * 0.5, h * 0.2, 0, 7); x.fillStyle = '#fbf7ea'; x.fill();
-    x.fillStyle = '#14110c'; x.font = `bold ${h * 0.26}px Arial`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n), cx, h * 0.52);
-  }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
-}
-
 /* ════════════════════════════════════════════════ MONITOR 80" ═══════════════ */
 export function BiliardoMonitor({ displayCode, monitorKey = '' }: { displayCode: string; monitorKey?: string }) {
   useTableMusic('casino', 'lobby_loop');
@@ -97,7 +108,7 @@ export function BiliardoMonitor({ displayCode, monitorKey = '' }: { displayCode:
     renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const scene = new THREE.Scene();
-    const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.14).texture;
     const cam = new THREE.OrthographicCamera(-CW / 2, CW / 2, CH / 2, -CH / 2, -2000, 2000);
     cam.position.set(0, 600, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0);
     const wx = (px: number) => px - CW / 2, wz = (py: number) => py - CH / 2;
@@ -114,16 +125,12 @@ export function BiliardoMonitor({ displayCode, monitorKey = '' }: { displayCode:
     type B = { id: number; x: number; y: number; vx: number; vy: number; in: boolean; spinF: number; spinS: number; slide: number; hx: number; hy: number };
     const balls: B[] = [];
     for (let n = 0; n <= 15; n++) {
-      const mat = new THREE.MeshPhysicalMaterial({ map: ballTexture(n), roughness: 0.13, clearcoat: 1, clearcoatRoughness: 0.07, metalness: 0, envMapIntensity: 1.15 });
+      const mat = new THREE.MeshPhysicalMaterial({ map: ballTexture(n), roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.06, metalness: 0, envMapIntensity: 1.9 });
       const m = new THREE.Mesh(ballGeo, mat); m.castShadow = true; m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); meshes.set(n, m);
       balls.push({ id: n, x: 0, y: 0, vx: 0, vy: 0, in: false, spinF: 0, spinS: 0, slide: 0, hx: 1, hy: 0 });
     }
     // stecca + guida mira
-    const woodMat = new THREE.MeshStandardMaterial({ color: '#d9b071', roughness: 0.45 });
-    const cueGrp = new THREE.Group(); cueGrp.visible = false;
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(9, 15, 560, 20), woodMat); shaft.rotation.z = Math.PI / 2; shaft.position.x = -300; shaft.castShadow = true; cueGrp.add(shaft);
-    const grip = new THREE.Mesh(new THREE.CylinderGeometry(15, 17, 200, 20), new THREE.MeshStandardMaterial({ color: '#15100a', roughness: 0.6 })); grip.rotation.z = Math.PI / 2; grip.position.x = -540; cueGrp.add(grip);
-    const tip = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 12, 16), new THREE.MeshStandardMaterial({ color: '#3a7bd0' })); tip.rotation.z = Math.PI / 2; tip.position.x = -14; cueGrp.add(tip);
+    const cueGrp = buildCasinoCue();
     cueGrp.position.y = BR; scene.add(cueGrp);
     const aim = new THREE.Mesh(new THREE.PlaneGeometry(1, 3), new THREE.MeshBasicMaterial({ color: '#eef3e0', transparent: true, opacity: 0.6 })); aim.rotation.x = -Math.PI / 2; aim.position.y = 1; aim.visible = false; scene.add(aim);
     const ghost = new THREE.Mesh(new THREE.TorusGeometry(BR, 3, 8, 24), new THREE.MeshBasicMaterial({ color: '#eef3e0', transparent: true, opacity: 0.85 })); ghost.rotation.x = -Math.PI / 2; ghost.position.y = 2; ghost.visible = false; scene.add(ghost);
@@ -402,7 +409,7 @@ export function BiliardoPhone({ displayCode }: { displayCode: string }) {
     renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const scene = new THREE.Scene();
-    const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.14).texture;
     const cam = new THREE.OrthographicCamera(-CW / 2, CW / 2, CH / 2, -CH / 2, -2000, 2000);
     cam.position.set(0, 600, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0);
     const wx = (px: number) => px - CW / 2, wz = (py: number) => py - CH / 2;
@@ -418,15 +425,11 @@ export function BiliardoPhone({ displayCode }: { displayCode: string }) {
     type B = { id: number; x: number; y: number; vx: number; vy: number; in: boolean; spinF: number; spinS: number; slide: number; hx: number; hy: number };
     const balls: B[] = [];
     for (let n = 0; n <= 15; n++) {
-      const mat = new THREE.MeshPhysicalMaterial({ map: ballTexture(n), roughness: 0.13, clearcoat: 1, clearcoatRoughness: 0.07, metalness: 0, envMapIntensity: 1.15 });
+      const mat = new THREE.MeshPhysicalMaterial({ map: ballTexture(n), roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.06, metalness: 0, envMapIntensity: 1.9 });
       const m = new THREE.Mesh(ballGeo, mat); m.castShadow = true; m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); meshes.set(n, m);
       balls.push({ id: n, x: 0, y: 0, vx: 0, vy: 0, in: false, spinF: 0, spinS: 0, slide: 0, hx: 1, hy: 0 });
     }
-    const woodMat = new THREE.MeshStandardMaterial({ color: '#d9b071', roughness: 0.45 });
-    const cueGrp = new THREE.Group(); cueGrp.visible = false;
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(9, 15, 560, 20), woodMat); shaft.rotation.z = Math.PI / 2; shaft.position.x = -300; shaft.castShadow = true; cueGrp.add(shaft);
-    const grip = new THREE.Mesh(new THREE.CylinderGeometry(15, 17, 200, 20), new THREE.MeshStandardMaterial({ color: '#15100a', roughness: 0.6 })); grip.rotation.z = Math.PI / 2; grip.position.x = -540; cueGrp.add(grip);
-    const tip = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 12, 16), new THREE.MeshStandardMaterial({ color: '#3a7bd0' })); tip.rotation.z = Math.PI / 2; tip.position.x = -14; cueGrp.add(tip);
+    const cueGrp = buildCasinoCue();
     cueGrp.position.y = BR; scene.add(cueGrp);
     const aim = new THREE.Mesh(new THREE.PlaneGeometry(1, 3), new THREE.MeshBasicMaterial({ color: '#eef3e0', transparent: true, opacity: 0.6 })); aim.rotation.x = -Math.PI / 2; aim.position.y = 1; aim.visible = false; scene.add(aim);
     const ghost = new THREE.Mesh(new THREE.TorusGeometry(BR, 3, 8, 24), new THREE.MeshBasicMaterial({ color: '#eef3e0', transparent: true, opacity: 0.85 })); ghost.rotation.x = -Math.PI / 2; ghost.position.y = 2; ghost.visible = false; scene.add(ghost);
