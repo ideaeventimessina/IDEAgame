@@ -789,62 +789,43 @@ export class RendererStadio implements MotoreGrafico, Officina {
    * tre: milleduecento spettatori non si sentono.
    */
   private costruisciFolla(): void {
-    const maglie = [0xd8dee6, 0x9aa5b4, 0xc94f45, 0x3b78c9, 0xe0c05a, 0x4a5260, 0xa8b2c0, 0x2f3b48]
-    const incarnati = [0xf3d2b3, 0xecc19b, 0xd9a577, 0xc08a5c, 0x9a6740, 0x744c2c, 0x51341f]
-
-    // Un generatore seminato fisso: la folla dev'essere identica su ogni telefono.
-    let seme = 20240607
-    const caso = () => {
-      seme = (seme * 1664525 + 1013904223) >>> 0
-      return seme / 4294967296
+    // FOLLA DIPINTA: invece dei cubetti istanziati (che sembravano Lego senza
+    // braccia), quattro grandi piani-tribuna con una texture fotografica di tifosi
+    // reali — sciarpe, bandiere, migliaia di persone. Dalla telecamera del TV
+    // riempiono gli spalti come uno stadio vero. corpiFolla/testeFolla restano
+    // null, così muoviFolla() esce subito e non costa nulla.
+    const base = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}vlg/folla.jpg`)
+    base.colorSpace = THREE.SRGBColorSpace
+    base.anisotropy = 4
+    const mat = (ripX: number): THREE.Material => {
+      const t = base.clone()
+      t.needsUpdate = true
+      t.colorSpace = THREE.SRGBColorSpace
+      t.wrapS = THREE.RepeatWrapping
+      t.wrapT = THREE.ClampToEdgeWrapping
+      t.repeat.set(ripX, 1)
+      t.anisotropy = 4
+      return this.tieni(new THREE.MeshBasicMaterial({ map: t }))
     }
-
-    const posti: number[] = []
-    const profondita = 1.25
-    for (let g = 0; g < GRADINI; g++) {
-      const { X, Z, alto } = gradino(g)
-      const perLato = 52 - g * 2
-      for (let i = 0; i < perLato; i++) {
-        const x = -X + ((i + 0.5) / perLato) * X * 2
-        for (const s of [-1, 1] as const) {
-          posti.push(x, alto, s * (Z + profondita / 2), caso() * 6.283)
-        }
-      }
-      const perFondo = 28 - g
-      for (let i = 0; i < perFondo; i++) {
-        const z = -Z + ((i + 0.5) / perFondo) * Z * 2
-        for (const s of [-1, 1] as const) {
-          posti.push(s * (X + profondita / 2), alto, z, caso() * 6.283)
-        }
-      }
+    const H = 7.4                       // altezza del muro di tifosi
+    const yc = 1.0 + H / 2              // da y≈1 (sopra il muretto) verso l'alto
+    const bersaglio = yc - 3.2         // guardano un punto più in basso → leggera pendenza all'indietro
+    const zLati = PITCH.halfWidth + 3.2
+    const xFondi = PITCH.halfLength + 3.2
+    // due lati lunghi
+    for (const s of [-1, 1] as const) {
+      const pl = new THREE.Mesh(this.tieni(new THREE.PlaneGeometry(50, H)), mat(7))
+      pl.position.set(0, yc, s * zLati)
+      pl.lookAt(0, bersaglio, 0)
+      this.scena.add(pl)
     }
-    this.postiFolla = new Float32Array(posti)
-    const quanti = posti.length / 4
-
-    this.corpoGiu = this.tieni(corpoDiTifoso(false))
-    this.corpoSu = this.tieni(corpoDiTifoso(true))
-    this.corpiFolla = new THREE.InstancedMesh(
-      this.corpoGiu,
-      this.tieni(new THREE.MeshLambertMaterial()),
-      quanti,
-    )
-    this.testeFolla = new THREE.InstancedMesh(
-      this.tieni(new THREE.SphereGeometry(0.105, 8, 6)),
-      this.tieni(new THREE.MeshLambertMaterial()),
-      quanti,
-    )
-    for (const m of [this.corpiFolla, this.testeFolla]) {
-      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
-      m.frustumCulled = false
-      this.scena.add(m)
+    // due fondi (dietro le porte)
+    for (const s of [-1, 1] as const) {
+      const pl = new THREE.Mesh(this.tieni(new THREE.PlaneGeometry(34, H)), mat(5))
+      pl.position.set(s * xFondi, yc, 0)
+      pl.lookAt(0, bersaglio, 0)
+      this.scena.add(pl)
     }
-
-    const tinta = new THREE.Color()
-    for (let i = 0; i < quanti; i++) {
-      this.corpiFolla.setColorAt(i, tinta.setHex(maglie[Math.floor(caso() * maglie.length)]!))
-      this.testeFolla.setColorAt(i, tinta.setHex(incarnati[Math.floor(caso() * incarnati.length)]!))
-    }
-    this.muoviFolla()
   }
 
   private muoviFolla(): void {
