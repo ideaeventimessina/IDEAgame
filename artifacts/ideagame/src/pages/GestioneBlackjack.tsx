@@ -710,7 +710,7 @@ function BjWaitStage({ t, dim, playUrl }: { t: BjTbl; dim: { w: number; h: numbe
         <div className="seats">
           {nos.map(no => {
             const s = t.seats[String(no)]!;
-            if (!s.playerId) return <div key={no} className="seat free"><div className="snum">{no}</div><div className="avr free" style={{ background: '#fff', borderRadius: 8, padding: 4, display: 'grid', placeItems: 'center' }}><QRCodeSVG value={playUrl} size={48} /></div><div className="lib">Inquadra per sederti</div></div>;
+            if (!s.playerId) return <div key={no} className="seat free"><div className="snum">{no}</div><div className="avr free" style={{ width: 54, height: 54, boxSizing: 'border-box', background: '#fff', borderRadius: 8, padding: 3 }}><QRCodeSVG value={playUrl} size={46} /></div><div className="lib" style={{ marginTop: 6, fontSize: 10, lineHeight: 1.15 }}>Inquadra<br />per sederti</div></div>;
             return (
               <div key={no} className="seat"><div className="snum">{no}</div>
                 <div className="avr"><Avatar url={s.avatarUrl} name={s.nickname} size={52} /></div>

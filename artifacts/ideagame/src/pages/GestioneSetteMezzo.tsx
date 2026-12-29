@@ -617,7 +617,7 @@ export function SetteMezzoMonitor({ displayCode }: { displayCode: string }) {
               <div className="seats">
                 {nos.map(no => {
                   const s = t.seats[String(no)]!;
-                  if (!s.playerId) return <div key={no} className="seatc free"><div className="snum">{no}</div><div className="avr2 free" style={{ background: '#fff', borderRadius: 8, padding: 4, display: 'grid', placeItems: 'center' }}><QRCodeSVG value={joinUrl} size={48} /></div><div className="lib2">Inquadra per sederti</div></div>;
+                  if (!s.playerId) return <div key={no} className="seatc free"><div className="snum">{no}</div><div className="avr2 free" style={{ width: 56, height: 56, boxSizing: 'border-box', background: '#fff', borderRadius: 8, padding: 3 }}><QRCodeSVG value={joinUrl} size={48} /></div><div className="lib2" style={{ marginTop: 6, fontSize: 10, lineHeight: 1.15 }}>Inquadra<br />per sederti</div></div>;
                   return (
                     <div key={no} className="seatc"><div className="snum">{no}</div>
                       <div className="avr2"><Avatar url={s.avatarUrl} name={s.nickname} size={54} /></div>
