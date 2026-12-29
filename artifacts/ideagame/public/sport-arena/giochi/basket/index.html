@@ -178,12 +178,16 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.18;
+/* Esposizione riportata a 1.0: a 1.18 ACES bruciava i bianchi (parquet chiaro e
+   tabellone) e slavava il campo. A 1.0 i bianchi restano pieni e leggibili. */
+renderer.toneMappingExposure = 1.0;
 document.getElementById('app').appendChild(renderer.domElement);
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 scena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scena.environmentIntensity = 0.38;
+/* Env più discreto (0.38 → 0.28): era una luce ambientale diffusa in più che,
+   sommata a faretti e ambient, appiattiva i volumi. Lascia lavorare la key. */
+scena.environmentIntensity = 0.28;
 pmrem.dispose();
 
 /* Bloom arcade: un alone gentile solo sui punti più luminosi (fari, LED, retina,
@@ -192,13 +196,21 @@ pmrem.dispose();
    Catena: RenderPass → UnrealBloom → OutputPass (tone-map ACES in uscita). */
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scena, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.20, 0.5, 0.9);
+/* Soglia alzata (0.9 → 0.96) e forza ridotta (0.20 → 0.15): così fioriscono SOLO
+   i veri highlight — fari, LED arancioni, retina, ferro emissivo, lucido del pallone —
+   mai il parquet chiaro o le maglie, che a soglia bassa "sbiancavano". */
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.15, 0.5, 0.96);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 composer.setSize(innerWidth, innerHeight);
 
-scena.add(new THREE.AmbientLight(0x3a4556, 0.55));
-const luna = new THREE.DirectionalLight(0xdbecff, 0.75);
+/* Fill a gradiente (cielo notturno sopra, riflesso del campo sotto) al posto della
+   AmbientLight piatta a 0.55: riempie le ombre senza spegnere i volumi, e il blu in
+   alto / l'ambra in basso tengono l'atmosfera "palestra notturna" calda ma pulita. */
+scena.add(new THREE.HemisphereLight(0x5a74a0, 0x2a1d12, 0.42));
+/* KEY più decisa (0.75 → 1.15): è lei a dare volume a palla e giocatori e a
+   stampare l'ombra di contatto morbida; prima era troppo fioca contro i faretti. */
+const luna = new THREE.DirectionalLight(0xeaf3ff, 1.15);
 luna.position.set(-7, 15, -9);
 luna.castShadow = true;
 luna.shadow.mapSize.set(2048, 2048);
@@ -206,6 +218,7 @@ luna.shadow.camera.left = -13; luna.shadow.camera.right = 13;
 luna.shadow.camera.top = 13; luna.shadow.camera.bottom = -13;
 luna.shadow.camera.far = 36;
 luna.shadow.bias = -0.0006;
+luna.shadow.radius = 4;   /* bordo d'ombra sfumato = ombra di contatto morbida sotto palla e giocatori */
 scena.add(luna);
 
 function texturaBagliore(){
@@ -234,7 +247,10 @@ function faretto(x, z){
   testata.lookAt(0, 0, 0);
   scena.add(testata);
 
-  const l = new THREE.SpotLight(0xeaf2ff, 24, 38, Math.PI / 8.5, 0.4, 1.6);
+  /* Faretti ridotti (24 → 13): quattro fari a 24 sommati sovrailluminavano il
+     parquet e cancellavano le ombre. A 13 restano i coni di luce da arena ma la
+     key (luna) resta la sorgente che modella i volumi. */
+  const l = new THREE.SpotLight(0xeaf2ff, 13, 38, Math.PI / 8.5, 0.45, 1.6);
   l.position.set(x * 0.86, ALTEZZA_PALO - 0.15, z * 0.86);
   l.target.position.set(0, 0, 0);
   l.castShadow = true;
@@ -304,9 +320,12 @@ function texturaCampo(){
   ctx.beginPath(); ctx.ellipse(c.width / 2, c.height - 6 - areaD, raggioX, raggioY, 0, Math.PI, 0, false); ctx.stroke();
   return new THREE.CanvasTexture(c);
 }
+/* Parquet lucidato: roughness più bassa (0.78 → 0.58) + un filo di riflesso
+   dall'environment (envMapIntensity 0.45) danno il lucido del legno verniciato
+   da palestra — i coni dei fari ci "strisciano" sopra senza slavarlo. */
 const campo = new THREE.Mesh(
   new THREE.PlaneGeometry(META_LARGO * 2, META_LUNGO * 2),
-  new THREE.MeshStandardMaterial({ map: texturaCampo(), roughness: 0.78 })
+  new THREE.MeshStandardMaterial({ map: texturaCampo(), roughness: 0.58, metalness: 0.0, envMapIntensity: 0.45 })
 );
 campo.rotation.x = -Math.PI / 2;
 campo.receiveShadow = true;
@@ -571,9 +590,13 @@ function texturaPallone(){
 const texPallone = texturaPallone();
 const palla = new THREE.Mesh(
   new THREE.SphereGeometry(RAGGIO_PALLA, 32, 24),
+  /* Cuoio opaco: roughness 0.42 → 0.62 (grana, non plastica lucida) ed emissive
+     quasi azzerato (0.22 → 0.06). A 0.22 il pallone si auto-illuminava, perdeva il
+     chiaroscuro del volume e innescava il bloom; ora è la luce a modellarlo. */
   new THREE.MeshStandardMaterial({
-    map: texPallone, color: 0xffffff, roughness: 0.42, metalness: 0,
-    emissive: 0xffffff, emissiveMap: texPallone, emissiveIntensity: 0.22
+    map: texPallone, color: 0xffffff, roughness: 0.62, metalness: 0,
+    emissive: 0xffffff, emissiveMap: texPallone, emissiveIntensity: 0.06,
+    envMapIntensity: 0.6
   })
 );
 palla.castShadow = true;

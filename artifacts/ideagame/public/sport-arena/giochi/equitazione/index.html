@@ -168,7 +168,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.02;
+renderer.toneMappingExposure = 1.0;
 document.getElementById('app').appendChild(renderer.domElement);
 
 /* Bloom arcade: un alone gentile solo sui punti più luminosi (linee, fari,
@@ -182,8 +182,11 @@ composer.addPass(bloom);
 composer.addPass(new OutputPass());
 composer.setSize(innerWidth, innerHeight);
 
-scena.add(new THREE.AmbientLight(0x3a4a5c, 0.7));
-const luna = new THREE.DirectionalLight(0xcfe6ff, 0.9);
+/* Hemisphere al posto dell'Ambient piatto: cielo notturno freddo dall'alto +
+   rimbalzo caldo della sabbia dal basso → gradiente naturale che dà volume alle
+   forme tonde senza slavare. Tenuto basso: il volume vero lo fa la "luna" (key). */
+scena.add(new THREE.HemisphereLight(0x4a6680, 0x3a2a18, 0.55));
+const luna = new THREE.DirectionalLight(0xcfe6ff, 1.25);
 luna.position.set(-7, 15, -9);
 luna.castShadow = true;
 luna.shadow.mapSize.set(2048, 2048);
@@ -216,12 +219,26 @@ function texturaSabbia(){
   const c = document.createElement('canvas');
   c.width = 512; c.height = 1024;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#8a6a45'; ctx.fillRect(0, 0, c.width, c.height);
-  ctx.strokeStyle = 'rgba(60,42,20,.18)'; ctx.lineWidth = 2;
-  for(let i = 0; i < c.height; i += 30){
-    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(c.width, i); ctx.stroke();
+  /* base sabbia con leggero gradiente caldo lungo la larghezza (non tinta piatta) */
+  const base = ctx.createLinearGradient(0, 0, c.width, 0);
+  base.addColorStop(0, '#7d5e3c'); base.addColorStop(0.5, '#8d6c47'); base.addColorStop(1, '#7d5e3c');
+  ctx.fillStyle = base; ctx.fillRect(0, 0, c.width, c.height);
+  /* grana: migliaia di granelli chiari e scuri → sabbia smossa del maneggio */
+  for(let i = 0; i < 9000; i++){
+    const x = Math.random() * c.width, y = Math.random() * c.height;
+    const r = Math.random() * 2 + 0.4;
+    ctx.fillStyle = Math.random() < 0.5
+      ? 'rgba(205,172,124,' + (Math.random() * 0.18).toFixed(2) + ')'
+      : 'rgba(52,35,15,' + (Math.random() * 0.20).toFixed(2) + ')';
+    ctx.fillRect(x, y, r, r);
   }
-  ctx.strokeStyle = 'rgba(234,242,247,.5)'; ctx.lineWidth = 5;
+  /* solchi del passaggio: righe orizzontali morbide e leggermente irregolari */
+  ctx.strokeStyle = 'rgba(58,40,18,.12)'; ctx.lineWidth = 2;
+  for(let i = 0; i < c.height; i += 30){
+    ctx.beginPath(); ctx.moveTo(0, i + (Math.random() * 4 - 2)); ctx.lineTo(c.width, i + (Math.random() * 4 - 2)); ctx.stroke();
+  }
+  /* riga centrale di gara */
+  ctx.strokeStyle = 'rgba(234,242,247,.45)'; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.moveTo(c.width / 2, 0); ctx.lineTo(c.width / 2, c.height); ctx.stroke();
   return new THREE.CanvasTexture(c);
 }
@@ -348,6 +365,31 @@ function texturaBarra(){
 }
 const texBarra = texturaBarra();
 
+/* Ombra di contatto morbida: un alone radiale scuro da appoggiare a terra sotto
+   cavalli e ostacoli. Radica le forme sulla sabbia (il night-shadow mappato è
+   tenue), look "oggetto posato" invece di "oggetto che galleggia". */
+function texturaOmbra(){
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 64);
+  g.addColorStop(0, 'rgba(0,0,0,0.5)');
+  g.addColorStop(0.55, 'rgba(0,0,0,0.26)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+const texOmbra = texturaOmbra();
+function ombraContatto(larghezza, lunghezza){
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(larghezza, lunghezza),
+    new THREE.MeshBasicMaterial({ map: texOmbra, transparent: true, depthWrite: false, opacity: 0.9 })
+  );
+  m.rotation.x = -Math.PI / 2;
+  m.renderOrder = -1;
+  return m;
+}
+
 function creaOstacolo(x, z){
   const g = new THREE.Group();
   const matPalo = new THREE.MeshStandardMaterial({ color: 0x6b4a2f, roughness: 0.8 });
@@ -374,6 +416,9 @@ function creaOstacolo(x, z){
     fiori.castShadow = true;
     g.add(fiori);
   }
+  const ombra = ombraContatto(2.5, 1.2);
+  ombra.position.set(x, 0.015, z);
+  g.add(ombra);
   scena.add(g);
   return { z, barra };
 }
@@ -397,7 +442,7 @@ function creaCavallo(colore, manto){
   /* pelo lucido-satinato: un filo di specular (roughness più bassa + leggero sheen)
      dà il riflesso morbido del manto, il tocco "vivo" del look Switch Sports che
      distingue un cavallo vero da un blob di creta. */
-  const pelo = new THREE.MeshPhysicalMaterial({ color: manto.corpo, roughness: 0.48, emissive: manto.corpo, emissiveIntensity: 0.09, sheen: 0.6, sheenRoughness: 0.5, sheenColor: 0xfff1dd });
+  const pelo = new THREE.MeshPhysicalMaterial({ color: manto.corpo, roughness: 0.52, emissive: manto.corpo, emissiveIntensity: 0.05, sheen: 0.65, sheenRoughness: 0.5, sheenColor: 0xfff1dd });
   const peloMuso = new THREE.MeshStandardMaterial({ color: manto.muso, roughness: 0.5, emissive: manto.muso, emissiveIntensity: 0.07 });
   const criniera = new THREE.MeshStandardMaterial({ color: manto.criniera, roughness: 0.62, emissive: manto.criniera, emissiveIntensity: 0.07 });
   const zoccolo = new THREE.MeshStandardMaterial({ color: 0x241810, roughness: 0.4, metalness: 0.2 });
@@ -608,8 +653,13 @@ function creaCavallo(colore, manto){
   anello.position.y = 0.012;
   radice.add(anello);
 
+  /* ombra di contatto del cavallo: oggetto a sé a terra (non figlia di radice),
+     così non si solleva né si inclina col salto — la aggiorna animaCavallo */
+  const ombra = ombraContatto(1.15, 2.2);
+  ombra.position.y = 0.012;
+
   radice.userData = {
-    corpo, zAntSx, zAntDx, zPostSx, zPostDx, anello,
+    corpo, zAntSx, zAntDx, zPostSx, zPostDx, anello, ombra,
     fase: Math.random() * 6.28, salto: 0, saltoV: 0, inciampo: 0
   };
   return radice;
@@ -620,6 +670,7 @@ const cavalloO = creaCavallo(0xef5a48, { corpo: 0xc77b3b, criniera: 0xe8cf9a, mu
 cavalloP.position.set(CORSIA_P_X + curvaX(START_Z), 0, START_Z);
 cavalloO.position.set(CORSIA_O_X + curvaX(START_Z), 0, START_Z);
 scena.add(cavalloP, cavalloO);
+scena.add(cavalloP.userData.ombra, cavalloO.userData.ombra);
 
 /* ==================== camera ==================== */
 function impostaCamera(){
@@ -821,6 +872,17 @@ function animaCavallo(radice, velocita, dt){
     radice.rotation.z = Math.sin(u.inciampo * 30) * 0.05 * u.inciampo;
   }
   u.anello.material.opacity = 0.22 + Math.sin(performance.now() / 1000 * 3 + u.fase) * 0.06;
+
+  /* ombra di contatto: segue x/z del cavallo, resta piatta a terra e col salto
+     si rimpicciolisce e si sfuma (la luce la "stacca" quando il cavallo si alza) */
+  const omb = u.ombra;
+  if(omb){
+    omb.position.x = radice.position.x;
+    omb.position.z = radice.position.z;
+    const k = gt(1 - u.salto * 0.28, 0.42, 1);
+    omb.scale.set(k, k, k);
+    omb.material.opacity = 0.9 * k;
+  }
 }
 
 function urtaOstacolo(radice, colore){

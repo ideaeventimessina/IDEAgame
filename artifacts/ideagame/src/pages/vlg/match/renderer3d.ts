@@ -187,27 +187,37 @@ export class RendererStadio implements MotoreGrafico, Officina {
     })
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     this.renderer.shadowMap.enabled = true
-    this.renderer.shadowMap.type = THREE.PCFShadowMap
+    // Ombre MORBIDE (PCFSoft invece di PCF): il bordo dell'ombra sfuma invece di
+    // frastagliarsi a scaletta — è metà dell'aria "premium" (REMATCH) sul prato.
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
-    this.renderer.toneMappingExposure = 1.3
+    // Esposizione più contenuta del vecchio 1.3: a 1.3 il campo "slavava" in un
+    // paradiso piatto senza contrasto. A 1.12 i verdi restano pieni, i bianchi non
+    // bruciano e le ombre hanno corpo — stadio vero, non cartolina sovraesposta.
+    this.renderer.toneMappingExposure = 1.12
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
 
-    // Foschia CHIARA di giornata: azzurro-latte spinto lontano, così non ingrigisce
-    // il campo ma dà solo aria luminosa sul fondo. (Prima era una notte cupa.)
-    this.scena.fog = new THREE.Fog(0xdfeefb, 85, 230)
+    // Foschia di giornata: azzurro appena più saturo e spinto più lontano, così dà
+    // aria luminosa sul fondo (torri, tribune) senza ingrigire il centrocampo.
+    this.scena.fog = new THREE.Fog(0xcfe1f0, 95, 240)
 
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.4, 300)
     this.camera.position.set(-PITCH.halfLength - 10, 9, 0)
 
-    // Luce di MEZZOGIORNO CELESTIALE: cielo azzurro luminoso che riempie
-    // generosamente le ombre, rimbalzo caldo dell'erba da terra, più un sole
-    // caldo e forte dall'alto. Tanto riempimento + chiave calda = l'aria chiara
-    // e "paradiso" di una partita in pieno giorno (non la notte cupa di prima).
-    this.scena.add(new THREE.HemisphereLight(0xeaf6ff, 0x8a9a6a, 1.45))
-    const sole = new THREE.DirectionalLight(0xfff4e2, 2.7)
+    // Riempimento di cielo PIÙ MISURATO (1.05 invece di 1.45): a 1.45 il cielo
+    // riempiva così tanto le ombre da appiattire tutto in un "paradiso" senza
+    // volume. Abbassato, le ombre tornano a dare profondità ai corpi, pur
+    // restando azzurre e vive, col rimbalzo caldo-erba da terra.
+    this.scena.add(new THREE.HemisphereLight(0xdfefff, 0x6f7d4e, 1.05))
+    // Il sole è la CHIAVE calda e dominante: un filo più intenso (2.9) ora che il
+    // riempimento è calato, così la modellazione luce/ombra è netta ma non dura.
+    const sole = new THREE.DirectionalLight(0xffe9ca, 2.9)
     sole.position.set(-14, 30, 12)
     sole.castShadow = true
-    sole.shadow.mapSize.set(1024, 1024)
+    // Mappa d'ombra più fitta (2048) + raggio di sfocatura: ombre nitide ma dai
+    // bordi morbidi, non il gradino pixeloso di prima.
+    sole.shadow.mapSize.set(2048, 2048)
+    sole.shadow.radius = 4
     const c = sole.shadow.camera
     c.left = -PITCH.halfLength - 3
     c.right = PITCH.halfLength + 3
@@ -223,11 +233,13 @@ export class RendererStadio implements MotoreGrafico, Officina {
     // LUCE DI TAGLIO (rim): fredda, da dietro-opposto al sole. Non fa ombre: serve
     // solo ad accendere i bordi di calciatori, pallone e pali così "staccano" dal
     // prato con un filo di luce — è il trucco che dà l'aria cinematografica (REMATCH).
-    const taglio = new THREE.DirectionalLight(0xbcd6ff, 1.5)
+    // Alzata a 1.7 e resa più fredda: il contrasto chiave-calda/taglio-freddo è la
+    // firma del look premium, e col riempimento calato ora si legge bene.
+    const taglio = new THREE.DirectionalLight(0xaaccff, 1.7)
     taglio.position.set(16, 14, -16)
     this.scena.add(taglio, taglio.target)
     // Controluce basso dal lato opposto, tenue e caldo, per riempire l'ombra dura.
-    const rimbalzo = new THREE.DirectionalLight(0xffe6c4, 0.5)
+    const rimbalzo = new THREE.DirectionalLight(0xffe0bd, 0.7)
     rimbalzo.position.set(14, 6, 14)
     this.scena.add(rimbalzo, rimbalzo.target)
 
@@ -304,9 +316,10 @@ export class RendererStadio implements MotoreGrafico, Officina {
     // poi l'OutputPass applica il tone-map ACES e lo spazio colore in uscita.
     // Soglia alta (0.9): brillano solo i pixel davvero luminosi, non tutto il campo.
     const rp = new RenderPass(this.scena, this.camera)
-    // Soglia ALTA: brilla solo ciò che è davvero sovraesposto (cielo, sole), non
-    // i bianchi solo illuminati come i pali della porta. Prima la porta "bruciava".
-    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.5, 0.5, 1.15)
+    // Soglia a 1.0: fioriscono i veri HDR — teste-faro (×2.4), riflessi del sole
+    // sul pallone, lampo del gol — ma NON i bianchi solo illuminati come i pali,
+    // che restano sotto 1.0. Forza e raggio un filo su per un alone più ricco.
+    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.6, 0.55, 1.0)
     const out = new OutputPass()
     const comp = new EffectComposer(this.renderer)
     comp.addPass(rp)
@@ -335,9 +348,11 @@ export class RendererStadio implements MotoreGrafico, Officina {
     // Cielo di giorno: azzurro pieno in alto che schiarisce verso un orizzonte
     // bianco-caldo e luminoso. (Prima era un cielo notturno quasi nero.)
     const g = x.createLinearGradient(0, 0, 0, 256)
-    g.addColorStop(0, '#4f93d6')
-    g.addColorStop(0.5, '#8cc0ea')
-    g.addColorStop(0.82, '#cfe6f6')
+    // Azzurro un filo più profondo in alto: dà corpo al cielo invece di lasciarlo
+    // slavato, e sfuma allo stesso orizzonte caldo-luminoso.
+    g.addColorStop(0, '#3f86cf')
+    g.addColorStop(0.5, '#84baea')
+    g.addColorStop(0.82, '#cde4f5')
     g.addColorStop(1, '#f3f7fb')
     x.fillStyle = g
     x.fillRect(0, 0, 4, 256)
@@ -485,6 +500,13 @@ export class RendererStadio implements MotoreGrafico, Officina {
    * ruota verso il colore del club, lasciando intatti pelle e bordi bianchi.
    */
   private tingiMaglia(mat: THREE.MeshStandardMaterial, club: THREE.Color, pelle: number): void {
+    // Meno PLASTICA: il modello arriva spesso lucido e metallico. Si alza la
+    // ruvidezza (il tessuto diffonde, non specchia), si azzera il metallico e si
+    // tiene bassa la risposta all'env-map, così la maglia sembra stoffa e non
+    // vernice sotto i riflettori dello stadio.
+    mat.roughness = THREE.MathUtils.clamp(mat.roughness ?? 0.6, 0.62, 1)
+    mat.metalness = 0
+    mat.envMapIntensity = 0.55
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.uClub = { value: club }
       shader.uniforms.uPelle = { value: pelle }
@@ -586,7 +608,11 @@ export class RendererStadio implements MotoreGrafico, Officina {
         tex.rotation = Math.PI / 2
         const mat = this.prato.material as THREE.MeshStandardMaterial
         mat.map = tex
-        mat.roughness = 0.82
+        // Un filo meno ruvida (0.78) + un soffio di env-map: l'erba tagliata di
+        // fresco sotto i fari ha una lucentezza anisotropa appena percettibile che
+        // fa "vivere" le strisce; troppa la farebbe sembrare bagnata di plastica.
+        mat.roughness = 0.78
+        mat.envMapIntensity = 0.35
         mat.needsUpdate = true
       },
       undefined,
@@ -779,10 +805,12 @@ export class RendererStadio implements MotoreGrafico, Officina {
         palo.position.set(x, 9, z)
         this.scena.add(palo)
 
-        const testa = new THREE.Mesh(
-          this.tieni(new THREE.BoxGeometry(3, 1.5, 0.4)),
-          this.tieni(new THREE.MeshBasicMaterial({ color: 0xfdffe8 })),
-        )
+        // Testa-faro spinta oltre il bianco (colore × 2.4): in scena lineare
+        // diventa un valore HDR che supera la soglia del bloom, così il riflettore
+        // "fiorisce" come un faro da stadio vero invece di restare un cartoncino.
+        const faro = this.tieni(new THREE.MeshBasicMaterial({ color: 0xfff6d9 }))
+        faro.color.multiplyScalar(2.4)
+        const testa = new THREE.Mesh(this.tieni(new THREE.BoxGeometry(3, 1.5, 0.4)), faro)
         testa.position.set(x, 18.2, z)
         testa.lookAt(0, 0, 0)
         this.scena.add(testa)
@@ -816,7 +844,12 @@ export class RendererStadio implements MotoreGrafico, Officina {
       t.wrapT = THREE.ClampToEdgeWrapping
       t.repeat.set(ripX, 1)
       t.anisotropy = 4
-      return this.tieni(new THREE.MeshBasicMaterial({ map: t }))
+      // La folla non riceve luce (è dipinta): col calo d'esposizione rischiava di
+      // spegnersi e sembrare "debole". Un lieve ravvivo (×1.12) la tiene piena e
+      // vivida — sciarpe e bandiere restano accese — senza bruciare il fondo.
+      const m = this.tieni(new THREE.MeshBasicMaterial({ map: t }))
+      m.color.multiplyScalar(1.12)
+      return m
     }
     const H = 7.4                       // altezza del muro di tifosi
     const yc = 1.0 + H / 2              // da y≈1 (sopra il muretto) verso l'alto

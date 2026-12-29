@@ -168,7 +168,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.02;
+renderer.toneMappingExposure = 0.94;
 document.getElementById('app').appendChild(renderer.domElement);
 
 /* Bloom (ricetta §7): RenderPass → UnrealBloom → OutputPass (il tone-map ACES
@@ -176,13 +176,21 @@ document.getElementById('app').appendChild(renderer.domElement);
    punti più luminosi (faretti, linee, traguardo), senza slavare la pista. */
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scena, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.22, 0.5, 0.9);
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.18, 0.55, 0.92);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 composer.setSize(innerWidth, innerHeight);
 
-scena.add(new THREE.AmbientLight(0x3a4a5c, 0.7));
-const luna = new THREE.DirectionalLight(0xcfe6ff, 0.9);
+/* Illuminazione (leva anti-slavato): fill morbido via HemisphereLight — cielo
+   freddo, rimbalzo caldo dal tartan — invece dell'AmbientLight piatto; UNA
+   DirectionalLight "key" calda e dominante dà volume all'atleta e un'ombra di
+   contatto netta ma morbida a terra. I faretti d'angolo restano solo come
+   pozze d'accento che fioriscono appena nel bloom, non più luce di riempimento. */
+const fill = new THREE.HemisphereLight(0x9ab8e4, 0x3a1d16, 0.5);
+fill.position.set(0, 20, 0);
+scena.add(fill);
+
+const luna = new THREE.DirectionalLight(0xffe7c2, 1.65);
 luna.position.set(-7, 15, -9);
 luna.castShadow = true;
 luna.shadow.mapSize.set(2048, 2048);
@@ -190,10 +198,11 @@ luna.shadow.camera.left = -14; luna.shadow.camera.right = 14;
 luna.shadow.camera.top = 14; luna.shadow.camera.bottom = -14;
 luna.shadow.camera.far = 36;
 luna.shadow.bias = -0.0006;
+luna.shadow.radius = 4;
 scena.add(luna);
 
 function faretto(x, z){
-  const l = new THREE.SpotLight(0xeaf2ff, 90, 34, Math.PI / 5, 0.5, 1.4);
+  const l = new THREE.SpotLight(0xeaf2ff, 26, 34, Math.PI / 5, 0.6, 1.5);
   l.position.set(x, 11, z);
   l.target.position.set(0, 0, 0);
   scena.add(l, l.target);
@@ -201,21 +210,39 @@ function faretto(x, z){
 faretto(-8, -9); faretto(8, -9); faretto(-8, 9); faretto(8, 9);
 
 /* ==================== pista ==================== */
+/* Pista: tartan rosso saturo con GRANA (leva anti-slavato). Base a gradiente
+   caldo terracotta→mattone, poi granulosità fitta tipo gomma d'atletica, poi
+   le linee bianche nitide sopra la grana così restano leggibili. */
 function texturaPista(){
   const c = document.createElement('canvas');
   c.width = 512; c.height = 1024;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#8a2a1e'; ctx.fillRect(0, 0, c.width, c.height);
-  ctx.strokeStyle = 'rgba(234,242,247,.85)'; ctx.lineWidth = 4;
+  const g = ctx.createLinearGradient(0, 0, c.width, 0);
+  g.addColorStop(0, '#a12f1e'); g.addColorStop(0.5, '#c0402a'); g.addColorStop(1, '#a12f1e');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
+  // grana del tartan: puntinatura fitta chiaro/scuro
+  for(let i = 0; i < 24000; i++){
+    const x = Math.random() * c.width, y = Math.random() * c.height;
+    const d = Math.random();
+    ctx.fillStyle = d < 0.5
+      ? `rgba(60,20,12,${0.05 + Math.random() * 0.14})`
+      : `rgba(232,150,120,${0.04 + Math.random() * 0.10})`;
+    ctx.fillRect(x, y, 1 + Math.random() * 1.6, 1 + Math.random() * 1.6);
+  }
+  // linee bianche nitide (centro + bordi corsia)
+  ctx.strokeStyle = 'rgba(244,248,252,.92)'; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.moveTo(c.width / 2, 0); ctx.lineTo(c.width / 2, c.height); ctx.stroke();
-  ctx.strokeStyle = 'rgba(234,242,247,.4)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(10, c.height); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(c.width - 10, 0); ctx.lineTo(c.width - 10, c.height); ctx.stroke();
-  return new THREE.CanvasTexture(c);
+  ctx.strokeStyle = 'rgba(244,248,252,.55)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(11, c.height); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(c.width - 11, 0); ctx.lineTo(c.width - 11, c.height); ctx.stroke();
+  const tx = new THREE.CanvasTexture(c);
+  tx.colorSpace = THREE.SRGBColorSpace;
+  tx.anisotropy = 8;
+  return tx;
 }
 const pista = new THREE.Mesh(
   new THREE.PlaneGeometry(LARGO_PISTA, LUNGHEZZA_PERCORSO),
-  new THREE.MeshStandardMaterial({ map: texturaPista(), roughness: 0.9 })
+  new THREE.MeshStandardMaterial({ map: texturaPista(), roughness: 0.82, metalness: 0 })
 );
 pista.rotation.x = -Math.PI / 2;
 pista.receiveShadow = true;
@@ -308,8 +335,8 @@ striscioneTraguardo(FINISH_Z - 0.4);
 /* ==================== ostacoli (siepi da atletica) ==================== */
 function creaOstacolo(x, z){
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: 0xeaf2f7, roughness: 0.5 });
-  const matRossa = new THREE.MeshStandardMaterial({ color: 0xef5a48, roughness: 0.5 });
+  const mat = new THREE.MeshStandardMaterial({ color: 0xeaf2f7, roughness: 0.62, metalness: 0 });
+  const matRossa = new THREE.MeshStandardMaterial({ color: 0xef5a48, roughness: 0.6, metalness: 0 });
   for(const dx of [-0.55, 0.55]){
     const gamba1 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.5, 0.04), mat);
     gamba1.rotation.z = 0.35 * Math.sign(dx);

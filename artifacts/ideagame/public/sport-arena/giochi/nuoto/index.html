@@ -170,7 +170,9 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
+/* Esposizione abbassata (1.0 → 0.92): blu più profondo e bordi vasca non bruciati.
+   Il proprietario lamentava "troppo illuminato" — qui + ambient più bassa curano lo slavato. */
+renderer.toneMappingExposure = 0.92;
 document.getElementById('app').appendChild(renderer.domElement);
 
 /* Bloom: un alone gentile solo sui punti più luminosi (riflessi sull'acqua,
@@ -179,14 +181,22 @@ document.getElementById('app').appendChild(renderer.domElement);
    riflessi. Catena: RenderPass → UnrealBloom → OutputPass (tone-map ACES in uscita). */
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scena, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.12, 0.4, 0.96);
+/* forza 0.12→0.38, raggio 0.4→0.55, soglia 0.96→0.86: la soglia resta ALTA così
+   fioriscono solo i riflessi/scie bianche e il luccichio dell'acqua, mai tutta la
+   vasca; la forza un po' più alta dà il "pop" arcade sui punti luminosi. */
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.38, 0.55, 0.86);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 composer.setSize(innerWidth, innerHeight);
 
-scena.add(new THREE.AmbientLight(0x3a4a5c, 0.95));
-const luna = new THREE.DirectionalLight(0xcfe6ff, 1.0);
-luna.position.set(-6, 14, -8);
+/* Ambient 0.95 → 0.34: 0.95 appiattiva tutto (niente volume, acqua slavata).
+   Abbassata, la DirectionalLight "key" qui sotto torna a dare volume ai nuotatori
+   e un riflesso netto sull'acqua. */
+scena.add(new THREE.AmbientLight(0x27384a, 0.34));
+/* Key light più decisa (1.0 → 1.6) e spostata verso la camera (z −8 → +7) così il
+   riflesso speculare dell'acqua corre lungo la vasca ed è ben visibile. */
+const luna = new THREE.DirectionalLight(0xe4f1ff, 1.6);
+luna.position.set(-5, 14, 7);
 luna.castShadow = true;
 luna.shadow.mapSize.set(2048, 2048);
 luna.shadow.camera.left = -14; luna.shadow.camera.right = 14;
@@ -196,7 +206,9 @@ luna.shadow.bias = -0.0006;
 scena.add(luna);
 
 function faretto(x, z){
-  const l = new THREE.SpotLight(0xeaf2ff, 24, 34, Math.PI / 4, 0.7, 1.2);
+  /* faretti d'arena ammorbiditi (24 → 11): riempivano troppo e bruciavano il deck,
+     concorrendo all'effetto "troppo illuminato". Ora accennano solo l'ambiente. */
+  const l = new THREE.SpotLight(0xeaf2ff, 11, 34, Math.PI / 4, 0.7, 1.2);
   l.position.set(x, 10, z);
   l.target.position.set(0, 0, 0);
   scena.add(l, l.target);
@@ -208,18 +220,56 @@ function texturaAcqua(){
   const c = document.createElement('canvas');
   c.width = 512; c.height = 1024;
   const ctx = c.getContext('2d');
+  /* gradiente più profondo (prima #0b3f52/#0e5a72, un azzurro "piatto"): ora da navy
+     scuro ai bordi a un turchese vivo al centro, così l'acqua ha profondità e non è
+     una distesa uniforme slavata. */
   const grad = ctx.createLinearGradient(0, 0, c.width, 0);
-  grad.addColorStop(0, '#0b3f52'); grad.addColorStop(0.5, '#0e5a72'); grad.addColorStop(1, '#0b3f52');
+  grad.addColorStop(0, '#052233'); grad.addColorStop(0.5, '#0b6a8c'); grad.addColorStop(1, '#052233');
   ctx.fillStyle = grad; ctx.fillRect(0, 0, c.width, c.height);
-  ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(255,255,255,.10)'; ctx.lineWidth = 3;
   for(let i = 0; i < c.height; i += 34){
     ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(c.width, i + 10); ctx.stroke();
   }
   return new THREE.CanvasTexture(c);
 }
+/* Normal map procedurale: increspature d'acqua che catturano la luce della key light
+   (riflessi/caustiche semplici) — è ciò che fa leggere la superficie come ACQUA e non
+   come un piano piatto. Generata offline una volta, poi scorre lenta nel loop. */
+function texturaAcquaNormal(){
+  const n = 256;
+  const c = document.createElement('canvas');
+  c.width = c.height = n;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(n, n);
+  const h = (x, y) => Math.sin(x * 0.08 + Math.sin(y * 0.05) * 2.0) * 0.5
+                    + Math.sin(y * 0.11 + Math.cos(x * 0.06) * 1.5) * 0.5
+                    + Math.sin((x + y) * 0.05) * 0.3;
+  for(let y = 0; y < n; y++){
+    for(let x = 0; x < n; x++){
+      let nx = h(x - 1, y) - h(x + 1, y);
+      let ny = h(x, y - 1) - h(x, y + 1);
+      let nz = 1.0;
+      const inv = 1 / Math.sqrt(nx * nx + ny * ny + nz * nz);
+      nx *= inv; ny *= inv; nz *= inv;
+      const i = (y * n + x) * 4;
+      img.data[i]     = (nx * 0.5 + 0.5) * 255;
+      img.data[i + 1] = (ny * 0.5 + 0.5) * 255;
+      img.data[i + 2] = (nz * 0.5 + 0.5) * 255;
+      img.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(2, 10);
+  return t;
+}
+const acquaNormal = texturaAcquaNormal();
 const acqua = new THREE.Mesh(
   new THREE.PlaneGeometry(LARGO_VASCA, LUNGHEZZA_VASCA),
-  new THREE.MeshStandardMaterial({ map: texturaAcqua(), roughness: 0.38, metalness: 0.18, transparent: true, opacity: 0.94 })
+  /* roughness 0.38 → 0.2 per un riflesso speculare netto della key light (acqua lucida,
+     non opaca); normalMap per le increspature. */
+  new THREE.MeshStandardMaterial({ map: texturaAcqua(), normalMap: acquaNormal, normalScale: new THREE.Vector2(0.35, 0.35), roughness: 0.2, metalness: 0.12, transparent: true, opacity: 0.96 })
 );
 acqua.rotation.x = -Math.PI / 2;
 acqua.position.y = 0.1;
@@ -255,10 +305,10 @@ bordoScuro.position.y = -0.02;
 bordoScuro.receiveShadow = true;
 scena.add(bordoScuro);
 
-function corsiaCorda(x){
+function corsiaCorda(x, coloreHex){
   const g = new THREE.Group();
   const matGalleggiante = [
-    new THREE.MeshStandardMaterial({ color: PALETTE_p1, roughness: 0.5 }),
+    new THREE.MeshStandardMaterial({ color: coloreHex, roughness: 0.5, emissive: coloreHex, emissiveIntensity: 0.25 }),
     new THREE.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.5 })
   ];
   for(let z = -META_VASCA + 0.4; z <= META_VASCA - 0.4; z += 0.55){
@@ -270,9 +320,26 @@ function corsiaCorda(x){
   scena.add(g);
 }
 const PALETTE_p1 = 0x2fc6e2;
-corsiaCorda(0);
-corsiaCorda(-LARGO_VASCA / 2 + 0.15);
-corsiaCorda(LARGO_VASCA / 2 - 0.15);
+/* Corde colorate per corsia: lato giocatore AZZURRO, divisorio centrale bianco,
+   lato avversario ROSSO — così ogni corsia ha un colore netto e distinto.
+   + sotto, tinte luminose sul pelo dell'acqua per far capire "al volo" qual è la tua. */
+corsiaCorda(0, 0xf4f6f8);
+corsiaCorda(-LARGO_VASCA / 2 + 0.15, 0x2fc6e2);
+corsiaCorda(LARGO_VASCA / 2 - 0.15, 0xef5a48);
+
+function corsiaTint(x, coloreHex, opacita){
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.45, LUNGHEZZA_VASCA - 1.2),
+    new THREE.MeshBasicMaterial({ color: coloreHex, transparent: true, opacity: opacita,
+      blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  m.rotation.x = -Math.PI / 2;
+  m.position.set(x, 0.105, 0);
+  scena.add(m);
+}
+/* la tua (azzurra) è più marcata dell'avversaria: il colpo d'occhio dice subito "sei qui". */
+corsiaTint(CORSIA_P_X, 0x2fc6e2, 0.17);
+corsiaTint(CORSIA_O_X, 0xef5a48, 0.10);
 
 function muroTestata(z){
   const muro = new THREE.Mesh(
@@ -622,6 +689,11 @@ function loop(ora){
   // del giocatore, leggermente dall'alto, per leggere bene la piscina.
   camera.position.set(Xe(-1, 1) * shk * 0.25, 3.7 + Xe(-1, 1) * shk * 0.2, S.camZ + 5.6);
   camera.lookAt(0, 0.45, S.camZ - 3.2);
+
+  /* acqua viva: la normal map scorre piano → le increspature e i riflessi si muovono
+     (puramente estetico, non tocca gara/fisica). */
+  acquaNormal.offset.y = (acquaNormal.offset.y + dt * 0.05) % 1;
+  acquaNormal.offset.x = Math.sin(ora * 0.0002) * 0.03;
 
   composer.render();
 }
