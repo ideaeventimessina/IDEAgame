@@ -189,6 +189,13 @@ html,body{overscroll-behavior:none}
 .dial::after{content:"";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:26px;height:3px;border-radius:2px;background:var(--glassline);opacity:.7}
 .dial button{touch-action:none}
 #segFlash,#segWB,#pow{touch-action:none;cursor:ew-resize}
+/* Miniatura foto reale nelle card livello */
+.lv{grid-template-columns:66px 1fr auto}
+.lvthumb{position:relative;width:66px;height:66px;border-radius:12px;overflow:hidden;background:var(--surf);box-shadow:inset 0 0 0 1px var(--glassline),0 8px 18px -10px #000}
+.lvthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.lvthumb::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,oklch(.07 .01 65 /.75),transparent 55%)}
+.lvthumb b{position:absolute;left:8px;bottom:4px;z-index:2;font:800 30px/1 var(--disp);color:transparent;background:linear-gradient(160deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 2px #000)}
+.lvtxt{min-width:0}
 </style>
 </head>
 <body>
@@ -1167,7 +1174,7 @@ const store=()=>{try{localStorage.setItem('blp',JSON.stringify(SAVE))}catch(e){}
 G.mode=SAVE.mode||'easy';
 function renderMap(){
   $('levels').innerHTML=LEVELS.map((l,i)=>{const b=SAVE[l.id];
-    return `<button class="lv" data-i="${i}"><b>${l.n}</b><span><strong>${l.title}</strong><small>${l.place}. ${l.brief}</small></span><em class="${b!=null?'done':''}">${b!=null?b:'–'}</em></button>`}).join('')
+    return `<button class="lv" data-i="${i}"><span class="lvthumb"><img src="${l.id}.jpg" alt="" loading="lazy"><b>${l.n}</b></span><span class="lvtxt"><strong>${l.title}</strong><small>${l.place}. ${l.brief}</small></span><em class="${b!=null?'done':''}">${b!=null?b:'–'}</em></button>`}).join('')
     +(LEVELS.every(l=>SAVE[l.id]!=null)?`<div class="total"><b>${Math.round(LEVELS.reduce((a,l)=>a+SAVE[l.id],0)/3)}</b><span class="micro">media del matrimonio</span></div>`:'');
   for(const b of $('segMode').children)b.setAttribute('aria-pressed',b.dataset.v===G.mode);
 }
