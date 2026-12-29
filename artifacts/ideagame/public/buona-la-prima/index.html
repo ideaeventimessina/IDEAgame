@@ -345,11 +345,12 @@ function seg(g,a,b,wa,wb,col){
   g.arc(a[0],a[1],wa,an-Math.PI/2,an+Math.PI/2,true);g.fill();
 }
 /* braccio in un solo gesto: una curva affusolata che passa dal gomito, senza snodi a vista */
-function sleeve(g,s,e,w,r0,r1,col,light){
+function sleeve(g,s,e,w,r0,r1,col,light,wob){
   const c=[e[0]*1.7-(s[0]+w[0])*.35,e[1]*1.7-(s[1]+w[1])*.35];
   const at=t=>[(1-t)*(1-t)*s[0]+2*t*(1-t)*c[0]+t*t*w[0],(1-t)*(1-t)*s[1]+2*t*(1-t)*c[1]+t*t*w[1]];
+  const W=wob==null?.08:wob;
   g.fillStyle=col;g.beginPath();
-  for(let i=0;i<=34;i++){const t=i/34,p=at(t),r=lerp(r0,r1,t)*(1+.08*Math.sin(t*6.283));g.moveTo(p[0]+r,p[1]);g.arc(p[0],p[1],r,0,7)}
+  for(let i=0;i<=34;i++){const t=i/34,p=at(t),r=lerp(r0,r1,t)*(1+W*Math.sin(t*6.283));g.moveTo(p[0]+r,p[1]);g.arc(p[0],p[1],r,0,7)}
   g.fill();
   if(light){g.strokeStyle=light;g.lineWidth=r1*.34;g.lineCap='round';g.beginPath();
     for(let i=2;i<=30;i++){const p=at(i/34);g[i===2?'moveTo':'lineTo'](p[0]-r1*.25,p[1]-r1*.4)}g.stroke()}
@@ -527,7 +528,7 @@ function drawBride(g,p){
   g.restore();
   /* braccia nude: sinistro sulla spalla di lui, destro nella presa (o libero nel casqué) */
   const arm=(sh,to,side)=>{const e=elbow(sh,to,.285,.265,side);
-    sleeve(g,sh,e,mix(to,e,.12),.055,.03,SKIN_B);
+    sleeve(g,sh,e,mix(to,e,.12),.046,.024,SKIN_B,0,.015);
     g.strokeStyle='rgba(255,224,196,.45)';g.lineWidth=.008;g.beginPath();g.moveTo(sh[0],sh[1]-.015);g.quadraticCurveTo(e[0],e[1]-.02,mix(to,e,.15)[0],mix(to,e,.15)[1]-.008);g.stroke();
     hand(g,mix(to,e,.1),e,SKIN_B,SKIN_B_LO)};
   const cheer=p.cheer||0;
