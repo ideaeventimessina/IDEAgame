@@ -883,9 +883,11 @@ const FW=[];
 for(let burst=0;burst<2;burst++){const bt=FXT.fw+burst*.8,bcol=FWC[(burst*2)%FWC.length],bx=burst?-1.1:.8,by=-2.85-burst*.2;
   for(let i=0;i<120;i++){const a=i/120*6.283+rnd()*.04,s=1.5+rnd()*1.0;FW.push({a,s,bt,bx,by,col:bcol,life:1.2+rnd()*.7})}
   for(let i=0;i<60;i++){const a=rnd()*6.283,s=.6+rnd()*.85;FW.push({a,s,bt,bx,by,col:bcol,life:1.05+rnd()*.6})}}
-/* polveri colorate */
-const PWC=['236,64,160','64,196,236','245,196,64','120,220,120','255,120,60'];
-const POW=[];for(const s of [-1,1])for(let i=0;i<11;i++)POW.push({sx:s*1.35,sy:-1.05-rnd()*.55,vx:-s*(.5+rnd()*.85),vy:-(.2+rnd()*.7),t0:FXT.powder+rnd()*.5,col:PWC[(i+(s>0?2:0))%PWC.length],r0:.12+rnd()*.1,life:1.0+rnd()*.6});
+/* polveri colorate: UN GRANDE VENTAGLIO che esplode in alto dietro la coppia (effetto principe) */
+const PWC=['232,44,58','255,138,28','255,208,40','120,200,90','52,128,232','150,70,200'];
+const POW=[];for(let i=0;i<240;i++){const a=rnd()-.5,ang=-1.5708+a*2.0,spd=2.5+rnd()*2.9;
+  const band=Math.min(PWC.length-1,Math.max(0,Math.floor((a+.5)*PWC.length)));
+  POW.push({col:PWC[band],vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,drift:(rnd()-.5)*.35,t0:FXT.powder+rnd()*.4,life:1.2+rnd()*.7,r:.075+rnd()*.12});}
 function effects(g,t,T){
   const dt=T||.02;
   /* sparkular: fontane verticali dense, bagliore alla base */
@@ -907,11 +909,14 @@ function effects(g,t,T){
     g.globalAlpha=fade;blob(g,x,y,.028,.028,`rgba(${q.col},1)`);
   }
   for(let b=0;b<2;b++){const u=t-(FXT.fw+b*.8);if(u>=0&&u<.24)glow(g,b?-1.1:.8,-2.85-b*.2,1.7,`rgba(255,248,224,${1.0*(1-u/.24)})`)}
-  /* polveri colorate: nuvole che si gonfiano e svaniscono */
-  for(const q of POW){const u=t-q.t0;if(u<0||u>q.life)continue;
-    const x=q.sx+q.vx*u,y=q.sy+q.vy*u+.6*u*u,r=q.r0+u*.55;
-    g.globalAlpha=Math.sin(Math.min(1,u/q.life)*3.1416)*.72;glow(g,x,y,r,`rgba(${q.col},.9)`);
-  }
+  /* polveri colorate: grande ventaglio che esplode in alto, con filamenti che si sfilacciano */
+  {const ox=0,oy=-.3;g.lineCap='round';
+   for(const q of POW){const u=t-q.t0;if(u<0||u>q.life)continue;
+     const x=ox+q.vx*u+q.drift*u*u,y=oy+q.vy*u+.5*u*u,fade=Math.sin(Math.min(1,u/q.life)*3.1416);
+     g.globalAlpha=fade*.45;g.lineWidth=.03;g.strokeStyle=`rgba(${q.col},1)`;
+     g.beginPath();g.moveTo(x,y);g.lineTo(x-q.vx*.1,y-q.vy*.1);g.stroke();
+     g.globalAlpha=fade*.8;glow(g,x,y,q.r*(.6+u*1.15),`rgba(${q.col},.92)`);
+   }}
   g.globalAlpha=1;
 }
 const fxFlash=t=>(t>FXT.spark-.1&&t<FXT.spark+1.3)||(t>FXT.fw-.1&&t<FXT.fw+2.3)||(t>FXT.powder-.1&&t<FXT.powder+1.5);
@@ -984,9 +989,9 @@ function drawFinder(t){
   if(L.id!=='chiesa'){tg.globalCompositeOperation='source-atop';tg.fillStyle=L.id==='riso'?'rgba(40,30,60,.3)':'rgba(60,24,8,.28)';tg.fillRect(0,0,W,H)}
   tg.restore();
   if(L.mirror)mirror(vg,tmp,ps,.2);
+  if(L.fx){vg.globalCompositeOperation='lighter';on(vg,ps,g=>effects(g,t,0));vg.globalCompositeOperation='source-over'}
   vg.drawImage(tmp,0,0);
   if(L.rice)on(vg,ps,g=>rice(g,t,.008));
-  if(L.fx){vg.globalCompositeOperation='lighter';on(vg,ps,g=>effects(g,t,0));vg.globalCompositeOperation='source-over'}
   const u=uncle(t);if(u)on(vg,proj(W,H,f,p.d-1.4,0),g=>drawUncle(g,u));
   if(sc.wash){vg.fillStyle=sc.wash;vg.fillRect(0,0,W,H)}
   const vv=vg.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.62);vv.addColorStop(0,'rgba(0,0,0,0)');vv.addColorStop(1,'rgba(0,0,0,.72)');
@@ -1122,6 +1127,11 @@ function capture(t){
   const poseAt=(dt)=>{const q=choreo(t+dt);q.sway+=Math.sin(dt*40)*.5*Math.min(1,T*20);return q};
   const groomGap=.28*(1-p.kiss*.8);
   const groomBlur=coc(f,N,d,d+groomGap)*.42;
+  /* effetti speciali DIETRO la coppia: la coppia resta in primo piano, gli effetti le vanno dietro */
+  if(L.fx){
+    const a=layer(g=>{g.globalCompositeOperation='lighter';on(g,ps,h=>effects(h,t,T))});
+    for(let i=0,j=0;i<a.length;i+=4,j+=3){const oa=a[i+3];if(oa)for(let c=0;c<3;c++)A[j+c]+=a[i+c]*amb*9*tA[c]}
+  }
   put((g,dt)=>on(g,ps,h=>{const q=poseAt(dt);h.translate(q.x+Math.sin(dt*31)*.05*Math.min(1,T*25),0);rimLit(h,PW,PH,5,c=>drawGroom(c,q))}),groomBlur,.95,L.subj);
   put((g,dt)=>on(g,ps,h=>{const q=poseAt(dt);h.translate(q.x,0);rimLit(h,PW,PH,5,c=>drawBride(c,q))}),0,1,L.subj);
   /* riso: scia lunga quanto il tempo di posa; il lampo aggiunge il chicco fermo */
@@ -1129,10 +1139,6 @@ function capture(t){
     const a=layer(g=>on(g,ps,h=>rice(h,t,T))),sharp=flash?layer(g=>on(g,ps,h=>rice(h,t,0))):null;
     for(let i=0,j=0;i<a.length;i+=4,j+=3){const oa=a[i+3];if(oa)for(let c=0;c<3;c++)A[j+c]=A[j+c]*(1-oa)+a[i+c]*amb*tA[c];
       if(sharp&&sharp[i+3])for(let c=0;c<3;c++)F[j+c]+=sharp[i+c]*flash*.6*tF[c]}
-  }
-  if(L.fx){
-    const a=layer(g=>{g.globalCompositeOperation='lighter';on(g,ps,h=>effects(h,t,T))});
-    for(let i=0,j=0;i<a.length;i+=4,j+=3){const oa=a[i+3];if(oa)for(let c=0;c<3;c++)A[j+c]+=a[i+c]*amb*9*tA[c]}
   }
   const u=uncle(t);
   if(u)put((g,dt)=>on(g,pu,h=>drawUncle(h,uncle(t+dt)||u)),coc(f,N,d,d-1.4)*.42,Math.pow(d/(d-1.4),2));
