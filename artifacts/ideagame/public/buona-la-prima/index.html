@@ -1212,15 +1212,46 @@ function hiss(len,vol,when=0,shape=4){if(muted)return;try{const c=ac(),b=c.creat
   for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,shape);
   const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=vol;s.connect(g).connect(c.destination);s.start(c.currentTime+when)}catch(e){}}
 const click=()=>{hiss(.035,.5);hiss(.05,.45,.07)};
-/* un accompagnamento per luogo: organo, campane, valzer */
+/* un accompagnamento per luogo con basso + accordo + melodia che risolve.
+   beat ogni .5s. Progressioni in do maggiore / la minore, che chiudono. */
+const CH=(fs,len,vol,type='sine',when=0)=>{for(const f of fs)tone(f,len,vol,type,when)};
 function music(t){
   const b=Math.floor(t/.5);if(b===beat)return;beat=b;
-  if(L.id==='ballo'){const ch=[[131,330,392],[147,349,440],[123,294,392],[131,330,523]][Math.floor(b/6)%4];
-    if(b%3===0)tone(ch[0],.7,.09,'triangle');else{tone(ch[1],.3,.03);tone(ch[2],.3,.03)}}
-  else if(L.id==='chiesa'){if(b%6===0)for(const f of [[262,330,392],[220,262,349],[247,294,392]][(b/6)%3])tone(f,2.9,.028,'triangle')}
-  else if(b%2===0){const f=[784,659,880,587][(b/2)%4];tone(f,1.4,.04);tone(f*2.76,.5,.012)}
+  if(L.id==='ballo'){
+    /* valzer 3/4: Do–Sol–Lam–Fa. Basso sul tempo 1, accordo su 2 e 3, melodia che canta. */
+    const prog=[[65.4,[196,262]],[98,[247,294]],[110,[220,330]],[87.3,[175,262]]];
+    const bar=Math.floor(b/3)%4,beat3=b%3,ch=prog[bar];
+    if(beat3===0){tone(ch[0],.5,.10,'triangle');tone(ch[0]*2,.45,.028,'sine')}
+    else CH(ch[1],.34,.034,'triangle');
+    if(beat3===0&&bar%2===0)tone([392,440,523,349][Math.floor(b/6)%4],.95,.045,'sine',.26);
+  }
+  else if(L.id==='chiesa'){
+    /* organo sacro: triade sostenuta che risolve + pedale di basso. Do–Lam–Fa–Sol. */
+    if(b%6===0){const c=[[262,330,392],[220,262,330],[175,262,349],[196,247,392]][(b/6)%4];
+      CH(c,3.0,.025,'triangle');tone(c[0]/2,3.0,.03,'sine')}
+  }
+  else if(L.id==='effetti'){
+    /* festa: basso pulsante 4/4 + stab brillante, piu' energia, chiude ogni 2 battute. */
+    tone([65.4,65.4,98,87.3][Math.floor(b/4)%4],.22,.06,'triangle');
+    if(b%2===1)CH([392,523],.18,.03,'triangle');
+    if(b%8===0)CH([523,659,784],.6,.038,'sine');
+  }
+  else {
+    /* riso: arpeggio brillante a campane che sale e risolve. Do–Re–Sol. */
+    const arp=[[523,659,784,1047],[587,698,880,1047],[392,523,659,784]][Math.floor(b/4)%3];
+    tone(arp[b%4],.9,.034,'sine');tone(arp[b%4]*2,.4,.008,'triangle');
+    if(b%4===0)tone(arp[0]/2,.5,.04,'triangle');
+  }
 }
-function onMoment(m){if(L.rice&&m.id!=='uscita')hiss(1.1,.09,0,1.5)}
+function onMoment(m){
+  if(L.fx){ /* gli scoppi hanno il loro suono */
+    if(m.id==='scintille'){for(let i=0;i<5;i++)tone(1400+i*260,.5,.03,'sine',i*.05);hiss(.5,.1,0,2)}
+    else if(m.id==='fuochi'){tone(58,.5,.22,'sine');hiss(.5,.18,.04,2);for(let i=0;i<4;i++)tone(523+i*140,.7,.05,'triangle',.06+i*.04)}
+    else if(m.id==='polveri'){hiss(1.2,.11,0,1.3);CH([392,494,587],1.0,.05,'sine',.05)}
+    return;
+  }
+  if(L.rice&&m.id!=='uscita')hiss(1.1,.09,0,1.5);
+}
 
 /* ---------- stato, record ---------- */
 const G={running:false,t:0,left:12,best:{},last:null,t0:0,frozen:false,strikes:0,mode:'easy'};
