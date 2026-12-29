@@ -42,3 +42,4 @@ export * from "./ideax";
 export * from "./auth-sessions";
 export * from "./ponte-idempotenza";
 export * from "./sport-arena";
+export * from "./buona-la-prima";

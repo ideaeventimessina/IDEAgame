@@ -60,6 +60,7 @@ import liveSessionsRouter from "./live-sessions";
 import gestioneBurracoRouter from "./gestione-burraco";
 import gestioneCasinoRouter from "./gestione-casino";
 import sportArenaRouter from "./sport-arena";
+import buonaLaPrimaRouter from "./buona-la-prima";
 import nccPopRouter from "./ncc-pop";
 
 const router: IRouter = Router();
@@ -69,6 +70,10 @@ router.use(networkRouter);
 // Sport Arena: partite libere dal telefono, senza login. Pubblico per scelta,
 // prima di loadUser. (Le scritture restano protette dal CSRF per-Origin globale.)
 router.use(sportArenaRouter);
+// "Buona la prima" (gioco per fotografi di matrimonio): classifica pubblica,
+// partite dal telefono senza login, prima di loadUser. Scritture protette dal
+// CSRF per-Origin globale e da un rate-limit per IP.
+router.use(buonaLaPrimaRouter);
 // Nomi Cose Città POP (gioco originale di Andrea caricato as-is): bridge delle
 // stanze multi-telefono. Pubblico (le stanze usano la chiave del conduttore,
 // non la sessione). Il client statico vive in public/nomicose/.

@@ -75,6 +75,8 @@ export const GIOCHI_ORBITA: GiocoOrbita[] = [
     perche: 'La parola appare sui telefoni degli altri: il gioco passa di schermo in schermo.' },
   { slug: 'adult-only', nome: 'Adult Only', famiglia: 'app', colore: '#F87171', stato: 'attivo',
     perche: 'Sfide osé 18+: contenuto riservato e personale, vive sul telefono, mai in TV.' },
+  { slug: 'buona-la-prima', nome: 'Buona la prima', famiglia: 'app', colore: '#FBBF24', stato: 'attivo', rotta: '/buona-la-prima/index.html',
+    perche: 'Gioco da telefono per fotografi di matrimonio: si gioca da soli sul proprio schermo, classifica della giornata, zero costo AI.' },
 
   // ── Famiglia TOUCHSCREEN: un solo dispositivo a sfioramento (80"/tavolo) ───────
   { slug: 'biliardo', nome: 'Biliardo Club', famiglia: 'touch', colore: '#2DD4BF', stato: 'attivo', rotta: '/biliardo-tavolo',
@@ -99,7 +101,7 @@ export const GIOCHI_ORBITA: GiocoOrbita[] = [
 export const ICONE_GIOCHI: Record<string, string> = {
   'serata-live': '🎉', quizzone: '❓', saramusica: '🎵', 'sfida-ballo': '💃',
   lockdown: '🔒', 'karaoke-battle': '🎤', 'nomi-cose-citta': '✏️', 'gioco-coppie': '💞',
-  'parola-alle-spalle': '🗣️', 'adult-only': '🔥', biliardo: '🎱',
+  'parola-alle-spalle': '🗣️', 'adult-only': '🔥', 'buona-la-prima': '📸', biliardo: '🎱',
   'sport-arena': '⚽', 'casino-tavoli': '🎰', burraco: '🃏', vlg: '🏆',
   roulette: '🎡', blackjack: '♠️', 'sette-mezzo': '🎴',
 };
@@ -112,6 +114,7 @@ export const IMMAGINI_GIOCHI: Record<string, string> = {
   lockdown: '/icone/lockdown.png', 'karaoke-battle': '/icone/karaoke-battle.png',
   'nomi-cose-citta': '/icone/nomi-cose-citta.png', 'gioco-coppie': '/icone/gioco-coppie.png',
   'parola-alle-spalle': '/icone/parola-alle-spalle.png', 'adult-only': '/icone/adult-only.png',
+  'buona-la-prima': '/icone/buona-la-prima.png',
   biliardo: '/icone/biliardo.png', 'sport-arena': '/icone/sport-arena.png',
   'casino-tavoli': '/icone/casino-tavoli.png', burraco: '/icone/burraco.png', vlg: '/icone/vlg.png',
   // Tavoli casinò singoli: condividono l'icona-casinò coerente (ruota+fiche+carte) invece dell'emoji.
@@ -122,6 +125,7 @@ export const IMMAGINI_GIOCHI: Record<string, string> = {
  *  Tutti gli altri sono PREMIUM e richiedono FULL (sbloccato per serata col tasto PayPal nel gestionale). */
 export const GIOCHI_GRATIS: ReadonlySet<string> = new Set<string>([
   'quizzone', 'nomi-cose-citta', 'gioco-coppie', 'sfida-ballo', 'parola-alle-spalle', 'sport-arena',
+  'buona-la-prima',
 ]);
 
 /** True se il gioco è giocabile gratis (in demo); false = premium (serve FULL/PayPal per serata). */

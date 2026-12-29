@@ -27,7 +27,7 @@ import { ricordaHostHome } from '@/lib/gettoni';
 
 const BG = `${import.meta.env.BASE_URL}home-orbita-bg.png`;
 
-type Tipo = 'home-session' | 'wizard' | 'gestione' | 'diretto' | 'ncc' | 'in-arrivo';
+type Tipo = 'home-session' | 'wizard' | 'gestione' | 'diretto' | 'ncc' | 'statico' | 'in-arrivo';
 
 function tipoDi(g: GiocoOrbita): Tipo {
   if (g.stato === 'in-arrivo') return 'in-arrivo';
@@ -36,6 +36,9 @@ function tipoDi(g: GiocoOrbita): Tipo {
   // Nomi Cose Città: flusso-isola (crea sessione + inizializza + va alla sua TV,
   // che fa da console host e mostra il QR per i telefoni).
   if (g.slug === 'nomi-cose-citta') return 'ncc';
+  // Buona la prima: gioco statico da telefono (client in public/buona-la-prima/,
+  // classifica dal server /api/buona-la-prima/*). Si apre a pagina intera, fuori dallo SPA.
+  if (g.slug === 'buona-la-prima') return 'statico';
   // Giochi single-device (VLG, Biliardo, Sport Arena): la bolla apre dritto il
   // gioco sulla sua rotta, senza creare una sessione di gruppo.
   if (g.rotta) return 'diretto';
@@ -116,6 +119,12 @@ export default function GameHostPage() {
   // Navigazione a pagina intera: è un'app a sé, fuori dallo SPA.
   const apriNcc = () => {
     window.location.href = `${import.meta.env.BASE_URL}nomicose/index.html`;
+  };
+
+  // Buona la prima: apre il gioco statico (public/buona-la-prima/) a pagina intera,
+  // fuori dallo SPA, esattamente come il lancio diretto di Nomi Cose Città.
+  const apriStatico = () => {
+    window.location.href = `${import.meta.env.BASE_URL}buona-la-prima/index.html`;
   };
 
   const CTA = (label: string, onClick: () => void, disabled = false) => (
@@ -221,6 +230,13 @@ export default function GameHostPage() {
             <>
               <div style={{ fontSize: 13, opacity: 0.62 }}>Dieci secondi a testa, una lettera nuova ogni giro. I telefoni entrano col QR; giudice interno (vocabolario), senza costi AI.</div>
               {CTA('▶  Apri Nomi Cose Città', apriNcc)}
+            </>
+          )}
+
+          {tipo === 'statico' && (
+            <>
+              <div style={{ fontSize: 13, opacity: 0.62 }}>Si gioca da soli sul proprio telefono: parte subito, con la classifica della giornata.</div>
+              {CTA(`▶  Apri ${gioco.nome}`, apriStatico)}
             </>
           )}
 

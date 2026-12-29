@@ -44,6 +44,17 @@ export const homeScoreLimiter = rateLimit({
   skip: () => process.env["NODE_ENV"] === "test",
 });
 
+/** "Buona la prima": scritture pubbliche (giocatore + punteggio) dal telefono,
+ *  senza login. 120 richieste per IP al minuto, come nello standalone. */
+export const buonaLaPrimaWriteLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { errore: "Troppe richieste, riprova fra un minuto." },
+  skip: () => process.env["NODE_ENV"] === "test",
+});
+
 /** Serata Home: chiusura / cancellazione */
 export const homeHostLimiter = rateLimit({
   windowMs: 60 * 1000,
