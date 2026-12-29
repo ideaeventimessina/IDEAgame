@@ -39,7 +39,7 @@ const STATE: Record<JohhyState, Preset> = {
   leaving:     { },
 };
 
-export function JohhyAvatar({ state = 'idle', size = 120, src = '/jonny-master.jpg', alive = true, className, style }: JohhyAvatarProps) {
+export function JohhyAvatar({ state = 'idle', size = 120, src = '/jonny-master-nobg.png', alive = true, className, style }: JohhyAvatarProps) {
   const voice = useJonnySpeaking();
   const speaking = voice.speaking;
   const level = voice.level;

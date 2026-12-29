@@ -595,7 +595,7 @@ export default function Player() {
         {step === 'loading' && (
           <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="flex flex-1 flex-col items-center justify-center gap-5">
-            <motion.img src="/jonny-master.jpg" alt="Johhy"
+            <motion.img src="/jonny-master-nobg.png" alt="Johhy"
               style={{ height: 120, width: 'auto', filter: 'drop-shadow(0 0 24px rgba(245,182,66,0.4))' }}
               animate={{ y: [0, -8, 0] }} transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }} />
             <div className="flex flex-col items-center gap-2">
