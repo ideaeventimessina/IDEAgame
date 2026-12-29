@@ -54,7 +54,6 @@ import {
   type MoviolaPlan,
 } from "./biliardo/engine.ts";
 import { Moviola } from "./biliardo/moviola.ts";
-import { createLobbyScene } from "./biliardo/lobby.ts";
 
 type Vista = "lobby" | "gioco";
 type Modalita = "classic" | "casino";
@@ -135,13 +134,16 @@ export default function BiliardoTavolo() {
     setHud(leggiHud(gameRef.current));
   }
 
-  // ── LOBBY: vista angolata fotoreale (Rodin + hall.jpg + bloom) come sfondo ──
+  // ── LOBBY: sfondo = render premium del tavolo (approvato Andrea 2026-12-29).
+  //    Immagine cinematografica cover+center al posto della scena 3D live. ──────
   useEffect(() => {
     if (vista !== "lobby") return;
     const container = lobbyRef.current;
     if (!container) return;
-    const lobby = createLobbyScene(container);
-    return () => lobby.dispose();
+    container.style.backgroundImage = `url(${import.meta.env.BASE_URL}biliardo/lobby-hero.jpg)`;
+    container.style.backgroundSize = "cover";
+    container.style.backgroundPosition = "center";
+    container.style.backgroundRepeat = "no-repeat";
   }, [vista]);
 
   // avvia una partita nella modalità scelta e passa alla vista di gioco
@@ -452,7 +454,7 @@ export default function BiliardoTavolo() {
     const sogliaMoviola = modalitaRef.current === "casino" ? 1 : 2.2;
     const plan = scegliMoviola(tiro.frames, tiro.outcome, powerRef.current);
     if (plan && plan.score >= sogliaMoviola) {
-      s3d.camera.up.set(0, 1, 0);
+      s3d.applyCinemaCamera(); // MOVIOLA: FOV ampio 3D (cornice rail/castings visibile)
       moviolaPlanRef.current = plan;
       wantSkipRef.current = false;
       moviolaRef.current = new Moviola(
@@ -479,11 +481,8 @@ export default function BiliardoTavolo() {
   }
 
   function tornaAllaMira(s3d: Scene3D) {
-    // ripristina la posa di gioco PERPENDICOLARE (a picco): up lungo -Z
-    const pose = s3d.gameCameraPose();
-    s3d.camera.up.set(0, 0, -1);
-    s3d.camera.position.copy(pose.pos);
-    s3d.camera.lookAt(pose.target);
+    // GIOCO 2D: camera a picco con FOV stretto (near-ortho) → tavolo piatto.
+    s3d.applyGameCamera();
     applyFrame(s3d, { balls: ballsRef.current });
     aimDirtyRef.current = true;
     faseRef.current = "aim";

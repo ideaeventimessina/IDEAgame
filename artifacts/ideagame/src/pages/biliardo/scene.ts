@@ -54,6 +54,10 @@ export interface Scene3D {
   toWorld(x: number, y: number, yUp?: number): THREE.Vector3;
   /** Posa quasi-overhead per il modo gioco. */
   gameCameraPose(): { pos: THREE.Vector3; target: THREE.Vector3 };
+  /** Camera di GIOCO: FOV stretto (near-ortho) → tavolo PIATTO 2D a picco. */
+  applyGameCamera(): void;
+  /** Camera MOVIOLA: FOV ampio (3D) per la ripresa cinematografica. */
+  applyCinemaCamera(): void;
   setSize(w: number, h: number): void;
   render(): void;
   dispose(): void;
@@ -107,7 +111,12 @@ export function createScene3D(
   // QUALUNQUE aspect del riquadro → niente più bordi tagliati su schermi non-16:9.
   const TABLE_PLANE_W = 1536 * (9.32 / 1355); // ≈10.56 (larghezza mockup in mondo)
   const TABLE_PLANE_H = 1024 * (9.32 / 1355); // ≈7.04 (altezza mockup in mondo)
-  const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.05, 100);
+  // FOV STRETTO in partita → prospettiva quasi nulla: il tavolo si legge PIATTO
+  // (2D) mentre si mira (richiesta Andrea 2026-12-29). Il 3D vero resta alla
+  // MOVIOLA, che alza il FOV (applyCinemaCamera) per la camera che insegue la palla.
+  const GAME_FOV = 8;
+  const CINEMA_FOV = 42;
+  const camera = new THREE.PerspectiveCamera(GAME_FOV, 16 / 9, 0.05, 100);
   camera.up.set(0, 0, -1);
   const gameCameraPose = () => {
     const halfFov = THREE.MathUtils.degToRad(camera.fov) / 2;
@@ -121,9 +130,29 @@ export function createScene3D(
       target: new THREE.Vector3(0, 0, 0),
     };
   };
-  const pose = gameCameraPose();
-  camera.position.copy(pose.pos);
-  camera.lookAt(pose.target);
+  // GIOCO (aim/strike/anim): FOV stretto a picco → 2D piatto, nessun rilievo 3D.
+  // A FOV 8 la camera sta MOLTO in alto: near/far stretti attorno al tavolo per
+  // la precisione di profondità (niente z-fighting bilie/sponde).
+  const applyGameCamera = () => {
+    camera.fov = GAME_FOV;
+    camera.up.set(0, 0, -1);
+    const gp = gameCameraPose(); // usa camera.fov (già GAME_FOV)
+    camera.position.copy(gp.pos);
+    const dist = gp.pos.y;
+    camera.near = Math.max(0.05, dist * 0.55);
+    camera.far = dist * 1.6;
+    camera.updateProjectionMatrix();
+    camera.lookAt(gp.target);
+  };
+  // MOVIOLA: FOV ampio + up verticale → la cornice 3D (rail, castings) si vede.
+  const applyCinemaCamera = () => {
+    camera.fov = CINEMA_FOV;
+    camera.up.set(0, 1, 0);
+    camera.near = 0.05;
+    camera.far = 100;
+    camera.updateProjectionMatrix();
+  };
+  applyGameCamera(); // posa iniziale: GIOCO 2D piatto
 
   // ── Luci: SALA CALDA ILLUMINATA (ancora: Pure Pool Pro, non un vuoto nero).
   // Ambiente caldo di base (la stanza è viva), poi lampada calata sul tavolo
@@ -262,7 +291,7 @@ export function createScene3D(
     roughness: 0.3,
     metalness: 0.9,
   });
-  const trimY = 0.012;
+  const trimY = BALL_R_W * 1.875 + 0.008; // intarsio oro sulla CIMA del rail rialzato
   const trimThick = 0.12;
   const trimInnerX = playHalfWW + cushionW; // bordo interno del trim (fuori dalle sponde)
   const trimInnerZ = playHalfHW + cushionW;
@@ -356,6 +385,63 @@ export function createScene3D(
   for (const sz of [-1, 1] as const) {
     addJaw(-pocketGapW / 2, sz * noseZ, -SQ, sz * SQ);
     addJaw(pocketGapW / 2, sz * noseZ, SQ, sz * SQ);
+  }
+
+  // ── CORNICE PREMIUM: rail rialzato con bevel + castings in ottone ────────
+  //  "bordi esterni molto più curati" (Andrea 2026-12-29). Legno scolpito sul
+  //  bordo ESTERNO (dal bordo del feltro verso fuori): un rail rialzato con
+  //  cima smussata che cattura la key calda radente → rilievo 3D "da sala"
+  //  (Pure Pool). Il foro interno sta AL bordo del feltro: lo smusso ricade sul
+  //  bordo delle sponde, MAI sul campo visibile (dentro i nasi), così il panno
+  //  non viene mai coperto (anti bug "tavolo nero"). La fisica non cambia:
+  //  rimbalzi e buche restano sui nasi/POCKETS, indipendenti da questa cornice.
+  const apronTopY = frame.position.y + 0.17; // cima dell'apron esistente (−0.07)
+  const railTopY = cushionH * 1.25; // cima rail: appena sopra le sponde
+  {
+    const outX = frameOuterX, outZ = frameOuterZ;
+    const inX = playHalfWW, inZ = playHalfHW; // foro interno = bordo del feltro
+    const ring = new THREE.Shape();
+    ring.moveTo(-outX, -outZ); ring.lineTo(outX, -outZ);
+    ring.lineTo(outX, outZ); ring.lineTo(-outX, outZ);
+    ring.lineTo(-outX, -outZ);
+    const hole = new THREE.Path();
+    hole.moveTo(-inX, -inZ); hole.lineTo(-inX, inZ);
+    hole.lineTo(inX, inZ); hole.lineTo(inX, -inZ);
+    hole.lineTo(-inX, -inZ);
+    ring.holes.push(hole);
+    const bev = 0.06;
+    const railH = Math.max(0.14, railTopY - apronTopY);
+    const railGeo = new THREE.ExtrudeGeometry(ring, {
+      depth: Math.max(0.02, railH - bev), bevelEnabled: true,
+      bevelThickness: bev, bevelSize: bev, bevelSegments: 2, steps: 1, curveSegments: 1,
+    });
+    railGeo.rotateX(-Math.PI / 2); // estrude lungo +Y
+    const rail = new THREE.Mesh(railGeo, woodMat);
+    rail.position.y = apronTopY; // base sull'apron, cima ≈ railTopY
+    rail.castShadow = true;
+    rail.receiveShadow = true;
+    tableGroup.add(rail);
+
+    // castings in ottone: 4 angoli + 2 buche centrali (dettaglio del corpo)
+    const castMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(theme.trim), roughness: 0.26, metalness: 0.95,
+    });
+    const capY = railTopY + 0.004;
+    const capW = cushionW * 1.5;
+    const cornerGeo = new THREE.BoxGeometry(capW, 0.05, capW);
+    for (const sx of [-1, 1] as const) for (const sz of [-1, 1] as const) {
+      const cap = new THREE.Mesh(cornerGeo, castMat);
+      cap.position.set(sx * (outX - capW * 0.44), capY, sz * (outZ - capW * 0.44));
+      cap.castShadow = true;
+      tableGroup.add(cap);
+    }
+    const sideGeo = new THREE.BoxGeometry(capW * 1.3, 0.05, cushionW * 0.95);
+    for (const sz of [-1, 1] as const) {
+      const cap = new THREE.Mesh(sideGeo, castMat);
+      cap.position.set(0, capY, sz * (outZ - cushionW * 0.5));
+      cap.castShadow = true;
+      tableGroup.add(cap);
+    }
   }
 
   // ── Buche + rete ────────────────────────────────────────────────────────
@@ -596,6 +682,8 @@ export function createScene3D(
     pocketsWorld,
     toWorld,
     gameCameraPose,
+    applyGameCamera,
+    applyCinemaCamera,
     setSize,
     render,
     dispose,
