@@ -66,12 +66,12 @@ const SPIN_FOLLOW = 0.62, SPIN_SIDE = 0.40, SPIN_CURVE = 0.5, SPIN_SLIDE = 0.85,
 const SPIN_EDGE = 0.8;   // intensità dell'effetto al bordo della bilia (9 punti) — stesso clamp del server
 
 type Ball = { id: number; x: number; y: number; in: boolean };
-type Seat = { playerId: string | null; nickname: string | null; avatarUrl: string | null; fish: number };
+type Seat = { playerId: string | null; nickname: string | null; avatarUrl: string | null; fish: number; cpu?: boolean };
 type PoolPending = { by: 0 | 1; angle: number; power: number; spinX: number; spinY: number; id: string; seq: number } | null;
 type PoolTbl = {
   id: string; name: string; displayCode: string; status: 'lobby' | 'playing' | 'finished';
   turn: 0 | 1; rack: number; wins: [number, number]; winner: 0 | 1 | null;
-  seats: { 0: Seat; 1: Seat }; balls: Ball[]; pending: PoolPending; suspended: boolean; winRacks: number; serverTime: number;
+  seats: { 0: Seat; 1: Seat }; balls: Ball[]; pending: PoolPending; suspended: boolean; winRacks: number; local?: boolean; serverTime: number;
 };
 type PoolState = { table: PoolTbl; sessionId: string };
 
@@ -207,6 +207,33 @@ export function BiliardoMonitor({ displayCode, monitorKey = '' }: { displayCode:
       try { await api('/gestione/casino/pool/resolve', { displayCode, monitorKey, shotId, pocketed, balls: snapshot, by: shotBy }); }
       finally { resolving = false; }
     }
+    // CPU: sceglie il tiro più facile (pallino → buca con taglio minore) e tira da sola
+    function cpuShoot() {
+      const cb = cueBall(); if (!cb.in) { cb.in = true; cb.x = BX0 + 150; cb.y = (BY0 + BY1) / 2; }
+      let best: { angle: number; dist: number } | null = null, bestScore = -Infinity;
+      for (const b of balls) {
+        if (!b.in || b.id === 0) continue;
+        for (const [px, py] of POCKETS) {
+          const tpx = px - b.x, tpy = py - b.y, dP = Math.hypot(tpx, tpy) || 1;
+          const dirx = tpx / dP, diry = tpy / dP;                 // pallino → buca
+          const gx = b.x - dirx * 2 * BR, gy = b.y - diry * 2 * BR; // ghost ball
+          const cgx = gx - cb.x, cgy = gy - cb.y, dG = Math.hypot(cgx, cgy) || 1;
+          const dot = (cgx / dG) * dirx + (cgy / dG) * diry;       // 1 = tiro dritto, 0 = taglio impossibile
+          if (dot <= 0.15) continue;
+          const score = dot * 2 - (dP + dG) / 2600;                // preferisci dritto + vicino
+          if (score > bestScore) { bestScore = score; best = { angle: Math.atan2(cgy, cgx), dist: dG + dP }; }
+        }
+      }
+      let angle: number, power: number;
+      if (best) { angle = best.angle; power = Math.min(0.92, 0.5 + best.dist / 3600); }
+      else { // nessun tiro pulito: colpisci il pallino più vicino
+        let nb: typeof balls[number] | null = null, nd = 1e9;
+        for (const b of balls) { if (!b.in || b.id === 0) continue; const d = Math.hypot(b.x - cb.x, b.y - cb.y); if (d < nd) { nd = d; nb = b; } }
+        if (!nb) return; angle = Math.atan2(nb.y - cb.y, nb.x - cb.x); power = 0.62;
+      }
+      angle += (Math.random() - 0.5) * 0.035;   // imprecisione "umana"
+      startShot(angle, power, 1);
+    }
 
     // input mira (host sul monitor touch)
     const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -BR);
@@ -231,7 +258,7 @@ export function BiliardoMonitor({ displayCode, monitorKey = '' }: { displayCode:
     const onTira = () => { if (aimPower > 0.05 && canShootNow()) startShot(aimAng, aimPower, stateRef.current!.table.turn); };
     tiraBtn?.addEventListener('click', onTira);
 
-    let raf = 0, acc = 0, last = performance.now(), was = false, inited = false;
+    let raf = 0, acc = 0, last = performance.now(), was = false, inited = false, cpuTimer = 0;
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
       const dt = Math.min(0.05, (now - last) / 1000); last = now; acc += dt;
@@ -239,6 +266,10 @@ export function BiliardoMonitor({ displayCode, monitorKey = '' }: { displayCode:
       if (t && !inited) { syncFromServer(); inited = true; }
       // avvia un tiro inviato dal telefono (pending nuovo non ancora giocato)
       if (t?.pending && t.pending.seq > playedSeq && !simulating && !resolving && !moving()) { playedSeq = t.pending.seq; startShot(t.pending.angle, t.pending.power, t.pending.by, t.pending.spinX || 0, t.pending.spinY || 0); }
+      // CPU: al suo turno (partita locale vs CPU) tira da sola, con una pausa "di studio"
+      if (t?.local && t.seats[1]?.cpu && t.turn === 1 && canShootNow() && !aiming && !cpuTimer) {
+        cpuTimer = window.setTimeout(() => { cpuTimer = 0; const tt = stateRef.current?.table; if (tt?.local && tt.seats[1]?.cpu && tt.turn === 1 && canShootNow()) cpuShoot(); }, 1400);
+      }
       // quando fermo e nessun tiro in corso, allinea alle posizioni del server
       if (t && !simulating && !resolving && !moving() && !aiming) syncFromServer();
       while (acc >= DT) { if (simulating && moving()) physStep(DT); acc -= DT; }
@@ -250,7 +281,7 @@ export function BiliardoMonitor({ displayCode, monitorKey = '' }: { displayCode:
     };
     raf = requestAnimationFrame(loop);
     return () => {
-      cancelAnimationFrame(raf);
+      cancelAnimationFrame(raf); if (cpuTimer) clearTimeout(cpuTimer);
       canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointermove', onMove); canvas.removeEventListener('pointerup', onUp);
       tiraBtn?.removeEventListener('click', onTira);
       renderer.dispose(); pmrem.dispose();
@@ -298,6 +329,17 @@ export function BiliardoMonitor({ displayCode, monitorKey = '' }: { displayCode:
               <div style={{ fontSize: 34, marginTop: 18 }}>Inquadra e gioca dal telefono</div>
               <div style={{ fontSize: 22, color: '#cdbf86', marginTop: 6, letterSpacing: '.2em' }}>CODICE TAVOLO <b style={{ color: '#ffe9a6' }}>{displayCode}</b></div>
               <div style={{ fontSize: 20, color: '#9fe0b4', marginTop: 14 }}>Giocatori: {((t.seats[0].playerId ? 1 : 0) + (t.seats[1].playerId ? 1 : 0))} / 2 · servono 2 giocatori</div>
+              {monitorKey && (
+                <div style={{ marginTop: 30 }}>
+                  <div style={{ fontSize: 17, color: '#8f8a6e', letterSpacing: '.3em', marginBottom: 16 }}>— OPPURE GIOCA SUL TAVOLO —</div>
+                  <div style={{ display: 'flex', gap: 20, justifyContent: 'center' }}>
+                    <button onClick={() => api('/gestione/casino/pool/start-local', { displayCode, monitorKey, mode: '2p' }).catch(() => {})}
+                      style={{ padding: '18px 30px', borderRadius: 16, border: '3px solid #e9c766', background: 'linear-gradient(180deg,#ffe694,#d59a34)', color: '#231503', font: '700 26px/1.1 "CinzelB",serif', cursor: 'pointer', boxShadow: '0 6px 18px #0008' }}>👥 2 GIOCATORI<br /><span style={{ fontSize: 15, fontWeight: 400 }}>a turni sul tavolo</span></button>
+                    <button onClick={() => api('/gestione/casino/pool/start-local', { displayCode, monitorKey, mode: 'cpu' }).catch(() => {})}
+                      style={{ padding: '18px 30px', borderRadius: 16, border: '3px solid #4a7fb0', background: 'linear-gradient(180deg,#bfe0ff,#4a7fb0)', color: '#06233b', font: '700 26px/1.1 "CinzelB",serif', cursor: 'pointer', boxShadow: '0 6px 18px #0008' }}>🤖 vs CPU<br /><span style={{ fontSize: 15, fontWeight: 400 }}>gioca da solo</span></button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}

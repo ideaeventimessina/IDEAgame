@@ -2299,7 +2299,7 @@ router.post("/gestione/casino/sprint/input", async (req, res): Promise<void> => 
    /pool/shoot → pendingShot che il monitor gioca. Niente regia: tutto da touch+telefoni.
    Stato in config.poolTables (jsonb, niente migrazioni, come Sprint/Sicilia).
    Coordinate bilie in PIXEL del tavolo dipinto (stesse del monitor). */
-type PoolSeat = { playerId: string | null };
+type PoolSeat = { playerId: string | null; cpu?: boolean };
 type PoolBall = { id: number; x: number; y: number; in: boolean };
 type PoolShot = { by: 0 | 1; angle: number; power: number; spinX: number; spinY: number; id: string; seq: number };
 type PoolTable = {
@@ -2311,6 +2311,7 @@ type PoolTable = {
   dealerCode?: string | null;   // dealer LEGGERO: legato dalla regia/plancia, vede i 2 giocatori + accredita/preleva fish
   monitorKey?: string;          // chiave del monitor 80": solo lui riporta l'esito dei tiri (che accredita fiche)
   winner: 0 | 1 | null; suspended: boolean;
+  local?: boolean;              // partita avviata DAL TAVOLO (tocco sul monitor): 2 giocatori hot-seat o vs CPU, senza telefoni
 };
 const POOL_FISH_BALL = 100, POOL_BONUS_RACK = 500, POOL_BONUS_MATCH = 1500, POOL_WIN_RACKS = 2;
 // geometria (px del tavolo dipinto 1536×1024) — IDENTICA al monitor
@@ -2346,7 +2347,7 @@ async function poolState(sessionId: string, table: PoolTable) {
   const [sess] = await db.select({ config: casinoSessionsTable.config }).from(casinoSessionsTable).where(eq(casinoSessionsTable.id, sessionId));
   const avatars = ((sess?.config ?? {}) as CasinoConfig).playerAvatars ?? {};
   const byId = new Map(players.map((p) => [p.id, p]));
-  const seat = (n: "1" | "2") => { const pid = table.seats[n].playerId; const p = pid ? byId.get(pid) : null; return { playerId: pid, nickname: p?.nickname ?? null, avatarUrl: pid ? (avatars[pid] ?? null) : null, fish: p?.fishBalance ?? 0 }; };
+  const seat = (n: "1" | "2") => { const pid = table.seats[n].playerId; const p = pid ? byId.get(pid) : null; return { playerId: pid, nickname: p?.nickname ?? null, avatarUrl: pid ? (avatars[pid] ?? null) : null, fish: p?.fishBalance ?? 0, cpu: table.seats[n].cpu ?? false }; };
   const filled = poolSeatsFilled(table);
   const status = table.winner != null ? "finished" : filled < 2 ? "lobby" : "playing";
   return {
@@ -2354,7 +2355,7 @@ async function poolState(sessionId: string, table: PoolTable) {
       id: table.id, name: table.name, displayCode: table.displayCode, type: "pool",
       status, turn: table.turn, rack: table.rack, wins: table.wins, winner: table.winner,
       seats: { 0: seat("1"), 1: seat("2") }, balls: table.balls,
-      pending: table.pending, suspended: table.suspended, hasDealer: !!table.dealerCode, winRacks: POOL_WIN_RACKS, serverTime: Date.now(),
+      pending: table.pending, suspended: table.suspended, hasDealer: !!table.dealerCode, winRacks: POOL_WIN_RACKS, local: table.local ?? false, serverTime: Date.now(),
     }, sessionId,
   };
 }
@@ -2504,6 +2505,38 @@ router.post("/gestione/casino/pool/new", async (req, res): Promise<void> => {
     return { save: true, result: null };
   });
   const fr = await findPoolTable(found.table.displayCode); res.json(await poolState(found.sessionId, fr!.table));
+});
+/* monitor touch: AVVIA una partita DAL TAVOLO (senza telefoni) — 2 giocatori hot-seat o vs CPU.
+   Crea 2 giocatori locali (senza selfie) e li siede, così il tavolo passa a 'playing' e il tocco sul monitor gioca. */
+router.post("/gestione/casino/pool/start-local", async (req, res): Promise<void> => {
+  const found = await findPoolTable((req.body?.displayCode || "").toUpperCase());
+  if (!found) { res.status(404).json({ error: "Tavolo non trovato" }); return; }
+  if (!chiaveMonitorOk(found.table, req.body?.monitorKey)) { res.status(403).json({ error: "Solo il monitor del tavolo può farlo." }); return; }
+  const mode: "cpu" | "2p" = req.body?.mode === "cpu" ? "cpu" : "2p";
+  const names = mode === "cpu" ? ["Giocatore", "CPU"] : ["Giocatore 1", "Giocatore 2"];
+  const [session] = await db.select({ config: casinoSessionsTable.config }).from(casinoSessionsTable).where(eq(casinoSessionsTable.id, found.sessionId));
+  const startFish = (cfgOf(session ?? {}).startFish) ?? DEFAULT_START_FISH;
+  // crea i 2 giocatori locali FUORI da mutateSession (iscriviConDotazione usa la propria tx) → niente deadlock del pool
+  const makeLocal = (nickname: string) => db.transaction(async (tx) => {
+    const { playerId } = await iscriviConDotazione({
+      pay: (m) => moveFish(tx, found.sessionId, m),
+      creaGiocatore: async () => (await tx.insert(casinoPlayersTable).values({ sessionId: found.sessionId, nickname, playerCode: makeCode(8), tableId: null, fishBalance: 0 }).returning({ id: casinoPlayersTable.id }))[0]!.id,
+    }, startFish);
+    return playerId;
+  });
+  const p1 = await makeLocal(names[0]!);
+  const p2 = await makeLocal(names[1]!);
+  const out = await mutateSession<{ status: number; body?: unknown }>(found.sessionId, async (_tx, cfg) => {
+    const t = cfg.poolTables?.[found.table.id]; if (!t) return { save: false, result: { status: 404, body: { error: "Tavolo non trovato" } } };
+    t.seats["1"] = { playerId: p1 };
+    t.seats["2"] = { playerId: p2, cpu: mode === "cpu" };
+    t.local = true;
+    t.rack = 1; t.wins = [0, 0]; t.winner = null; t.turn = 0; t.balls = freshRack(); t.pending = null; t.suspended = false; t.seen = []; t.shotSeq = 0;
+    return { save: true, result: { status: 200, body: { ok: true } } };
+  });
+  if (out.status !== 200) { res.status(out.status).json(out.body); return; }
+  const fr = await findPoolTable(found.table.displayCode);
+  res.json(await poolState(found.sessionId, fr!.table));
 });
 router.post("/gestione/casino/pool/suspend", async (req, res): Promise<void> => {
   const found = await findPoolTable((req.body?.displayCode || "").toUpperCase());
