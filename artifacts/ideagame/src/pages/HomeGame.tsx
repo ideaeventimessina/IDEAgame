@@ -5559,12 +5559,12 @@ function SaraMusicaBoard({ payload, session, players }: {
   };
 
   if (phase === 'setup_theme') return (
-    <div className="flex flex-col items-center gap-8 text-center w-full max-w-5xl">
+    <div className="flex flex-col items-center gap-8 text-center w-full max-w-4xl mx-auto">
       <div className="flex flex-col items-center gap-2">
         <div className="text-display text-4xl font-black text-white">Scegli il Tema Musicale</div>
         <div className="text-white/50 text-sm">L'host sceglie, i giocatori si preparano</div>
       </div>
-      <div className="grid grid-cols-5 gap-4 w-full">
+      <div className="grid grid-cols-5 gap-3 w-full">
         {SM_THEME_LIST.filter(t => !isDemo || t.id !== 'custom').map(t => {
           const c = SM_THEME_COLORS[t.id] ?? SM;
           const hasImg = !['disney','custom'].includes(t.id);
