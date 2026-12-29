@@ -1789,7 +1789,7 @@ export default function HomeGame() {
 
       {/* ── Global audio toggle — bottom-right (nascosto in Lockdown: TV display-only) ── */}
       {!(isLockdown && (phase === 'board' || phase === 'playing' || phase === 'champion')) && (
-      <div className={`absolute z-50 flex flex-col items-end gap-2 ${compactScreen ? 'right-2' : 'bottom-5 right-5'}`}
+      <div className={`absolute z-50 flex flex-row items-end gap-2 ${compactScreen ? 'right-2' : 'bottom-5 right-5'}`}
         style={compactScreen ? { bottom: 'max(8px, env(safe-area-inset-bottom))' } : undefined}>
 
         {/* QR d'ingresso UNICO: badge piccolo accanto ad "Attiva audio" — zona pulita e
@@ -2655,7 +2655,11 @@ function AutoFitBoard({ children, maxScale = 1.5, minScale = 0.3, designWidth = 
     <div ref={boxRef} className="relative flex h-full w-full items-center justify-center overflow-hidden">
       <div ref={innerRef}
         style={{ width: designWidth, flex: '0 0 auto', transform: `scale(${scale})`, transformOrigin: 'center center' }}>
-        {children}
+        {/* Centratore orizzontale: i board con max-w-* restavano ancorati a sinistra
+            del palco fisso (vuoto a destra). Così ogni board è centrato nel palco. */}
+        <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
+          {children}
+        </div>
       </div>
     </div>
   );
