@@ -220,6 +220,17 @@ export class RendererStadio implements MotoreGrafico, Officina {
     this.scena.add(sole, sole.target)
     this.sole = sole
 
+    // LUCE DI TAGLIO (rim): fredda, da dietro-opposto al sole. Non fa ombre: serve
+    // solo ad accendere i bordi di calciatori, pallone e pali così "staccano" dal
+    // prato con un filo di luce — è il trucco che dà l'aria cinematografica (REMATCH).
+    const taglio = new THREE.DirectionalLight(0xbcd6ff, 1.5)
+    taglio.position.set(16, 14, -16)
+    this.scena.add(taglio, taglio.target)
+    // Controluce basso dal lato opposto, tenue e caldo, per riempire l'ombra dura.
+    const rimbalzo = new THREE.DirectionalLight(0xffe6c4, 0.5)
+    rimbalzo.position.set(14, 6, 14)
+    this.scena.add(rimbalzo, rimbalzo.target)
+
     this.costruisciCielo()
     this.costruisciAmbiente()
     this.costruisciCampo()
