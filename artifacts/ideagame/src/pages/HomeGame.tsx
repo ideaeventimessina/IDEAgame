@@ -613,6 +613,25 @@ function isSafeToShowTvMessages(session: HomeSession | null, phase: string): boo
 type Phase = 'welcome' | 'join' | 'board' | 'playing' | 'champion';
 
 const BUILD_STAMP = `2026-08-22-prova1 · QA+pausa+yoga+karaokeVol · HomeGame`;
+// ── Jonny padrone di casa (NUOVO avatar biondo, non il vecchio Axel) ──────────
+// Usa le pose reali generate dal ritratto del nuovo Jonny (public/jonny/pose/*),
+// scegliendo la posa che corrisponde al gioco in corso.
+const JONNY_POSE_BASE = `${import.meta.env.BASE_URL}jonny/pose`;
+function jonnyPoseFor(mode: string): string {
+  if (mode === 'home-saramusica' || mode === 'home-karaoke' || mode === 'home-freestyle') return 'canta';
+  if (mode === 'home-ballo') return 'flessioni';
+  if (mode === 'home-adult') return 'selfie';
+  if (mode === 'home-quizzone' || mode === 'home-coppie' || mode.startsWith('home-wordback')) return 'quiz';
+  return 'accoglie';
+}
+function JonnyHost({ mode = '', size, className }: { mode?: string; size: number; className?: string }) {
+  return (
+    <img src={`${JONNY_POSE_BASE}/${jonnyPoseFor(mode)}.webp`} alt="Jonny" draggable={false}
+      className={`w-auto max-w-none select-none ${className ?? ''}`}
+      style={{ height: size, objectFit: 'contain', filter: 'drop-shadow(0 10px 26px rgba(0,0,0,0.5))' }} />
+  );
+}
+
 export default function HomeGame() {
   useEffect(() => {
     _log('[BuildCheck] HomeGame BUILD=' + BUILD_STAMP);
@@ -1909,7 +1928,7 @@ export default function HomeGame() {
             <div className="flex items-center justify-center pt-2 pb-0 z-20">
               <div className="flex items-center gap-2 rounded-2xl px-4 py-1.5"
                 style={{background:'rgba(10,2,28,0.7)',border:'1px solid rgba(245,182,66,0.2)',backdropFilter:'blur(12px)'}}>
-                <JonnyAvatar mood={jonnyMood} size={28}/>
+                <JonnyHost size={34} />
                 <div className="text-sm italic font-bold text-white/50 max-w-[260px] truncate">"{jonnyMsg}"</div>
               </div>
             </div>
@@ -2183,7 +2202,7 @@ export default function HomeGame() {
             <div className="flex shrink-0 items-center justify-between gap-2 px-3 py-2 sm:px-6 sm:py-3"
               style={{background:'rgba(0,0,0,0.5)',backdropFilter:'blur(14px)',borderBottom:'1px solid rgba(255,255,255,0.06)'}}>
               <div className="flex shrink-0 items-center gap-3">
-                <JonnyAvatar mood={jonnyMood} size={40}/>
+                <JonnyHost mode={String((session.roundPayload as Record<string,unknown>)?.mode ?? '')} size={46} />
                 <div>
                   <div className="text-xs uppercase tracking-widest text-white/30">
                     {ALL_GAMES.find(g=>g.slug===session.gameSlug)?.name ?? session.gameSlug}
@@ -2251,7 +2270,7 @@ export default function HomeGame() {
             {!compactScreen && (
               <div className="pointer-events-none absolute left-5 z-30 flex items-end gap-2"
                 style={{ bottom: '92px' }}>
-                <JonnyAvatar mood={jonnyMood} size={148} />
+                <JonnyHost mode={String((session.roundPayload as Record<string,unknown>)?.mode ?? '')} size={158} />
                 {jonnyMsg && (
                   <div className="mb-8 max-w-[210px] rounded-2xl px-4 py-2 text-sm italic font-bold text-white/80"
                     style={{ background: 'rgba(10,2,28,0.82)', border: '1px solid rgba(245,182,66,0.3)', backdropFilter: 'blur(10px)', boxShadow: '0 8px 30px rgba(0,0,0,0.4)' }}>
@@ -5542,29 +5561,28 @@ function SaraMusicaBoard({ payload, session, players }: {
   if (phase === 'setup_theme') return (
     <div className="flex flex-col items-center gap-8 text-center w-full max-w-5xl">
       <div className="flex flex-col items-center gap-2">
-        <div className="text-5xl">🎵</div>
         <div className="text-display text-4xl font-black text-white">Scegli il Tema Musicale</div>
         <div className="text-white/50 text-sm">L'host sceglie, i giocatori si preparano</div>
       </div>
       <div className="grid grid-cols-5 gap-4 w-full">
         {SM_THEME_LIST.filter(t => !isDemo || t.id !== 'custom').map(t => {
           const c = SM_THEME_COLORS[t.id] ?? SM;
+          const hasImg = !['disney','custom'].includes(t.id);
           return (
             <button key={t.id} onClick={() => void smPost('select-theme', { themeId: t.id })} disabled={busy}
-              className="group relative flex flex-col items-center gap-3 rounded-3xl p-5 transition-all duration-200 hover:scale-105 active:scale-95 disabled:opacity-40 overflow-hidden"
-              style={{ background: `linear-gradient(145deg,${c}28,${c}08,rgba(0,0,0,0.6))`, border: `1.5px solid ${c}50`, boxShadow: `0 4px 32px ${c}20` }}>
-              {/* glow ring on hover */}
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-3xl"
-                style={{ background: `radial-gradient(ellipse at 50% 0%,${c}30,transparent 70%)` }} />
-              {/* music bars decoration */}
-              <div className="flex items-end gap-0.5 h-4 opacity-40" aria-hidden="true">
-                {[5,9,6,11,7,10,5].map((h,i) => (
-                  <div key={i} className="w-0.5 rounded-full" style={{ height: `${h}px`, background: c }} />
-                ))}
-              </div>
-              <div className="text-4xl drop-shadow-lg leading-none">{t.emoji}</div>
-              <div className="text-sm font-black text-white leading-tight tracking-wide">{t.label}</div>
-              <div className="absolute bottom-0 left-0 right-0 h-px" style={{ background: `linear-gradient(90deg,transparent,${c}60,transparent)` }} />
+              className="group relative overflow-hidden rounded-3xl transition-all duration-200 hover:scale-105 active:scale-95 disabled:opacity-40"
+              style={{ aspectRatio: '4 / 3', border: `1.5px solid ${c}55`, boxShadow: `0 4px 32px ${c}22` }}>
+              {/* fondo: foto reale del genere musicale, altrimenti gradiente colore-tema */}
+              <div className="absolute inset-0" style={{ background: hasImg ? 'linear-gradient(135deg,#221826,#14121d)' : `linear-gradient(145deg,${c}44,${c}10,rgba(0,0,0,0.7))` }} />
+              {hasImg && (
+                <img src={`${import.meta.env.BASE_URL}quiz-temi/${t.id}.jpg`} alt=""
+                  onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+              )}
+              <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.05) 100%)' }} />
+              <div className="absolute left-3 right-3 bottom-2.5 text-left text-sm font-black text-white leading-tight"
+                style={{ textShadow: '0 2px 10px rgba(0,0,0,0.65)' }}>{t.label}</div>
+              <div className="absolute bottom-0 left-0 right-0 h-px" style={{ background: `linear-gradient(90deg,transparent,${c}70,transparent)` }} />
             </button>
           );
         })}
