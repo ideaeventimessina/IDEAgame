@@ -560,7 +560,7 @@ export class RendererStadio implements MotoreGrafico, Officina {
         new THREE.MeshStandardMaterial({
           map: manto,
           normalMap: rilievo,
-          normalScale: new THREE.Vector2(0.5, 0.5),
+          normalScale: new THREE.Vector2(0.7, 0.7),
           roughness: 0.93,
           metalness: 0,
         }),
@@ -884,10 +884,32 @@ export class RendererStadio implements MotoreGrafico, Officina {
 
   private costruisciPalla(): THREE.Mesh {
     const palla = new THREE.Mesh(
-      this.tieni(new THREE.SphereGeometry(BALL.radius, 24, 16)),
-      this.tieni(new THREE.MeshStandardMaterial({ map: this.texture(disegnaPalla()), roughness: 0.45 })),
+      // Sfera più fitta: il pallone non è più sfaccettato ai bordi.
+      this.tieni(new THREE.SphereGeometry(BALL.radius, 48, 32)),
+      this.tieni(
+        new THREE.MeshPhysicalMaterial({
+          map: this.texture(disegnaPalla()), // procedurale come riserva, finché non arriva il file
+          roughness: 0.42,
+          metalness: 0,
+          clearcoat: 0.6, // una vernice sottile: il pallone prende un riflesso di luce vero
+          clearcoatRoughness: 0.35,
+        }),
+      ),
     )
     palla.castShadow = true
+    // Pallone a PANNELLI classici (bianco/nero) se c'è la texture vera.
+    new THREE.TextureLoader().load(
+      `${import.meta.env.BASE_URL}vlg/palla.jpg`,
+      (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace
+        tex.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy())
+        const mat = palla.material as THREE.MeshPhysicalMaterial
+        mat.map = tex
+        mat.needsUpdate = true
+      },
+      undefined,
+      () => {},
+    )
     return palla
   }
 
