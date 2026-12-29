@@ -6761,10 +6761,11 @@ function WordBackSetupBoard({ payload, sessionId }: {
           onClick={() => post('wordback/select-mode', { mode: 'preset' })}
           disabled={busy}
           className="w-full rounded-2xl px-8 py-5 text-left flex items-center gap-4 font-bold text-lg transition-all disabled:opacity-50"
-          style={{background:'rgba(103,232,249,0.12)',border:'2px solid rgba(103,232,249,0.35)'}}>
-          <span className="text-3xl">📚</span>
+          style={{background:'rgba(255,255,255,0.05)',border:'1px solid rgba(255,255,255,0.16)'}}>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg font-black text-white"
+            style={{background:'rgba(255,255,255,0.1)',border:'1px solid rgba(255,255,255,0.22)'}}>A</span>
           <div>
-            <div className="text-white text-xl font-black">A — Temi predefiniti</div>
+            <div className="text-white text-xl font-black">Temi predefiniti</div>
             <div className="text-white/50 text-sm font-normal">Film, Sport, Disney e altri 6 temi pronti</div>
           </div>
         </motion.button>
@@ -6772,10 +6773,11 @@ function WordBackSetupBoard({ payload, sessionId }: {
           onClick={() => post('wordback/select-mode', { mode: 'jonny' })}
           disabled={busy}
           className="w-full rounded-2xl px-8 py-5 text-left flex items-center gap-4 font-bold text-lg transition-all disabled:opacity-50"
-          style={{background:'rgba(251,191,36,0.12)',border:'2px solid rgba(251,191,36,0.35)'}}>
-          <span className="text-3xl">🤖</span>
+          style={{background:'rgba(245,182,66,0.1)',border:'1px solid rgba(245,182,66,0.4)',boxShadow:'0 0 28px rgba(245,182,66,0.12)'}}>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg font-black"
+            style={{background:'rgba(245,182,66,0.2)',border:'1px solid rgba(245,182,66,0.5)',color:'#F5B642'}}>B</span>
           <div>
-            <div className="text-yellow-300 text-xl font-black">B — Genera con Johhy</div>
+            <div className="text-xl font-black" style={{color:'#F5B642'}}>Genera con Johhy</div>
             <div className="text-white/50 text-sm font-normal">I giocatori propongono un tema, Johhy crea le parole</div>
           </div>
         </motion.button>
@@ -6837,7 +6839,7 @@ function WordBackSetupBoard({ payload, sessionId }: {
     <motion.div key="wb-jonny-input" initial={{opacity:0,y:16}} animate={{opacity:1,y:0}}
       className="flex w-full max-w-xl flex-col items-center gap-6 text-center">
       <div>
-        <div className="text-4xl font-black text-yellow-300 tracking-tight mb-1">CHE TEMA VUOI?</div>
+        <div className="text-4xl font-black text-white tracking-tight mb-1">CHE TEMA VUOI?</div>
         <div className="text-white/60">I giocatori propongono un tema dal telefono</div>
       </div>
 
@@ -6863,7 +6865,7 @@ function WordBackSetupBoard({ payload, sessionId }: {
             <motion.div key={p.theme} initial={{opacity:0,x:-12}} animate={{opacity:1,x:0}}
               className="flex items-center gap-3 rounded-xl px-4 py-2"
               style={{background:'rgba(250,204,21,0.1)',border:'1px solid rgba(250,204,21,0.2)'}}>
-              <span className="text-yellow-300 font-black text-sm w-6">{i+1}</span>
+              <span className="text-[#F5B642] font-black text-sm w-6">{i+1}</span>
               <span className="text-white font-bold">{p.theme}</span>
               <span className="text-white/40 text-xs ml-auto">— {p.nickname}</span>
             </motion.div>
@@ -6891,7 +6893,7 @@ function WordBackSetupBoard({ payload, sessionId }: {
     return (
       <motion.div key="wb-jonny-diff" initial={{opacity:0,y:16}} animate={{opacity:1,y:0}}
         className="flex w-full max-w-xl flex-col items-center gap-6">
-        <div className="text-3xl font-black text-yellow-300 tracking-tight text-center">Configura Johhy</div>
+        <div className="text-3xl font-black text-white tracking-tight text-center">Configura Johhy</div>
 
         {/* Proposals to pick or custom */}
         {proposals.length > 0 ? (
@@ -6990,10 +6992,10 @@ function WordBackSetupBoard({ payload, sessionId }: {
         animate={{scale:[1,1.08,1],rotate:[0,5,-5,0]}}
         transition={{duration:1.2,repeat:Infinity,ease:'easeInOut'}}
         className="text-7xl">🤖</motion.div>
-      <div className="text-3xl font-black text-yellow-300">Johhy sta creando le parole proibite…</div>
+      <div className="text-3xl font-black text-white">Johhy sta creando le parole proibite…</div>
       <div className="text-white/50">
         {selectedJonnyTheme
-          ? <>Tema: <span className="text-yellow-300 font-bold">{selectedJonnyTheme}</span></>
+          ? <>Tema: <span className="text-[#F5B642] font-bold">{selectedJonnyTheme}</span></>
           : 'Generazione in corso…'}
       </div>
       <div className="flex gap-2">
