@@ -626,9 +626,9 @@ function jonnyPoseFor(mode: string): string {
 }
 function JonnyHost({ mode = '', size, className }: { mode?: string; size: number; className?: string }) {
   return (
-    <img src={`${JONNY_POSE_BASE}/${jonnyPoseFor(mode)}.webp`} alt="Jonny" draggable={false}
+    <img src={`${JONNY_POSE_BASE}/${jonnyPoseFor(mode)}.png`} alt="Jonny" draggable={false}
       className={`w-auto max-w-none select-none ${className ?? ''}`}
-      style={{ height: size, objectFit: 'contain', filter: 'drop-shadow(0 10px 26px rgba(0,0,0,0.5))' }} />
+      style={{ height: size, objectFit: 'contain', filter: 'drop-shadow(0 12px 28px rgba(0,0,0,0.55))' }} />
   );
 }
 
