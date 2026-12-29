@@ -98,6 +98,8 @@ canvas{display:block;touch-action:none}
   8%{opacity:1}
   100%{opacity:0;transform:translate(var(--dx,0px),var(--dy,340px)) rotate(var(--rot,420deg)) scale(1)}
 }
+#joy{position:fixed;z-index:7;pointer-events:none;opacity:0;transition:opacity .12s;width:118px;height:118px;margin-left:-59px;margin-top:-59px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.10),rgba(255,255,255,.02));border:2px solid rgba(255,255,255,.4);box-shadow:0 0 26px rgba(0,0,0,.45)}
+#joyNub{position:absolute;left:50%;top:50%;width:54px;height:54px;margin-left:-27px;margin-top:-27px;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.95),rgba(255,255,255,.55));box-shadow:0 2px 12px rgba(0,0,0,.55)}
 #flash{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;
   background:radial-gradient(120% 90% at 50% 8%, var(--fc,#e8823c) 0%, transparent 62%);
   mix-blend-mode:screen}
@@ -107,13 +109,14 @@ canvas{display:block;touch-action:none}
 </head>
 <body>
 <div id="app"></div>
+<div id="joy"><div id="joyNub"></div></div>
 <div id="grana"></div>
 
 <div id="hud">
   <a id="marchio" href="/sport-arena" target="_top">BASKET <b>ARENA</b></a>
   <div id="punteggio"><b class="p1">0</b><i>—</i><b class="p2">0</b></div>
   <div id="frase"></div>
-  <div id="aiuto"><b>Trascina</b> per muoverti · Tocca per tirare<br><b>Doppio tap</b>: schiacciata da 3 · Primo a 11</div>
+  <div id="aiuto"><b>Pollice in basso</b>: muovi il giocatore · Tocca per tirare<br><b>Doppio tap</b>: schiacciata da 3 · Primo a 11</div>
 </div>
 
 <div class="velo" id="overlay">
@@ -121,7 +124,7 @@ canvas{display:block;touch-action:none}
   <div class="riga"></div>
   <p>Palestra notturna · Uno contro uno · Primo a 11</p>
   <div class="obiettivo">Fai <b>11 punti</b> prima dell'avversario</div>
-  <div class="comandi"><span>👆 <b>Trascina</b> per muoverti<br>Tocca per tirare</span><span>⚡ <b>Doppio tap</b><br>schiacciata da 3</span></div>
+  <div class="comandi"><span>🕹️ <b>Pollice in basso</b><br>muovi · tocca per tirare</span><span>⚡ <b>Doppio tap</b><br>schiacciata da 3</span></div>
   <div id="tocca">GIOCA</div>
 </div>
 
@@ -760,35 +763,39 @@ addEventListener('keyup', e => tastiPremuti.delete(e.code));
 addEventListener('blur', () => tastiPremuti.clear());
 addEventListener('visibilitychange', () => { if(document.hidden) tastiPremuti.clear(); });
 
-let trascinando = false, mosso = false, giuX = 0, giuY = 0, giuT = 0, ultimoTap = 0;
+let trascinando = false, mosso = false, giuX = 0, giuY = 0, giuT = 0, ultimoTap = 0, joyPtr = null;
 function attivo(){ return iniziato && S.fase !== 'finita'; }
-const _rayCampo = new THREE.Raycaster();
-const _ndcB = new THREE.Vector2();
-const _pianoCampoB = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-const _puntoCampoB = new THREE.Vector3();
-function posaTarget(e){
-  /* Il dito proietta dalla camera sul piano del campo: il giocatore va ESATTAMENTE
-     dove punti, in tutte le direzioni. Prima il tocco muoveva solo la X (destra/sinistra)
-     e la profondità era auto-pilotata: ti sentivi bloccato in una fascia. */
-  _ndcB.x = ((e.clientX ?? 0) / innerWidth) * 2 - 1;
-  _ndcB.y = -((e.clientY ?? 0) / innerHeight) * 2 + 1;
-  _rayCampo.setFromCamera(_ndcB, camera);
-  if(_rayCampo.ray.intersectPlane(_pianoCampoB, _puntoCampoB)){
-    S.targetP.x = gt(_puntoCampoB.x, -META_LARGO + 0.6, META_LARGO - 0.6);
-    S.targetP.y = gt(_puntoCampoB.z, -(META_LUNGO - 1.2), META_LUNGO - 0.6);
-  }
+/* JOYSTICK VIRTUALE (come VLG): nasce dove appoggi il pollice — di solito in BASSO,
+   dalla tua parte — e muove il giocatore in direzione RELATIVA alla vista. Così il
+   dito resta in basso e non copre mai il campo/il canestro. Il tiro resta sul TAP
+   (tocco secco senza trascinare); doppio tap = schiacciata da 3. */
+const joy = { on:false, dx:0, dz:0 };
+const RAGGIO_JOY = 59, DEADZONE_JOY = 0.12;
+const elJoy = document.getElementById('joy'), elNub = document.getElementById('joyNub');
+function mostraJoy(v){ elJoy.style.opacity = v ? '1' : '0'; if(!v) elNub.style.transform = 'translate(0,0)'; }
+function aggiornaJoy(cx, cy){
+  let dx = cx - giuX, dy = cy - giuY;
+  const d = Math.hypot(dx, dy);
+  if(d > RAGGIO_JOY){ dx = dx / d * RAGGIO_JOY; dy = dy / d * RAGGIO_JOY; }
+  elNub.style.transform = `translate(${dx}px, ${dy}px)`;
+  const nx = dx / RAGGIO_JOY, ny = dy / RAGGIO_JOY;     /* schermo: destra=+x, giù=+y */
+  if(Math.hypot(nx, ny) < DEADZONE_JOY){ joy.on = false; return; }
+  joy.on = true; joy.dx = nx; joy.dz = ny;              /* su schermo = verso il canestro (−z) */
+}
+function finePtr(){
+  trascinando = false; joyPtr = null; joy.on = false; mostraJoy(false);
+  if(attivo()) S.targetP.set(giocatore.position.x, giocatore.position.z);   /* rilasci = fermati */
 }
 addEventListener('pointerdown', e => {
   if(e.target && e.target.closest && e.target.closest('#rigioca, #marchio')) return;
   avviaPartita();
-  trascinando = true; mosso = false; giuT = performance.now(); giuX = e.clientX; giuY = e.clientY;
-  if(attivo()) posaTarget(e);
+  trascinando = true; mosso = false; joyPtr = e.pointerId; giuT = performance.now(); giuX = e.clientX; giuY = e.clientY;
+  if(attivo()){ elJoy.style.left = e.clientX + 'px'; elJoy.style.top = e.clientY + 'px'; mostraJoy(true); }
 }, { passive: true });
 addEventListener('pointermove', e => {
-  const mouse = e.pointerType === 'mouse' || e.pointerType === undefined;
-  if(!trascinando && !mouse) return;
-  if(trascinando && Math.hypot(e.clientX - giuX, e.clientY - giuY) > 8) mosso = true;
-  if(attivo()) posaTarget(e);
+  if(!trascinando || e.pointerId !== joyPtr) return;
+  if(Math.hypot(e.clientX - giuX, e.clientY - giuY) > 8) mosso = true;
+  if(attivo()) aggiornaJoy(e.clientX, e.clientY);
 }, { passive: true });
 addEventListener('pointerup', () => {
   if(trascinando && !mosso && performance.now() - giuT < 320 && attivo()){
@@ -797,9 +804,9 @@ addEventListener('pointerup', () => {
     if(ora - ultimoTap < 380){ S.potenzaTiro = 0.4; ultimoTap = 0; }
     else ultimoTap = ora;
   }
-  trascinando = false;
+  finePtr();
 }, { passive: true });
-addEventListener('pointercancel', () => trascinando = false);
+addEventListener('pointercancel', finePtr);
 
 let finestraTiro = 0;
 function armaTiro(){
@@ -1008,6 +1015,13 @@ function loop(ora){
 
   const t7 = 7.4 * dt;
   if(attivo()){
+    /* Joystick: ogni frame punto un bersaglio davanti al giocatore nella direzione
+       spinta → corre a velocità piena finché tengo premuto, poi si ferma al rilascio. */
+    if(joy.on){
+      const LA = 5.0;
+      S.targetP.x = giocatore.position.x + joy.dx * LA;
+      S.targetP.y = giocatore.position.z + joy.dz * LA;
+    }
     if(tastiPremuti.has('ArrowLeft') || tastiPremuti.has('KeyA')) S.targetP.x -= t7;
     if(tastiPremuti.has('ArrowRight') || tastiPremuti.has('KeyD')) S.targetP.x += t7;
     if(tastiPremuti.has('ArrowUp') || tastiPremuti.has('KeyW')) S.targetP.y -= t7;    /* su = verso il canestro */
