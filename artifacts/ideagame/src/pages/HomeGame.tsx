@@ -7601,12 +7601,12 @@ function CoppieBoard({ payload, onNext, sessionId, players }: { payload: Record<
     // Build the unified grid: DB sets first (as primary cards), then word themes to fill
     // Show up to 9 items total in the grid
     const setCards = availableSets.map(s => ({
-      id: `set:${s.id}`, label: s.name, emoji: '🃏',
+      id: `set:${s.id}`, label: s.name, img: null as string | null,
       onClick: () => selectTheme({ setId: s.id }),
       isPrimary: true,
     }));
     const wordCards = WORD_THEMES.map(t => ({
-      id: `word:${t.id}`, label: t.label, emoji: t.emoji,
+      id: `word:${t.id}`, label: t.label, img: (t.id === 'città' ? 'citta' : t.id) as string | null,
       onClick: () => selectTheme({ text: t.id }),
       isPrimary: false,
     }));
@@ -7620,7 +7620,7 @@ function CoppieBoard({ payload, onNext, sessionId, players }: { payload: Record<
           <div>
             <div className="text-display text-3xl font-black text-white mb-1">Che tema vuoi per le</div>
             <div className="text-display text-5xl font-black" style={{ color: CP, textShadow: `0 0 40px ${CP_GLOW}` }}>
-              💞 COPPIE?
+              COPPIE?
             </div>
           </div>
           {themeTimerLeft !== null && (
@@ -7642,18 +7642,21 @@ function CoppieBoard({ payload, onNext, sessionId, players }: { payload: Record<
         <div className="grid grid-cols-3 gap-4 w-full">
           {gridCards.map(card => (
             <button key={card.id} onClick={() => { void card.onClick(); }} disabled={themeBusy}
-              className="flex flex-col items-center gap-3 rounded-2xl p-5 transition-all hover:scale-105 disabled:opacity-50"
-              style={{
-                background: card.isPrimary ? `rgba(244,114,182,0.14)` : `rgba(244,114,182,0.06)`,
-                border: `2px solid ${card.isPrimary ? 'rgba(244,114,182,0.5)' : 'rgba(244,114,182,0.2)'}`,
-                backdropFilter: 'blur(10px)',
-                boxShadow: card.isPrimary ? `0 0 20px rgba(244,114,182,0.15)` : 'none',
-              }}>
-              <span style={{ fontSize: '2.5rem' }}>{card.emoji}</span>
-              <span className="text-sm font-black text-white text-center leading-snug">{card.label}</span>
+              className="group relative overflow-hidden rounded-3xl transition-all hover:scale-[1.03] disabled:opacity-50"
+              style={{ aspectRatio: '4 / 3', border: `1px solid ${card.isPrimary ? 'rgba(244,114,182,0.6)' : 'rgba(255,255,255,0.1)'}` }}>
+              {/* fondo base: foto reale (temi) o gradiente rosa (deck custom DB) */}
+              <div className="absolute inset-0" style={{ background: card.img ? 'linear-gradient(135deg,#2a1b2a,#15121f)' : 'linear-gradient(135deg,#f472b6,#be185d)' }} />
+              {card.img && (
+                <img src={`${import.meta.env.BASE_URL}quiz-temi/${card.img}.jpg`} alt=""
+                  onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+              )}
+              <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.28) 48%, rgba(0,0,0,0.05) 100%)' }} />
+              <div className="absolute left-4 right-4 bottom-3 text-left text-lg font-black text-white leading-tight"
+                style={{ textShadow: '0 2px 10px rgba(0,0,0,0.65)' }}>{card.label}</div>
               {card.isPrimary && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                  style={{ background: 'rgba(244,114,182,0.25)', color: CP }}>DECK PRONTO</span>
+                <span className="absolute top-3 right-3 text-[10px] font-black px-2 py-0.5 rounded-full"
+                  style={{ background: 'rgba(0,0,0,0.55)', color: '#fff', border: '1px solid rgba(255,255,255,0.3)' }}>DECK PRONTO</span>
               )}
             </button>
           ))}
@@ -7686,7 +7689,7 @@ function CoppieBoard({ payload, onNext, sessionId, players }: { payload: Record<
             color: CP,
             boxShadow: `0 0 30px rgba(244,114,182,0.2)`,
           }}>
-          {themeBusy ? '⏳ Caricamento…' : '🎲 GENERA — Tema Casuale'}
+          {themeBusy ? 'Caricamento…' : 'GENERA — Tema Casuale'}
         </button>
       </div>
     );
