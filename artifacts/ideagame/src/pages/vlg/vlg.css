@@ -43,6 +43,20 @@
   width: 100%;
   height: 100%;
   display: block;
+  /* Grading leggero da "broadcast": un filo di contrasto e colore in più,
+     costo GPU trascurabile (composizione), così la scena ha l'aria di REMATCH. */
+  filter: contrast(1.05) saturate(1.08) brightness(1.012);
+}
+
+/* Vignettatura cinematografica: angoli appena più scuri per incorniciare il
+   campo. Sta sopra il 3D ma sotto l'HUD (z-index 2); non cattura i tocchi. */
+.vlg-stage .partita::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(125% 92% at 50% 42%, transparent 56%, rgba(6, 12, 22, 0.3) 100%);
 }
 
 .vlg-stage .punteggio {
