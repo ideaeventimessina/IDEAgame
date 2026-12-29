@@ -2895,7 +2895,7 @@ function QuizzoneBoard({ payload, session, players }: {
       <div className="flex flex-col items-center gap-6 w-full max-w-4xl">
         <div className="text-center">
           <div className="text-display text-4xl font-black text-white mb-2">Che tema vuoi per il</div>
-          <div className="text-display text-5xl font-black" style={{ color: QZ, textShadow: `0 0 40px ${QZ_GLOW}` }}>⭐ QUIZZONE?</div>
+          <div className="text-display text-5xl font-black" style={{ color: QZ, textShadow: `0 0 40px ${QZ_GLOW}` }}>QUIZZONE?</div>
           <div className="text-sm text-white/40 mt-2">{isDemo ? 'Scegli un tema dal banco (temi personalizzati solo in Full)' : 'I giocatori propongono il tema dal telefono'}</div>
         </div>
 
@@ -2927,17 +2927,30 @@ function QuizzoneBoard({ payload, session, players }: {
           </div>
         )}
 
-        {/* Theme grid — in demo il tema "custom" è nascosto (solo banco preset) */}
+        {/* Theme grid — card HOLO: foto reale a tutto campo + etichetta, niente emoji.
+            In demo il tema "custom" è nascosto (solo banco preset). */}
         <div className="grid grid-cols-3 gap-4 w-full">
-          {QZ_THEMES_CLIENT.filter(t => !isDemo || t.id !== 'custom').map(t => (
-            <button key={t.id} onClick={() => void post('/quiz/select-theme', { themeId: t.id })}
-              disabled={busy}
-              className="flex flex-col items-center gap-3 rounded-2xl p-6 transition-all hover:scale-105 disabled:opacity-50"
-              style={{ background:'rgba(245,182,66,0.08)', border:`2px solid rgba(245,182,66,0.25)`, backdropFilter:'blur(10px)' }}>
-              <span style={{ fontSize:'3rem' }}>{t.emoji}</span>
-              <span className="text-base font-black text-white text-center leading-snug">{t.label}</span>
-            </button>
-          ))}
+          {QZ_THEMES_CLIENT.filter(t => !isDemo || t.id !== 'custom').map(t => {
+            const hasImg = t.id !== 'custom';
+            return (
+              <button key={t.id} onClick={() => void post('/quiz/select-theme', { themeId: t.id })}
+                disabled={busy}
+                className="group relative overflow-hidden rounded-3xl transition-all hover:scale-[1.03] disabled:opacity-50"
+                style={{ aspectRatio: '4 / 3', border: '1px solid rgba(255,255,255,0.1)' }}>
+                {/* fondo base: se la foto manca o non c'è (custom), resta questo */}
+                <div className="absolute inset-0" style={{ background: hasImg ? 'linear-gradient(135deg,#2a2438,#15121f)' : `linear-gradient(135deg,${QZ},#F97316)` }} />
+                {hasImg && (
+                  <img src={`${import.meta.env.BASE_URL}quiz-temi/${t.id}.jpg`} alt=""
+                    onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                )}
+                {/* velo scuro in basso per far risaltare l'etichetta bianca */}
+                <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.28) 48%, rgba(0,0,0,0.05) 100%)' }} />
+                <div className="absolute left-4 right-4 bottom-3 text-left text-xl font-black text-white leading-tight"
+                  style={{ textShadow: '0 2px 10px rgba(0,0,0,0.65)' }}>{t.label}</div>
+              </button>
+            );
+          })}
         </div>
 
         {/* Argomenti salvati dal Live (visibili in Home) — custom, solo in Full */}
