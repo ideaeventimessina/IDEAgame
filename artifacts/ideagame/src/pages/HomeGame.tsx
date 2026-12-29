@@ -3481,7 +3481,7 @@ function BalloBoard({ session, payload, players, balloCurrent, onEndBallo }: {
         <div className="text-display text-4xl font-black text-white">Manche {manche} — Risultato</div>
         {ranking[0] && (
           <div className="rounded-2xl px-8 py-4 text-center" style={{ background: 'rgba(245,182,66,0.16)', border: '1px solid rgba(245,182,66,0.5)' }}>
-            <div className="text-sm font-black uppercase tracking-widest text-yellow-300">🏆 Migliore della manche</div>
+            <div className="text-sm font-black uppercase tracking-widest text-[#F5B642]">Migliore della manche</div>
             <div className="text-2xl font-black text-white">{ranking[0].nickname} · +{ranking[0].points} pt</div>
           </div>
         )}
