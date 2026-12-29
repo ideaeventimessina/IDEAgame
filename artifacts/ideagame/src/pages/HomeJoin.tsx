@@ -1208,6 +1208,11 @@ function HomeJoinInner() {
               {/* Top fade */}
               <div className="absolute inset-x-0 top-0 h-12"
                 style={{background:'linear-gradient(to top,transparent,rgba(7,6,26,0.5))'}}/>
+              {/* Logo reale (mai rigenerato) sopra la scena */}
+              <div className="absolute inset-x-0 top-0 z-[2] flex justify-center px-6 pt-4">
+                <img src="/jonny-world-logo-nobg.png" alt="Johhy's World" draggable={false}
+                  className="w-auto object-contain" style={{height:118,filter:'drop-shadow(0 6px 20px rgba(0,0,0,0.7))'}}/>
+              </div>
             </div>
 
             {/* Form panel — bottom 45% */}
@@ -1304,6 +1309,11 @@ function HomeJoinInner() {
                 style={{background:'linear-gradient(to bottom,transparent,#07061a)'}}/>
               <div className="absolute inset-x-0 top-0 h-10"
                 style={{background:'linear-gradient(to top,transparent,rgba(7,6,26,0.4))'}}/>
+              {/* Logo reale (mai rigenerato) sopra la scena */}
+              <div className="absolute inset-x-0 top-0 z-[2] flex justify-center px-6 pt-3">
+                <img src="/jonny-world-logo-nobg.png" alt="Johhy's World" draggable={false}
+                  className="w-auto object-contain" style={{height:104,filter:'drop-shadow(0 6px 18px rgba(0,0,0,0.7))'}}/>
+              </div>
               {/* Code badge overlay */}
               <div className="absolute bottom-8 left-0 right-0 flex justify-center">
                 <div className="flex items-center gap-2 rounded-full px-5 py-2"
