@@ -356,7 +356,7 @@ function sleeve(g,s,e,w,r0,r1,col,light){
 }
 function elbow(s,h,l1,l2,side){
   let dx=h[0]-s[0],dy=h[1]-s[1],d=Math.hypot(dx,dy)||.001;
-  const c=clamp(d,Math.abs(l1-l2)+.001,l1+l2-.001),a=(l1*l1-l2*l2+c*c)/(2*c),k=Math.sqrt(Math.max(0,l1*l1-a*a));
+  const c=clamp(d,Math.abs(l1-l2)+.001,(l1+l2)*.9),a=(l1*l1-l2*l2+c*c)/(2*c),k=Math.sqrt(Math.max(0,l1*l1-a*a));
   dx/=d;dy/=d;
   const one=[s[0]+dx*a-dy*k,s[1]+dy*a+dx*k],two=[s[0]+dx*a+dy*k,s[1]+dy*a-dx*k];
   return one[1]+one[0]*side*.55>two[1]+two[0]*side*.55?one:two;   // side: verso "fuori" (-1 sinistra, 1 destra)
@@ -471,11 +471,11 @@ function drawGroom(g,p){
   head(g,{skin:SKIN_G,light:'#e6b393',shadow:'#a96d55',hair:'#33211a',hi:'#6d4a37',dir:1,mood:p.kiss>.45?'shut':moodOf(p)==='joy'||p.dip>.3?'joy':'soft'});g.restore();
   /* braccia: destro attorno alla vita di lei, sinistro alle mani unite */
   const arm=(sh,to,side)=>{const e=elbow(sh,to,.33,.3,side),w=mix(to,e,.16);
-    sleeve(g,sh,e,w,.074,.038,SUIT);
+    sleeve(g,sh,e,w,.088,.05,SUIT);
     g.strokeStyle='rgba(96,110,150,.5)';g.lineWidth=.007;g.beginPath();g.moveTo(sh[0],sh[1]-.05);g.quadraticCurveTo(e[0],e[1]-.035,w[0],w[1]-.028);g.stroke();
     seg(g,mix(to,e,.17),mix(to,e,.11),.033,.031,'#fbf6ee');hand(g,mix(to,e,.08),e,SKIN_G,'#a96d55')};
   const around=mix(mix(R.B(.04,.02),R.B(.1,-.16),R.dip),[hip[0]+.12,-.92],R.open);
-  arm(G(.17,-.56),mix(around,R.join,R.up),R.up>.5?1:.2);
+  arm(G(.17,-.56),mix(around,R.join,R.up),1);
   arm(G(-.19,-.54),mix(R.join,[hip[0]-.3,-.92],R.up),-1);
 }
 
@@ -527,7 +527,7 @@ function drawBride(g,p){
   g.restore();
   /* braccia nude: sinistro sulla spalla di lui, destro nella presa (o libero nel casqué) */
   const arm=(sh,to,side)=>{const e=elbow(sh,to,.285,.265,side);
-    sleeve(g,sh,e,mix(to,e,.12),.043,.018,SKIN_B);
+    sleeve(g,sh,e,mix(to,e,.12),.055,.03,SKIN_B);
     g.strokeStyle='rgba(255,224,196,.45)';g.lineWidth=.008;g.beginPath();g.moveTo(sh[0],sh[1]-.015);g.quadraticCurveTo(e[0],e[1]-.02,mix(to,e,.15)[0],mix(to,e,.15)[1]-.008);g.stroke();
     hand(g,mix(to,e,.1),e,SKIN_B,SKIN_B_LO)};
   const cheer=p.cheer||0;
